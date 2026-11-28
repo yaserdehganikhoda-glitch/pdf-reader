@@ -29,8 +29,9 @@ if(bad)process.exit(1);console.log("OK golden-fa.json",t,"آیتم")
 ' "$D/golden-fa.json" || E=1
 node "$D/g2p.js" "$F" > /tmp/g2p.out || { echo "FAIL node tools/g2p.js (rc=$?)"; E=1; }; cat /tmp/g2p.out; node -e '
 const r=JSON.parse(require("fs").readFileSync("/tmp/g2p.out","utf8").split("\n")[0]);
-if(r.hom.acc<0.98||r.num.acc<0.98||r.msPerSentence_node>5){console.log("FAIL آستانهٔ Golden/زمان");process.exit(1)}console.log("OK Golden")' || E=1
+if(r.hom.acc<0.98||r.num.acc<0.98||(r.txt&&r.txt.acc<0.98)||r.msPerSentence_node>5){console.log("FAIL آستانهٔ Golden/زمان");process.exit(1)}console.log("OK Golden")' || E=1
 node "$D/evalez.js" "$F" > /tmp/ez.out 2>&1 || { echo "FAIL node tools/evalez.js (rc=$?)"; tail -5 /tmp/ez.out; E=1; }; head -1 /tmp/ez.out
+[ -f "$D/evalezauto.js" ] && node "$D/evalezauto.js" "$F" | head -1   # r267: ez روی ezAuto (اطلاعاتی، بدون گیت)
 node "$D/evalemo.js" "$F" > /tmp/emo.out || { echo "FAIL node tools/evalemo.js (rc=$?)"; E=1; }; head -1 /tmp/emo.out; node -e '
 const r=JSON.parse(require("fs").readFileSync("/tmp/emo.out","utf8").split("\n")[0]);
 if(r.macroF1_5<0.7||r.ms_per_sentence_node>5){console.log("FAIL آستانهٔ احساس");process.exit(1)}console.log("OK احساس")' || E=1
