@@ -28,10 +28,10 @@ try{var _f=localStorage.getItem('fx');if(!localStorage.getItem('fxv2')){_f='perf
   window.addEventListener('pagehide', function(){ try { if (L.t) { clearTimeout(L.t); L.t = 0; localStorage.setItem(K, L.items.join('\n').slice(-25000)); } } catch (e) {} });
   window.addEventListener('unhandledrejection', function(e){ var r = e.reason; L.add('promise', r && r.stack ? r.stack : (r && r.message) || r); });
 })();
-/* r268 (pvs-v1، A01/A02): نبض «پنجره آشکار است» (kt-r42 wkR / MainActivity.kvR) هر ~۱٫۵ث جفت hidden↔visible می‌سازد؛ visibleِ دوم به بعد در همین رژیم (فاصلهٔ کمتر از min از hidden و از visible پیشین) «پرش ساختگی» است نه بازگشت واقعی.
+/* r268/r269 (pvs-v2، A01/A02/C01): نبض «پنجره آشکار است» (kt-r42 wkR / MainActivity.kvR) هر ~۱٫۵ث جفت hidden↔visible می‌سازد؛ visibleِ دوم به بعد در همین رژیم (فاصلهٔ کمتر از min از hidden و از visible پیشین) «پرش ساختگی» است نه بازگشت واقعی.
    __vs.real() ⇒ visible جاری بازگشت واقعی است؛ __vs.flap() ⇒ پرش ساختگی در ۴ث اخیر؛ __vs.gate(k) ⇒ شنوندهٔ hidden برای کلید k حداکثر یک‌بار در min. min=0 ⇒ رفتار پیشین عیناً (هیچ پرشی ساختگی نیست). بدون تایمر، بدون پل بومی، شنوندهٔ ثابت (نشتی ندارد). */
 (function(){
-  var G = {}, V = window.__vs = { hid: 0, pv: 0, fl: 0, n: 0, isf: 0, min: 2000,
+  var G = {}, V = window.__vs = { hid: 0, pv: 0, fl: 0, n: 0, isf: 0, force: 0, min: 2000,
     real: function(){ return !V.isf; },
     flap: function(){ return V.min > 0 && V.fl > 0 && Date.now() - V.fl < 4000; },
     gate: function(k){ var n = Date.now(); if (V.min > 0 && n - (G[k] || 0) < V.min) return false; G[k] = n; return true; } };
@@ -39,10 +39,14 @@ try{var _f=localStorage.getItem('fx');if(!localStorage.getItem('fxv2')){_f='perf
     document.addEventListener('visibilitychange', function(){
       var n = Date.now();
       if (document.hidden) { V.hid = n; V.isf = 0; return; }
+      if (V.force) { V.force = 0; V.isf = 0; V.pv = n; return; }   /* r269 (C01): visibleِ ساختگیِ بازگشت واقعی، «واقعی» حساب می‌شود */
       V.isf = (V.min > 0 && V.hid > 0 && n - V.hid < V.min && V.pv > 0 && n - V.pv < V.min + 500) ? 1 : 0;
       if (V.isf) { V.fl = n; V.n++; }
       V.pv = n;
     });
+    /* r269 (pvs-v2، C01): نبض‌ها فوکوس نمی‌دهند؛ بازگشت واقعی (visible با فاصلهٔ <۲ث از آخرین hidden ⇒ پرش دیده شده) با focus/resume + document.hasFocus() بازشناسی می‌شود و یک visibilitychange «واقعی» صادر می‌شود تا شنوندگان معوق (فهرست فایل‌ها، وضعیت صدا، موسیقی) یک‌بار اجرا شوند */
+    var rv = function(){ try { if (!document.hidden && V.flap() && document.hasFocus()) { V.fl = 0; V.force = 1; document.dispatchEvent(new Event('visibilitychange')); } } catch (e) {} V.force = 0; };
+    window.addEventListener('focus', rv); document.addEventListener('resume', rv);
   } catch (e) {}
 })();
 </script>
@@ -10481,7 +10485,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r268 · 2026-11-29 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v1 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r269 · 2026-11-29 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
