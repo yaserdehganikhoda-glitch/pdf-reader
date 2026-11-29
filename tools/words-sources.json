@@ -1,0 +1,10 @@
+{
+  "min_total_words": 30000,
+  "max_words": 250000,
+  "sources": [
+    {
+      "name": "persian-lexicon (samanvp, MIT; Uppsala Persian Corpus)",
+      "url": "https://raw.githubusercontent.com/samanvp/persian-lexicon/main/data/persian-words.txt"
+    }
+  ]
+}
