@@ -568,7 +568,7 @@ class PiperNativePlugin : Plugin() {
 
     @PluginMethod
     fun ping(call: PluginCall) {
-        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r44 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
+        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r43 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
     }
 
     @PluginMethod
@@ -974,24 +974,11 @@ class PiperNativePlugin : Plugin() {
 
     private val VOICE_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
 
-    /** kt-r44 (onp-v1): فقط نشانی اولیه سنجیده می‌شود (ریدایرکت به CDN همان میزبان‌ها آزاد است)؛ صحت فایل با sha256 تضمین می‌شود */
-    private fun voiceUrlAllowed(u: String): Boolean = try {
-        val x = java.net.URI(u)
-        val h = (x.host ?: "").lowercase()
-        x.scheme == "https" && (h == "github.com" || h == "raw.githubusercontent.com" || h == "objects.githubusercontent.com" || h == "huggingface.co" || h.endsWith(".github.io"))
-    } catch (e: Throwable) { false }
-
     /** نصب صدا: از assets اگر همراه APK باشد، وگرنه دانلود مستقیم و استخراج هم‌زمان؛ سپس بررسی کامل‌بودن */
     @PluginMethod
     fun download(call: PluginCall) {
         val id = call.getString("id") ?: return call.reject("id")
         if (!Regex("[A-Za-z0-9_-]+").matches(id)) return call.reject("شناسهٔ صدا نامعتبر است")
-        // kt-r44 (onp-v1): نشانی سفارشی از کاتالوگ آنلاین؛ فقط https و میزبان‌های مجاز، و هش sha256 اجباری است (بدون هش نصب نمی‌شود)
-        val netUrl = (call.getString("url") ?: "").trim()
-        if (netUrl.isNotEmpty()) {
-            if (!voiceUrlAllowed(netUrl)) return call.reject("نشانی دانلود صدا مجاز نیست")
-            if (!Regex("[0-9a-fA-F]{64}").matches((call.getString("sha256") ?: "").trim())) return call.reject("برای نشانی سفارشی، هش sha256 لازم است")
-        }
         io.execute {
             val part = File(root(), "$id.dl")
             val tmp = File(root().parentFile, "piper-new-" + voiceDir(id).name)   // kt-r36 (A09): نصب در پوشهٔ موقت؛ صدای قبلی تا لحظهٔ جایگزینی سالم می‌ماند
@@ -1015,7 +1002,7 @@ class PiperNativePlugin : Plugin() {
                     total0 = try { context.assets.openFd("voices/$id.tar.bz2").use { it.length } } catch (e: Throwable) { 70_000_000L }
                     src = context.assets.open("voices/$id.tar.bz2")
                 } else {
-                    fetchResumable(if (netUrl.isNotEmpty()) netUrl else "$VOICE_BASE/vits-piper-$id.tar.bz2", part, emit)   // kt-r44 (onp-v1)
+                    fetchResumable("$VOICE_BASE/vits-piper-$id.tar.bz2", part, emit)
                     netDone = true
                     if (part.length() < 5_000_000L) throw IllegalStateException("فایل دانلودشده ناقص یا نامعتبر است؛ دوباره امتحان کنید")
                     if (want.length == 64 && !sha256(part).equals(want, ignoreCase = true)) throw IllegalStateException("هش فایل دانلودشده با مرجع نمی‌خواند؛ نصب لغو شد")
