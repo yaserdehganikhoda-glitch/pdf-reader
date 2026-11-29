@@ -1504,13 +1504,6 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 .lib-i.ld .lib-open{border-color:var(--accent);animation:libLd 1.1s ease-in-out infinite}
 :root[data-fx="perf"] .lib-i.ld .lib-open,:root[data-fx="flat"] .lib-i.ld .lib-open{animation:none;box-shadow:inset 0 0 0 2px var(--accent)}
 @media (prefers-reduced-motion:reduce){.lib-i.ld .lib-open{animation:none;box-shadow:inset 0 0 0 2px var(--accent)}}
-/* onp-v1: بخش «بسته‌ها و صداهای آنلاین» */
-.onp-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
-.onp-row .onp-h{flex:1 1 100%}
-.onp-row small,#onpSt{color:var(--muted)}
-.onp-row .btn{padding:6px 14px}
-.onp-on{display:inline-flex;align-items:center;gap:4px}
-#onpUrl{width:100%;direction:ltr;text-align:left}
 </style>
 </head>
 <body data-apptab="read">
@@ -1585,7 +1578,6 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <button type="button" class="tile t-g" data-go="voice" data-only="#svBox" data-title="ناظر هوشمند" data-sub="همهٔ ناظرهای خودکار" data-click="#svRef"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6zM9 12l2 2 4-4"/></svg></span><span class="tx"><b>ناظر هوشمند</b><small>همهٔ ناظرهای خودکار در یک صفحه</small></span></button>
 <button type="button" class="tile t-g" data-go="voice" data-only="#advBox" data-click="#logShow"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span><span class="tx"><b>گزارش خطا</b><small>برای عیب‌یابی</small></span></button>
 <button type="button" class="tile t-g" data-go="lib" data-only="#stBox" data-title="ذخیره‌سازی و پشتیبان" data-sub="حافظه، مسیر ذخیره و تنظیمات"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span class="tx"><b>ذخیره‌سازی و پشتیبان</b><small>مسیر ذخیره، تنظیمات، ZIP</small></span></button>
-<button type="button" class="tile t-g" data-go="text" data-only="#onpBox" data-title="بسته‌ها و صداهای آنلاین" data-sub="واژه‌نامه، واژگان و صدای تازه"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="tx"><b>بسته‌ها و صداهای آنلاین</b><small>به‌روزرسانی واژه‌نامه و دانلود صدا</small></span></button>
 <button type="button" class="tile t-b exitB" ><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></svg></span><span class="tx"><b>خروج</b><small>بستن برنامه</small></span></button>
             </div>
           </div>
@@ -2008,21 +2000,6 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
         <div class="in">
           <button class="btn wide" id="offRun" type="button">بررسی وضعیت آفلاین</button>
           <div id="offRes" aria-live="polite"></div>
-        </div>
-      </details>
-
-      <details class="acc" id="onpBox">
-        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></i><span class="stt"><b>بسته‌ها و صداهای آنلاین</b><small>به‌روزرسانی واژه‌نامه و دانلود صدای تازه، بدون ساخت APK</small></span></summary>
-        <div class="in">
-          <div id="onpSt" aria-live="polite"></div>
-          <button class="btn wide" id="onpCheck" type="button">بررسی به‌روزرسانی</button>
-          <label class="onp-on"><input type="checkbox" id="onpAuto"> بررسی خودکار (روزی یک بار، فقط وقتی اینترنت هست)</label>
-          <div id="onpList"></div>
-          <details>
-            <summary><small>نشانی فهرست (پیشرفته)</small></summary>
-            <input id="onpUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false">
-            <button class="btn" id="onpUrlSave" type="button">ذخیرهٔ نشانی</button>
-          </details>
         </div>
       </details>
 
@@ -2537,6 +2514,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 
 <script src="lib/pdf.min.js"></script>
 <script>window.addEventListener("error",function(e){try{if(e&&/fa_lexicon/.test(e.filename||""))window.__faLexErr=String(e.message||"error")+" @"+(e.lineno||"?")+":"+(e.colno||"?");}catch(x){}});</script>
+<script>window.FA_MERGE_COLLOQ=true; /* r270: ادغام بخش محاورهٔ fa_lexicon.js (r2)؛ بازگشت: حذف همین خط */</script>
 <script src="fa_lexicon.js" onerror="window.__faLexMissing=1"></script>
 <script>window.pdfLocal = !!window.pdfjsLib;</script>
 <script>
@@ -2952,7 +2930,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
   /* مدل‌های زنانهٔ Coqui پس از نصب برنامه دانلود می‌شوند؛ نشانی و آینه‌ها داخل پلاگین بومی (DOWNLOADABLE) است و فقط شناسه رد می‌شود */
   var VOICE_SHA256 = {};   /* r243 (A09/B04): { 'شناسهٔ صدا': 'sha256 هگز ۶۴ نویسه‌ای فایل vits-piper-<id>.tar.bz2' }؛ از فایل همراه برنامه voice-sums.txt (قالب checksums.txt: «<sha256>  <id>») پر می‌شود که inject-native.sh از native/voice-sums.txt کپی می‌کند. نبودن فایل = بدون سنجش (رفتار پیشین) */
   try { if (window.Capacitor && window.fetch) fetch('voice-sums.txt').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ String(t).split('\n').forEach(function(l){ var m = /^([0-9a-fA-F]{64})\s+(\S+)\s*$/.exec(l.trim()); if (m) VOICE_SHA256[m[2]] = m[1].toLowerCase(); }); }).catch(function(){}); } catch (e) {}
-  function dlArgs(id){ var a = { id: id, resume: true }; if (VOICE_SHA256[id]) a.sha256 = VOICE_SHA256[id]; try { var o = window.__ONP && window.__ONP.voiceArgs(id); if (o) { a.url = o.url; a.sha256 = o.sha256; } } catch (e) {} return a; }
+  function dlArgs(id){ var a = { id: id, resume: true }; if (VOICE_SHA256[id]) a.sha256 = VOICE_SHA256[id]; return a; }
   function waitOnline(){
     if (navigator.onLine !== false) return Promise.resolve();
     return new Promise(function(res){ var f = function(){ window.removeEventListener('online', f); res(); }; window.addEventListener('online', f); });
@@ -2964,7 +2942,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
         { key: 'fa_IR-ganji-medium', name: 'ganji', quality: 'medium', language: { family: 'fa' } },
         { key: 'fa_IR-ganji_adabi-medium', name: 'ganji_adabi', quality: 'medium', language: { family: 'fa' } }
       ];
-      return Promise.resolve(NP.bundled ? NP.bundled() : null).then(function(r){ var ids = (r && r.ids) || []; return ids.length ? all.filter(function(v){ return ids.indexOf(v.key) >= 0 || /-coqui$/.test(v.key); }) : all; }, function(){ return all; }).then(function(l){ try { return window.__ONP ? window.__ONP.voices(l) : l; } catch (e) { return l; } });   /* onp-v1: فهرست آنلاین صداها؛ صداهای دانلودی (coqui) همیشه فهرست می‌شوند، حتی اگر چند صدا همراه APK باشد */
+      return Promise.resolve(NP.bundled ? NP.bundled() : null).then(function(r){ var ids = (r && r.ids) || []; return ids.length ? all.filter(function(v){ return ids.indexOf(v.key) >= 0 || /-coqui$/.test(v.key); }) : all; }, function(){ return all; });   /* صداهای دانلودی (coqui) همیشه فهرست می‌شوند، حتی اگر چند صدا همراه APK باشد */
     },
     stored: function(){ return NP.stored().then(function(r){ return (r && r.ids) || []; }); },
     download: function(id, cb){
@@ -4090,13 +4068,12 @@ var ocrSpell = (function(){
 
   var GW = (typeof window !== 'undefined') ? window : self, UW = new Set(), PLW = /^[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC]+$/;
   function faText(){ var w = GW.FA_WORDS || GW.FA_LEXICON || GW.FA_DICT || GW.fa_words || ''; if (!w) { try { if (typeof FA_WORDS !== 'undefined') w = FA_WORDS; else if (typeof FA_DICT !== 'undefined') w = FA_DICT; else if (typeof fa_words !== 'undefined') w = fa_words; else if (typeof FA_LEXICON !== 'undefined') w = FA_LEXICON; } catch (e) {} } if (w instanceof Set) return Array.from(w).join(' '); if (w instanceof Map) return Array.from(w.keys()).join(' '); if (Array.isArray(w)) return w.join(' '); if (w && typeof w === 'object') return Object.keys(w).join(' '); return String(w); }   /* fa_words.js: رشته (فاصله/خط‌جدید/ویرگول)، آرایه یا شیء؛ نبودنش خطا نیست */
-  function onpW(){ try { var t = window.__ONP ? window.__ONP.txt('words') : ''; return t ? '\n' + t : ''; } catch (e) { return ''; } }   /* onp-v1: واژگان املایی آنلاین (داده) */
   function addFw(x){ x = normCh(x).replace(/[\u064B-\u0652\u0670]/g, ''); if (!x) return; if (x.indexOf('\u200c') >= 0) { x.split('\u200c').forEach(function(p){ if (p.length >= 3) { if (!D.has(p)) PO.add(p); D.add(p); } }); if (x.replace(/\u200c/g, '').length >= 4) { var g0 = x.replace(/\u200c/g, ''); if (!D.has(g0)) { PO.add(g0); if (g0.length >= 5) ZWM.set(g0, x.replace(/ه\u200cای$/, 'ه ای')); } D.add(g0); ZWS.add(g0); } var hm = /^(.+?)ه\u200cای$/.exec(x), pm = hm ? null : /^(.+)\u200cها(ی)?$/.exec(x); if (hm) ZWE.add(hm[1]); else if (pm) ZWP.add(pm[1]); } else if (x.length >= 2) { D.add(x); ZWM.delete(x); PO.delete(x); } }   /* r253: PO = واژه‌ای که فقط «پارهٔ» ترکیب نیم‌فاصله‌دار آمده؛ ZWE/ZWP = ریشه‌هایی که «Xه‌ای» / «X‌ها(ی)» در فایل شاهد دارند */   /* r173: ZWM = شکل چسبیده ← شکل نیم‌فاصله‌دار فایل (فقط وقتی شکل چسبیده واژهٔ مستقل فایل نیست) */
   function build(){
     D = new Set(); ZWS = new Set(); ZWM = new Map(); PO = new Set(); ZWE = new Set(); ZWP = new Set();
     var add = function(w){ if (w) { w = normCh(w); D.add(w); PO.delete(w); } };
     BASE.split(' ').forEach(add); ADDW.split(' ').forEach(add); CMPL.split(' ').forEach(add);
-    var fw = faText() + onpW(), s0 = D.size; ST = { d0: s0, tok: 0, bad: 0, add: 0, dup: 0 };   /* r70: شمارندهٔ ساخت: tok=واژه‌های فایل، bad=ردشده با فیلتر نویسه، add=رشد خالص فرهنگ‌واژه */
+    var fw = faText(), s0 = D.size; ST = { d0: s0, tok: 0, bad: 0, add: 0, dup: 0 };   /* r70: شمارندهٔ ساخت: tok=واژه‌های فایل، bad=ردشده با فیلتر نویسه، add=رشد خالص فرهنگ‌واژه */
     if (fw) fw.split(/[\s,;|،؛]+/).forEach(function(w){ var c = w.replace(/\u200c/g, ''); if (!c) return; ST.tok++; if (PLW.test(c)) { var d1 = D.size; addFw(w); if (D.size === d1) ST.dup++; } else ST.bad++; });   /* r254: dup = توکن فایل که پس از نرمال‌سازی (ي/ك/اعراب/نیم‌فاصله) چیزی نیفزود */
     ST.add = D.size - s0;
     BRAND.split(' ').forEach(add);
@@ -4282,7 +4259,7 @@ var ocrSpell = (function(){
   fix.words = function(){ if (!D) build(); return Array.from(D); };   /* برای رمزگشایی راهنمایی‌شده در Worker OCR */
   fix.known = function(w){ if (!D) build(); return known(w, 0); };
   fix.size = function(){ if (!D) build(); return D.size; };
-  fix.fwText = function(){ return faText() + onpW(); };
+  fix.fwText = function(){ return faText(); };
   fix.setFW = function(t){ GW.FA_WORDS = String(t || ''); fix.reset(); };
   /* r56: پیش‌ساخت واژه‌نامه (≈۱۱۰ هزار واژه) در زمان بیکاری پس از بارگذاری، تا نخستین اصلاح متن/OCR کند نشود */
   if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('load', function(){
@@ -9134,13 +9111,6 @@ function jbWrapW(ls, old){
     });
   }
   function ocrFxApply(t){ for (var k = 0; k < ocrFx.length; k++) t = t.replace(ocrFx[k].re, ocrFx[k].to); return t; }
-  function onpRaw(sc){ try { var t = window.__ONP ? window.__ONP.txt(sc) : ''; return t ? '\n' + t : ''; } catch (e) { return ''; } }   /* onp-v1: سطرهای «غلط => درست» (OCR) */
-  function onpBase(sc){ try { var t = window.__ONP ? window.__ONP.txt(sc) : ''; return t ? '\n#@base\n' + t : ''; } catch (e) { return ''; } }   /* onp-v1: بستهٔ آنلاین واژه‌نامه (کم‌اولویت‌ترین؛ فقط داده) */
-  try { window.addEventListener('onp-change', function(ev){
-    var sc = (ev && ev.detail && ev.detail.scopes) || ['poem', 'all', 'ocr', 'words'];
-    if (sc.indexOf('poem') >= 0 || sc.indexOf('all') >= 0 || sc.indexOf('ocr') >= 0) { try { parseDict(); } catch (e) {} }
-    if (sc.indexOf('words') >= 0) { try { ocrSpell.reset(); } catch (e) {} }   /* فرهنگ‌واژهٔ املایی تنبل از نو ساخته می‌شود */
-  }); } catch (e) {}
   function parseDict(){
     parseDict0();
     try {
@@ -9152,8 +9122,8 @@ function jbWrapW(ls, old){
   }
   function parseDict0(){
     var b;
-    dictBuild(dictP + '\n' + dictG + onpBase('all') + onpRaw('ocr'), false); poSet = null;
-    if ((dictS && /^\s*[^#\s=][^=\n]*=/m.test(dictS)) || poBaseOn()) { b = [userDict, userTok, userTokI, userCx, ocrFx]; dictBuild(dictS + '\n' + dictP + '\n' + dictG + (poBaseOn() ? '\n#@base\n' + POEM_BASE + (poDsOn() ? '\n' + POEM_DS : '') + (window.__ONP ? window.__ONP.txt('poem') + window.__ONP.txt('all') : '') : ''), true); poSet = [userDict, userTok, userTokI, userCx]; userDict = b[0]; userTok = b[1]; userTokI = b[2]; userCx = b[3]; ocrFx = b[4]; }   /* pdict-v1: واژه‌نامهٔ «شعرها» (dictS) مجموعهٔ جدا و کامل (شعرها ← این فایل ← همهٔ فایل‌ها) است و فقط برای مصرع‌های شعر جایگزین می‌شود (ttsPo)؛ سطرهای «=>» (اصلاح OCR) در آن نادیده گرفته می‌شوند */
+    dictBuild(dictP + '\n' + dictG, false); poSet = null;
+    if ((dictS && /^\s*[^#\s=][^=\n]*=/m.test(dictS)) || poBaseOn()) { b = [userDict, userTok, userTokI, userCx, ocrFx]; dictBuild(dictS + '\n' + dictP + '\n' + dictG + (poBaseOn() ? '\n#@base\n' + POEM_BASE + (poDsOn() ? '\n' + POEM_DS : '') : ''), true); poSet = [userDict, userTok, userTokI, userCx]; userDict = b[0]; userTok = b[1]; userTokI = b[2]; userCx = b[3]; ocrFx = b[4]; }   /* pdict-v1: واژه‌نامهٔ «شعرها» (dictS) مجموعهٔ جدا و کامل (شعرها ← این فایل ← همهٔ فایل‌ها) است و فقط برای مصرع‌های شعر جایگزین می‌شود (ttsPo)؛ سطرهای «=>» (اصلاح OCR) در آن نادیده گرفته می‌شوند */
   }
   function dictBuild(txt, po){
     userDict = []; if (!po) ocrFx = []; userTok = new Map(); userTokI = new Map(); userCx = [];
@@ -10516,7 +10486,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r269 · 2026-11-29 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r270 · 2026-11-29 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · plexc-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -16226,260 +16196,6 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
 
   window.addEventListener('pagehide', function(){ posFlush(); cancelAll(); });
   document.addEventListener('visibilitychange', function(){ if (document.hidden && (!window.__vs || window.__vs.gate('pos'))) posFlush(); });   /* r268 (A02): نوشتن موقعیت حداکثر هر ۲ث */
-})();
-</script>
-<script id="onpJs">
-/* onp-v1: بسته‌های آنلاین (فقط داده، هرگز کد) + کاتالوگ صداهای دانلودی.
-   - فهرست (manifest.json) و بسته‌ها فقط از https و میزبان‌های مجاز؛ هر بسته با sha256 فهرست سنجیده می‌شود.
-   - بسته‌ها متن‌اند و فقط به‌صورت داده خوانده می‌شوند؛ هیچ‌چیز اجرا (eval/script) نمی‌شود. چهار دامنه:
-       poem/all = واژه‌نامهٔ تلفظ («کلمه = تلفظ»)، words = واژگان املایی (واژه‌ها با فاصله/خط‌جدید)، ocr = اصلاح OCR («غلط => درست»).
-   - خط‌های «#» و الگوهای regex (خط‌های شروع‌شده با /) در بسته‌های راه‌دور نادیده گرفته می‌شوند (ایمنی در برابر ReDoS).
-   - بدون اینترنت برنامه مثل قبل کار می‌کند؛ بسته‌های نصب‌شده در IndexedDB می‌مانند.
-   - پل به بقیهٔ برنامه: window.__ONP (txt, voices, voiceArgs) و رویداد 'onp-change' (detail.scopes = دامنه‌های تغییرکرده). */
-(function(){
-  'use strict';
-  var HOST_OK = /^(raw\.githubusercontent\.com|github\.com|objects\.githubusercontent\.com|huggingface\.co|[a-z0-9-]+\.github\.io)$/i;
-  var MAX_MAN = 512 * 1024, DAY = 864e5, MB = 1024 * 1024;
-  var SCOPES = { poem: 'pron', all: 'pron', words: 'words', ocr: 'ocr' }, LIM = { poem: 2 * MB, all: 2 * MB, ocr: 2 * MB, words: 8 * MB };
-  var SC_LABEL = { poem: 'شعرها', all: 'همهٔ متن‌ها', words: 'واژگان املایی', ocr: 'اصلاح OCR' };
-  var ID_RE = /^[A-Za-z0-9_-]{1,48}$/, HEX_RE = /^[0-9a-f]{64}$/i;
-  var CFG = { url: '' }, MAN = null, INST = {}, CACHE = { poem: '', all: '' }, busy = false, lastErr = '', mem = {};
-  var $ = function(id){ return document.getElementById(id); };
-  function log(m){ try { if (window.__elog) window.__elog.add('packs', String(m).slice(0, 200)); } catch (e) {} }
-  function ls(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
-  function lset(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
-
-  /* ---------- ذخیره: IndexedDB جدا؛ در نبودش حافظهٔ موقت ---------- */
-  var dbp = null;
-  function dbOpen(){
-    if (dbp) return dbp;
-    dbp = new Promise(function(res){
-      try {
-        if (!window.indexedDB) return res(null);
-        var r = indexedDB.open('pdfreader-packs', 1);
-        r.onupgradeneeded = function(){ r.result.createObjectStore('k'); };
-        r.onsuccess = function(){ res(r.result); };
-        r.onerror = r.onblocked = function(){ res(null); };
-      } catch (e) { res(null); }
-    });
-    return dbp;
-  }
-  function kget(k){
-    return dbOpen().then(function(db){
-      if (!db) return mem[k];
-      return new Promise(function(res){ try { var q = db.transaction('k').objectStore('k').get(k); q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ res(undefined); }; } catch (e) { res(undefined); } });
-    });
-  }
-  function kset(k, v){
-    return dbOpen().then(function(db){
-      if (!db) { mem[k] = v; return true; }
-      return new Promise(function(res){ try { var tx = db.transaction('k', 'readwrite'); tx.objectStore('k').put(v, k); tx.oncomplete = function(){ res(true); }; tx.onerror = tx.onabort = function(){ res(false); }; } catch (e) { res(false); } });
-    });
-  }
-  function kdel(k){
-    return dbOpen().then(function(db){
-      if (!db) { delete mem[k]; return true; }
-      return new Promise(function(res){ try { var tx = db.transaction('k', 'readwrite'); tx.objectStore('k').delete(k); tx.oncomplete = function(){ res(true); }; tx.onerror = tx.onabort = function(){ res(false); }; } catch (e) { res(false); } });
-    });
-  }
-
-  /* ---------- ابزارها ---------- */
-  function urlOk(u, base){
-    try { var x = new URL(String(u), base || undefined); return x.protocol === 'https:' && HOST_OK.test(x.hostname) ? x.href : ''; } catch (e) { return ''; }
-  }
-  function hex(buf){ var a = new Uint8Array(buf), s = '', i; for (i = 0; i < a.length; i++) s += (a[i] < 16 ? '0' : '') + a[i].toString(16); return s; }
-  function sha256(buf){
-    if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.reject(new Error('سنجش هش در این دستگاه ممکن نیست'));
-    return crypto.subtle.digest('SHA-256', buf).then(hex);
-  }
-  function getBuf(u, max){
-    var ac = typeof AbortController === 'function' ? new AbortController() : null, to = ac ? setTimeout(function(){ ac.abort(); }, 25000) : 0;
-    return fetch(u, { cache: 'no-cache', credentials: 'omit', redirect: 'follow', signal: ac ? ac.signal : undefined }).then(function(r){
-      if (!r.ok) throw new Error('پاسخ ناموفق (' + r.status + ')');
-      var n = +r.headers.get('content-length') || 0;
-      if (n > max) throw new Error('فایل بزرگ‌تر از حد مجاز است');
-      return r.arrayBuffer();
-    }).then(function(b){ clearTimeout(to); if (b.byteLength > max) throw new Error('فایل بزرگ‌تر از حد مجاز است'); return b; }, function(e){ clearTimeout(to); throw e; });
-  }
-  function str(v, n){ return typeof v === 'string' ? v.slice(0, n) : ''; }
-
-  /* ---------- اعتبارسنجی فهرست ---------- */
-  function cleanManifest(m, base){
-    var out = { schema: 1, updated: str(m && m.updated, 40), packs: [], voices: [], skipped: 0 }, seen = {};
-    if (!m || m.schema !== 1) throw new Error('قالب فهرست پشتیبانی نمی‌شود');
-    (Array.isArray(m.packs) ? m.packs : []).forEach(function(p){
-      var u = p && urlOk(p.url, base);
-      if (!p || !ID_RE.test(p.id || '') || seen['p' + p.id] || !SCOPES.hasOwnProperty(p.scope || '') || p.type !== SCOPES[p.scope] || !(p.version >= 1) || !u || !HEX_RE.test(p.sha256 || '') || !(p.bytes > 0 && p.bytes <= LIM[p.scope])) { out.skipped++; return; }
-      seen['p' + p.id] = 1;
-      out.packs.push({ id: p.id, type: SCOPES[p.scope], scope: p.scope, version: Math.floor(p.version), title: str(p.title, 80) || p.id, url: u, sha256: p.sha256.toLowerCase(), bytes: p.bytes, note: str(p.note, 160) });
-    });
-    (Array.isArray(m.voices) ? m.voices : []).forEach(function(v){
-      var u = v && urlOk(v.url, base);
-      if (!v || !ID_RE.test(v.id || '') || seen['v' + v.id] || !u || !HEX_RE.test(v.sha256 || '')) { out.skipped++; return; }
-      seen['v' + v.id] = 1;
-      out.voices.push({ id: v.id, title: str(v.title, 80) || v.id, url: u, sha256: v.sha256.toLowerCase(), bytes: +v.bytes > 0 ? +v.bytes : 0 });
-    });
-    return out;
-  }
-
-  /* ---------- حافظهٔ ترکیبی برای پل ---------- */
-  /* پاک‌سازی بسته‌ٔ راه‌دور بر پایهٔ دامنه: فقط خط‌های معتبر همان دامنه می‌مانند؛ regex و «#» هرگز */
-  function clean(scope, text){
-    var out = [], n = 0;
-    String(text).replace(/\r\n?/g, '\n').split('\n').forEach(function(l){
-      var t = l.trim();
-      if (!t || t.charAt(0) === '#') return;
-      if (scope === 'words') { out.push(t); n += t.split(/[\s,;|،؛]+/).filter(Boolean).length; return; }
-      if (t.charAt(0) === '/') return;
-      var ar = t.indexOf('=>');
-      if (scope === 'ocr') { if (ar < 1 || t.slice(ar + 2).trim() === '') return; }
-      else if (ar >= 0 || t.indexOf('=') < 1) return;
-      out.push(t); n++;
-    });
-    return { text: out.join('\n'), n: n };
-  }
-  function rebuild(){
-    var c = { poem: '', all: '', words: '', ocr: '' };
-    Object.keys(INST).sort().forEach(function(id){
-      var p = INST[id]; if (!p || p.on === false || c[p.scope] === undefined) return;
-      var t = clean(p.scope, p.text).text;
-      c[p.scope] += (p.scope === 'words' || p.scope === 'ocr' ? '\n' : '\n# بستهٔ آنلاین: ' + id + '\n') + t + '\n';
-    });
-    CACHE = c;
-  }
-  function emit(){
-    var before = CACHE, ch = [];
-    rebuild();
-    Object.keys(CACHE).forEach(function(k){ if (CACHE[k] !== before[k]) ch.push(k); });
-    /* فقط اگر محتوای مؤثر عوض شده باشد رویداد می‌رود (هزینهٔ بازسازی واژه‌نامه/فرهنگ‌واژه را بی‌خود نمی‌دهیم) */
-    if (ch.length) { try { window.dispatchEvent(new CustomEvent('onp-change', { detail: { scopes: ch } })); } catch (e) {} }
-    render();
-  }
-  function cfgUrl(){ var o = ls('onpUrl', '').trim(); return o || CFG.url || ''; }
-
-  /* ---------- فهرست ---------- */
-  function loadManifest(silent){
-    var u = urlOk(cfgUrl());
-    if (!u) { lastErr = cfgUrl() ? 'نشانی فهرست مجاز نیست (فقط https و github/huggingface)' : 'نشانی فهرست تنظیم نشده است'; render(); return Promise.reject(new Error(lastErr)); }
-    return getBuf(u, MAX_MAN).then(function(b){
-      var m = cleanManifest(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b)), u);
-      MAN = m; lastErr = ''; lset('onpLast', String(Date.now()));
-      return kset('man', { m: m, t: Date.now() }).then(function(){ return m; });
-    }).then(function(m){ emit(); return m; }, function(e){
-      lastErr = 'بررسی فهرست ناموفق: ' + String((e && e.message) || e).slice(0, 100);
-      if (!silent) log(lastErr); render(); throw e;
-    });
-  }
-
-  /* ---------- نصب / حذف ---------- */
-  function install(id){
-    var p = MAN && MAN.packs.filter(function(x){ return x.id === id; })[0];
-    if (!p) return Promise.reject(new Error('بسته در فهرست نیست'));
-    return getBuf(p.url, LIM[p.scope]).then(function(b){
-      if (b.byteLength !== p.bytes) throw new Error('اندازهٔ فایل با فهرست نمی‌خواند');
-      return sha256(b).then(function(h){
-        if (h !== p.sha256) throw new Error('هش فایل با فهرست نمی‌خواند؛ نصب لغو شد');
-        var t = new TextDecoder('utf-8', { fatal: true }).decode(b);
-        if (t.indexOf('\u0000') >= 0) throw new Error('محتوای بسته نامعتبر است');
-        if (t.charCodeAt(0) === 0xFEFF) t = t.slice(1);
-        var prev = INST[id], rec = { id: id, type: p.type, scope: p.scope, version: p.version, title: p.title, sha256: p.sha256, text: t, n: clean(p.scope, t).n, on: prev ? prev.on !== false : true, at: Date.now() };
-        return kset('p:' + id, rec).then(function(ok){ if (!ok) throw new Error('ذخیره در دستگاه ناموفق بود'); INST[id] = rec; emit(); });
-      });
-    });
-  }
-  function remove(id){ return kdel('p:' + id).then(function(){ delete INST[id]; emit(); }); }
-  function toggle(id, on){ var p = INST[id]; if (!p) return Promise.resolve(); p.on = !!on; return kset('p:' + id, p).then(emit); }
-
-  /* ---------- بررسی خودکار (سبک، بی‌صدا، روزی یک بار) ---------- */
-  function autoCheck(force){
-    if (busy || ls('onpAuto', '1') !== '1' || !cfgUrl() || (navigator.onLine === false)) return Promise.resolve();
-    if (!force && Date.now() - (+ls('onpLast', '0') || 0) < DAY) return Promise.resolve();
-    busy = true;
-    return loadManifest(true).then(function(m){
-      /* فقط بسته‌های از پیش نصب‌شده خودکار به‌روز می‌شوند؛ نصب بستهٔ تازه با ضربهٔ کاربر است */
-      var ups = m.packs.filter(function(p){ var i = INST[p.id]; return i && (i.version < p.version || i.sha256 !== p.sha256); });
-      return ups.reduce(function(a, p){ return a.then(function(){ return install(p.id).catch(function(e){ log('به‌روزرسانی ' + p.id + ': ' + (e && e.message)); }); }); }, Promise.resolve());
-    }).catch(function(){}).then(function(){ busy = false; render(); });
-  }
-
-  /* ---------- پل به بقیهٔ برنامه ---------- */
-  window.__ONP = {
-    txt: function(scope){ return CACHE[scope] || ''; },
-    voices: function(list){
-      if (!MAN || !MAN.voices.length) return list;
-      var have = {}; list.forEach(function(v){ have[v.key] = 1; });
-      return list.concat(MAN.voices.filter(function(v){ return !have[v.id]; }).map(function(v){ return { key: v.id, name: v.title, quality: 'medium', language: { family: 'fa' }, online: true }; }));
-    },
-    voiceArgs: function(id){ var v = MAN && MAN.voices.filter(function(x){ return x.id === id; })[0]; return v ? { url: v.url, sha256: v.sha256 } : null; },
-    check: function(){ return loadManifest(false); },
-    _t: { clean: clean, cleanManifest: cleanManifest, urlOk: urlOk, install: install, remove: remove, toggle: toggle, setMan: function(m){ MAN = m; }, inst: function(){ return INST; } }
-  };
-
-  /* ---------- رابط (زیرمنوی «دستگاه») ---------- */
-  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; }
-  function render(){
-    var box = $('onpList'), st = $('onpSt'), i;
-    if (!box) return;
-    var url = cfgUrl();
-    if (st) st.textContent = lastErr || (MAN ? 'فهرست: ' + (MAN.packs.length + MAN.voices.length) + ' مورد' + (MAN.updated ? ' · ' + MAN.updated : '') : (url ? 'هنوز فهرستی بارگذاری نشده است.' : 'نشانی فهرست تنظیم نشده است.'));
-    box.textContent = '';
-    var ids = {}, rows = [];
-    if (MAN) MAN.packs.forEach(function(p){ ids[p.id] = 1; rows.push({ p: p, i: INST[p.id] }); });
-    Object.keys(INST).forEach(function(k){ if (!ids[k]) rows.push({ p: null, i: INST[k] }); });
-    rows.forEach(function(r){
-      var meta = r.p || r.i, row = el('div', 'onp-row'), head = el('div', 'onp-h'), b;
-      head.appendChild(el('b', '', meta.title || meta.id));
-      head.appendChild(el('small', '', (r.p ? ' · نسخهٔ ' + r.p.version : '') + (r.i ? ' · نصب‌شده ' + r.i.version : ' · نصب‌نشده') + (r.p && r.i && (r.i.version < r.p.version || r.i.sha256 !== r.p.sha256) ? ' · به‌روزرسانی دارد' : '') + ' · ' + (SC_LABEL[meta.scope] || meta.scope) + (r.i && r.i.n ? ' · ' + r.i.n + ' مورد' : '')));
-      row.appendChild(head);
-      if (r.p) {
-        var need = !r.i || r.i.version < r.p.version || r.i.sha256 !== r.p.sha256;
-        if (need) { b = el('button', 'btn', r.i ? 'به‌روزرسانی' : 'نصب'); b.type = 'button'; b.onclick = (function(id, bt){ return function(){ bt.disabled = true; bt.textContent = 'در حال دریافت…'; install(id).catch(function(e){ lastErr = 'نصب ناموفق: ' + String((e && e.message) || e).slice(0, 100); render(); }); }; })(r.p.id, b); row.appendChild(b); }
-      }
-      if (r.i) {
-        var lb = el('label', 'onp-on'), cb = el('input'); cb.type = 'checkbox'; cb.checked = r.i.on !== false;
-        cb.onchange = (function(id, c){ return function(){ toggle(id, c.checked); }; })(r.i.id, cb);
-        lb.appendChild(cb); lb.appendChild(document.createTextNode(' فعال')); row.appendChild(lb);
-        b = el('button', 'btn', 'حذف'); b.type = 'button'; b.onclick = (function(id){ return function(){ remove(id); }; })(r.i.id); row.appendChild(b);
-      }
-      box.appendChild(row);
-    });
-    if (MAN && MAN.voices.length) {
-      var vr = el('div', 'onp-row');
-      vr.appendChild(el('b', '', 'صداهای آنلاین: ' + MAN.voices.length));
-      vr.appendChild(el('small', '', ' · ' + MAN.voices.map(function(v){ return v.title; }).join('، ') + ' — در فهرست گوینده‌ها با دانلود نصب می‌شوند.'));
-      box.appendChild(vr);
-    }
-    if (!rows.length && !(MAN && MAN.voices.length)) box.appendChild(el('small', '', MAN ? 'فعلاً بسته‌ای در فهرست نیست.' : ''));
-    var u = $('onpUrl'); if (u && document.activeElement !== u) u.value = ls('onpUrl', '');
-    if (u) u.placeholder = CFG.url || 'https://raw.githubusercontent.com/…/packs/manifest.json';
-    var a = $('onpAuto'); if (a) a.checked = ls('onpAuto', '1') === '1';
-  }
-  function wire(){
-    var c = $('onpCheck'), a = $('onpAuto'), us = $('onpUrlSave');
-    if (c) c.onclick = function(){ c.disabled = true; var t = c.textContent; c.textContent = 'در حال بررسی…'; loadManifest(false).catch(function(){}).then(function(){ c.disabled = false; c.textContent = t; render(); }); };
-    if (a) a.onchange = function(){ lset('onpAuto', a.checked ? '1' : '0'); };
-    if (us) us.onclick = function(){ var v = ($('onpUrl').value || '').trim(); if (v && !urlOk(v)) { lastErr = 'نشانی مجاز نیست (فقط https و github/huggingface)'; render(); return; } lset('onpUrl', v); lset('onpLast', '0'); MAN = null; lastErr = ''; render(); };
-  }
-
-  /* ---------- راه‌اندازی ---------- */
-  function boot(){
-    wire(); render();
-    var cf = fetch('packs-config.json', { cache: 'no-cache' }).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j && typeof j.manifest === 'string') CFG.url = j.manifest; }).catch(function(){});
-    var ld = kget('man').then(function(r){ if (r && r.m && r.m.schema === 1) MAN = r.m; });
-    var pk = dbOpen().then(function(db){
-      if (!db) return;
-      return new Promise(function(res){
-        try {
-          var q = db.transaction('k').objectStore('k').openCursor();
-          q.onsuccess = function(){ var c = q.result; if (!c) return res(); if (/^p:/.test(c.key) && c.value && typeof c.value.text === 'string' && ID_RE.test(c.value.id || '')) INST[c.value.id] = c.value; c.continue(); };
-          q.onerror = function(){ res(); };
-        } catch (e) { res(); }
-      });
-    });
-    Promise.all([cf, ld, pk]).then(function(){ emit(); setTimeout(function(){ autoCheck(false); }, 8000); });
-    window.addEventListener('online', function(){ setTimeout(function(){ autoCheck(false); }, 3000); });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 </body>
