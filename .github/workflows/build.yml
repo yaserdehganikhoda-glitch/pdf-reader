@@ -3,6 +3,8 @@ on:
   push:
     paths-ignore:
       - '**.md'
+      - 'packs/**'
+      - '.github/workflows/packs.yml'
   workflow_dispatch:
 permissions:
   contents: write
@@ -56,6 +58,13 @@ jobs:
         run: npm install --legacy-peer-deps
       - name: Bundle offline web assets (fonts, pdf.js, OCR)
         run: bash native/fetch-offline.sh www
+      - name: Write packs config (نشانی فهرست بسته‌های آنلاین؛ onp-v1)
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir -p www
+          printf '{"manifest":"https://raw.githubusercontent.com/%s/%s/packs/manifest.json"}\n' "$GITHUB_REPOSITORY" "${DEFAULT_BRANCH:-main}" > www/packs-config.json
+          cat www/packs-config.json
       - name: Bundle lamejs (رمزگذار MP3) داخل APK — r250/R-08؛ برنامه دیگر هیچ کدی را هنگام اجرا از اینترنت نمی‌گیرد
         run: |
           mkdir -p www/lib /tmp/lamejs
@@ -173,6 +182,9 @@ jobs:
             done
           done
           unzip -l PdfVoiceReader.apk | grep -q "assets/phonemizer/espeak-ng-data/phondata" && echo "espeak-ng-data هم‌نسخه داخل APK است" || echo "::warning::espeak-ng-data هم‌نسخه داخل APK نیست"
+      - name: Verify packs config inside the APK (onp-v1)
+        run: |
+          unzip -l PdfVoiceReader.apk | grep -q "assets/public/packs-config.json" && echo "packs-config داخل APK است" || echo "::warning::packs-config.json داخل APK نیست؛ بخش «بسته‌های آنلاین» نشانی فهرست را دستی می‌خواهد"
       - name: Verify OCR files inside the APK
         run: |
           unzip -l PdfVoiceReader.apk | grep -E "assets/public/ocr/" || true
