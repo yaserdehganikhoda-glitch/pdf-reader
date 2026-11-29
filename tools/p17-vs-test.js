@@ -1,8 +1,9 @@
-/* tools/p17-vs-test.js [index.html] — r268 (pvs-v1): پرش ساختگی hidden↔visible نبض قفل‌صفحه
+/* tools/p17-vs-test.js [index.html] — r268/r269 (pvs-v2): پرش ساختگی hidden↔visible نبض قفل‌صفحه
    ۱) __vs: بازگشت واقعی / پرش / gate / min=0 (رفتار پیشین)
    ۲) مدل واقعی watchdog (wdTick + شنوندهٔ visibilitychange استخراج‌شده از index.html) با ساعت ساختگی:
       در رژیم نبض ۱٫۵ث و پیشرفتِ کهنه، wdRecover باید اجرا شود (روی r267 هرگز اجرا نمی‌شد)
-   ۳) نشانه‌های ایستا: شنوندگان سنگین گارد دارند، rdLog ادغام می‌کند، نسخه ارتقا یافته */
+   ۳) r269 (C01): الگوی واقعی لاگ (پایهٔ hidden؛ visible همزمان با هر نبض) + بازگشت واقعی ۰٫۴ث پس از آخرین hidden ⇒ پرش دیده می‌شود، سپس focus یک visible «واقعی» صادر می‌کند؛ بدون focus/hasFocus (نبض) یا پس از آن، هیچ صدور تازه‌ای نیست
+   ۴) نشانه‌های ایستا: شنوندگان سنگین گارد دارند، rdLog ادغام می‌کند، نسخه ارتقا یافته */
 const fs = require('fs'), vm = require('vm');
 const F = process.argv[2] || 'index.html';
 const h = fs.readFileSync(F, 'utf8');
@@ -12,21 +13,25 @@ function t(name, cond, info) { if (cond) ok++; else { bad++; console.log('FAIL',
 /* ---------- ساعت و سند ساختگی ---------- */
 let T = 1e9;
 function mkCtx() {
-  const L = [];
-  const doc = { hidden: false, visibilityState: 'visible', addEventListener: (e, f) => { if (e === 'visibilitychange') L.push(f); }, removeEventListener() {} };
+  const L = [], WL = {}, DL = {};
+  const doc = { hidden: false, visibilityState: 'visible', hf: false, hasFocus() { return doc.hf; },
+    addEventListener: (e, f) => { if (e === 'visibilitychange') L.push(f); else (DL[e] = DL[e] || []).push(f); },
+    dispatchEvent: (ev) => { if (ev && ev.type === 'visibilitychange') L.slice().forEach(f => f()); return true; }, removeEventListener() {} };
   const ctx = {
-    document: doc, window: null, Date: { now: () => T }, Math, JSON, String, Object, Array, Number, parseInt, parseFloat, isFinite,
+    document: doc, window: null, Date: { now: () => T }, Event: function (t) { this.type = t; }, Math, JSON, String, Object, Array, Number, parseInt, parseFloat, isFinite,
     setInterval: () => 0, setTimeout: () => 0, clearTimeout() {}, clearInterval() {},
     console: { log() {} }, $: () => ({ value: '1' }), curC: null, pSpeed: 1, kaRdOn: () => false, kaSync() {}, kaAu: null, audio: { ended: false, paused: false },
     token: 1, idx: 0, bgmDuckPhase() {}, HS: { rec: 0 }, cancelAll() {}, ui() {}, status() {}, start() {}, clearCache() {}, LN: [], npOK: true, pSpeedDummy: 0,
   };
-  ctx.window = ctx; ctx.addEventListener = () => {};
+  ctx.window = ctx; ctx.addEventListener = (e, f) => { (WL[e] = WL[e] || []).push(f); };
   const fire = (hid) => { doc.hidden = hid; doc.visibilityState = hid ? 'hidden' : 'visible'; L.slice().forEach(f => f()); };
-  return { ctx: vm.createContext(ctx), doc, fire };
+  const focus = () => { doc.hf = true; (WL.focus || []).slice().forEach(f => f()); };
+  const resume = () => { (DL.resume || []).slice().forEach(f => f()); };
+  return { ctx: vm.createContext(ctx), doc, fire, focus, resume };
 }
 
 /* ---------- ۱) __vs ---------- */
-const i0 = h.indexOf('/* r268 (pvs-v1');
+const i0 = h.indexOf('/* r268/r269 (pvs-v2');
 t('نگهبان __vs در فایل هست', i0 > 0);
 const vsSrc = i0 > 0 ? h.slice(i0, h.indexOf('})();', i0) + 5) : '';
 let E;
@@ -74,7 +79,29 @@ if (i0 > 0) {
   }
 }
 
-/* ---------- ۳) نشانه‌های ایستا ---------- */
+/* ---------- ۳) r269 (C01): بازگشت واقعی پس از رژیم نبض ---------- */
+if (vsSrc) {
+  T = 7e9; E = mkCtx(); vm.runInContext(vsSrc, E.ctx); const V = E.ctx.__vs; let vis = 0, realVis = 0;
+  E.doc.addEventListener('visibilitychange', () => { if (!E.doc.hidden) { vis++; if (V.real()) realVis++; } });
+  E.fire(true);
+  for (let k = 0; k < 6; k++) { T += 700; E.fire(false); T += 800; E.fire(true); }   /* الگوی لاگ: پایهٔ hidden، visible همزمان با نبض */
+  const v0 = vis, r0 = realVis;
+  E.resume(); t('resume بدون فوکوس (نبض) ⇒ صدور تازه ندارد', vis === v0);
+  T += 400; E.fire(false);
+  t('بازگشت واقعی همین لحظه پرش دیده می‌شود', V.real() === false && V.flap() === true);
+  const v1 = vis;
+  E.focus();
+  t('focus ⇒ یک visible واقعی صادر می‌شود', vis === v1 + 1 && realVis === r0 + 1 && V.real() === true, { vis, v1, realVis, r0 });
+  t('پس از آن flap پاک است', V.flap() === false);
+  E.focus(); E.resume(); t('focus/resume تکراری ⇒ صدور تازه ندارد', vis === v1 + 1);
+  /* focus معمولی (بدون رژیم پرش) ⇒ هیچ صدوری */
+  T += 60000; const v2 = vis; E.focus(); t('focus بدون رژیم پرش ⇒ صدور ندارد', vis === v2);
+  /* نبض بعدی دوباره پرش است و force گیر نمی‌کند */
+  T += 5000; E.fire(true); T += 700; E.fire(false); T += 800; E.fire(true); T += 700; E.fire(false);
+  t('پس از آن نبض‌ها باز پرش‌اند', V.real() === false && V.force === 0);
+}
+
+/* ---------- ۴) نشانه‌های ایستا ---------- */
 const need = [
   ['3402 vfRefresh', /!document\.hidden && window\.PiperTTS && \(!window\.__vs \|\| window\.__vs\.real\(\)\)/],
   ['6450 ocrFlush', /document\.hidden && \(!window\.__vs \|\| window\.__vs\.gate\('ocr'\)\)/],
@@ -86,6 +113,7 @@ const need = [
   ['rdLog flap', /lock:flap×/],
 ];
 need.forEach(([n, re]) => t('گارد ' + n, re.test(h)));
-t('نسخه html-r268 + pvs-v1', /html-r268 · 2026-11-29/.test(h) && /pvs-v1/.test(h));
+t('نسخه html-r269 + pvs-v2', /html-r269 · 2026-11-29/.test(h) && /pvs-v2/.test(h));
+t('شاخهٔ force و rv', /if \(V\.force\) \{ V\.force = 0; V\.isf = 0; V\.pv = n; return; \}/.test(h) && /window\.addEventListener\('focus', rv\); document\.addEventListener\('resume', rv\);/.test(h));
 console.log(bad ? 'p17-vs: FAIL ' + bad + ' (OK ' + ok + ')' : 'p17-vs: OK ' + ok + ' بررسی');
 process.exit(bad ? 1 : 0);
