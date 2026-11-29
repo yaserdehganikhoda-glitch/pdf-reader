@@ -1,0 +1,8 @@
+{
+ "packs": [
+  { "id": "words-extra", "title": "واژگان املایی تکمیلی", "file": "words-extra.txt", "scope": "words", "version": 1, "note": "واژه‌های تازه را در فایل بنویسید" },
+  { "id": "ocr-fixes", "title": "اصلاح‌های OCR", "file": "ocr-fixes.txt", "scope": "ocr", "version": 1, "note": "قالب هر خط: غلط => درست" },
+  { "id": "pron-demo", "title": "بستهٔ آزمایشی (بدون اثر)", "file": "pron-demo.txt", "scope": "all", "version": 1, "note": "فقط برای راستی‌آزمایی نصب؛ می‌توانید حذفش کنید" }
+ ],
+ "voices": []
+}
