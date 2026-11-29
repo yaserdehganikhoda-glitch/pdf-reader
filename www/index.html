@@ -28,6 +28,23 @@ try{var _f=localStorage.getItem('fx');if(!localStorage.getItem('fxv2')){_f='perf
   window.addEventListener('pagehide', function(){ try { if (L.t) { clearTimeout(L.t); L.t = 0; localStorage.setItem(K, L.items.join('\n').slice(-25000)); } } catch (e) {} });
   window.addEventListener('unhandledrejection', function(e){ var r = e.reason; L.add('promise', r && r.stack ? r.stack : (r && r.message) || r); });
 })();
+/* r268 (pvs-v1، A01/A02): نبض «پنجره آشکار است» (kt-r42 wkR / MainActivity.kvR) هر ~۱٫۵ث جفت hidden↔visible می‌سازد؛ visibleِ دوم به بعد در همین رژیم (فاصلهٔ کمتر از min از hidden و از visible پیشین) «پرش ساختگی» است نه بازگشت واقعی.
+   __vs.real() ⇒ visible جاری بازگشت واقعی است؛ __vs.flap() ⇒ پرش ساختگی در ۴ث اخیر؛ __vs.gate(k) ⇒ شنوندهٔ hidden برای کلید k حداکثر یک‌بار در min. min=0 ⇒ رفتار پیشین عیناً (هیچ پرشی ساختگی نیست). بدون تایمر، بدون پل بومی، شنوندهٔ ثابت (نشتی ندارد). */
+(function(){
+  var G = {}, V = window.__vs = { hid: 0, pv: 0, fl: 0, n: 0, isf: 0, min: 2000,
+    real: function(){ return !V.isf; },
+    flap: function(){ return V.min > 0 && V.fl > 0 && Date.now() - V.fl < 4000; },
+    gate: function(k){ var n = Date.now(); if (V.min > 0 && n - (G[k] || 0) < V.min) return false; G[k] = n; return true; } };
+  try {
+    document.addEventListener('visibilitychange', function(){
+      var n = Date.now();
+      if (document.hidden) { V.hid = n; V.isf = 0; return; }
+      V.isf = (V.min > 0 && V.hid > 0 && n - V.hid < V.min && V.pv > 0 && n - V.pv < V.min + 500) ? 1 : 0;
+      if (V.isf) { V.fl = n; V.n++; }
+      V.pv = n;
+    });
+  } catch (e) {}
+})();
 </script>
 <script>
 /* r95: تشخیص سازگاری موتور پیش از اسکریپت اصلی. اسکریپت اصلی regexهای lookbehind و \p{} دارد؛ در موتور قدیمی (زیر Chrome 64 / Safari 16.4) کل اسکریپت parse نمی‌شود و صفحه بی‌پیام خالی می‌ماند. این بلوک جداست و حتی در آن حالت اجرا می‌شود. */
@@ -3399,7 +3416,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
   }
   $('#pRef').onclick = refreshVoices;
   $('#vfRef').onclick = refreshVoices;
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden && window.PiperTTS) { vfFirst = false; vfRefresh(); updatePiperStatus(); } });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && window.PiperTTS && (!window.__vs || window.__vs.real())) { vfFirst = false; vfRefresh(); updatePiperStatus(); } });   /* r268 (A02): پرش ساختگی ⇒ بدون فراخوانی پل بومی */
 
   /* ---------- text settings / OCR ---------- */
 /*@@TXW:A*/
@@ -6447,7 +6464,7 @@ function jbWrapW(ls, old){
     return JSON.stringify(r, null, 1);
   }
   function dropKeep(){ clearTimeout(ocrKeepTm); var k = ocrKeep; ocrKeep = null; if (k && k.ow) { try { k.ow.kill(); } catch (e) {} } }
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) { if (ocrBusy && ocrFlush) ocrFlush(); else dropKeep(); } });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && (!window.__vs || window.__vs.gate('ocr'))) { if (ocrBusy && ocrFlush) ocrFlush(); else dropKeep(); } });   /* r268 (A02) */
   window.addEventListener('pagehide', function(){ if (ocrBusy && ocrFlush) ocrFlush(); });
   function ocrPend(p){ return !!(ocrRe && ocrRe[p]) || !ocrDone(p); }
   function ocrHint(){ var k = ocrTodo().length; if (ocrAll) return k ? ' — ' + nf.format(k) + ' صفحه برای OCR مانده است' : ''; return k ? ' — ' + nf.format(k) + ' صفحه متن خراب یا بدون متن دارد و نیاز به OCR دارد (منو ‹ متن)' : ''; }
@@ -10464,7 +10481,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r267 · 2026-11-28 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r268 · 2026-11-29 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v1 · pfix-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -11597,7 +11614,7 @@ var rawBlob = {}, sTab = {}, markMap = {};   /* markMap: مرز واقعی شر�
       if (wdNat) {
         var rt = Math.max(0.5, +$('#rate').value || 1), est = (curC ? curC.text.length / 7 / rt : 20) * 1000 + 10000;
         var lim = wdPosN >= 2 ? 8000 : est;
-        if (document.hidden) lim *= 3;
+        if (document.hidden || (window.__vs && window.__vs.flap())) lim *= 3;   /* r268 (A01): در رژیم نبض هم تحمل ×۳ */
         if (now - wdProg > lim) wdRecover('پخش بومی بی‌حرکت ماند');
       } else {
         var el = audio;
@@ -11614,9 +11631,11 @@ var rawBlob = {}, sTab = {}, markMap = {};   /* markMap: مرز واقعی شر�
   /* بعد از برگشت به برنامه (قفل صفحه، برنامهٔ دیگر) تایمرها و رویدادهای عقب‌افتاده فرصت رسیدن دارند */
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) return;
+    if (window.__vs && !window.__vs.real()) return;   /* r268 (A01): پرش ساختگیِ نبض قفل مهلت نگهبان را تمدید نکند؛ پیش‌تر هر ۱٫۵ث grace=۳ث ⇒ نگهبان همیشه «در مهلت» بود */
     wdGrace = Date.now() + 3000; wdProg = Date.now();
     setTimeout(wdTick, 3200);
   });
+  window.addEventListener('focus', function(){ if (playing && window.__vs && window.__vs.flap()) { wdGrace = Date.now() + 3000; wdProg = Date.now(); } });   /* r268 (A01): بازگشت واقعی که visible آن شبیه پرش دیده شد، با گرفتن فوکوس مهلت می‌گیرد */
   function advance(my){
     if (my !== token || !playing) return;
     idx++;
@@ -12524,8 +12543,13 @@ kaPzTrack(); document.documentElement.classList.toggle('ocr-run', scan || ((kaHo
   /* r264 (plock-v1): ثبت پنهان/آشکار/freeze/resume حین خوانش در «گزارش خطا ‹ audio-health»؛ با این لاگ فریز صفحهٔ قفل و اثر حلقهٔ نگهدارنده دیده می‌شود (ka1 = حلقه روشن، dt = مدت پنهان‌بودن) */
   (function(){
     var hAt = 0;
-    function rdLog(ev){ try { if (!(playing || mnOn) || !npPlay) return;   /* r265: حالت «متوقف با اعلان» هم ثبت شود */ hsLog('lock:' + ev + ' vs=' + document.visibilityState + ' ' + kaSt() + ' ph=' + wdPhase + ' i=' + idx + (hAt && ev !== 'hidden' ? ' dt=' + Math.round((Date.now() - hAt) / 1000) + 's' : '')); } catch (e) {} }
-    document.addEventListener('visibilitychange', function(){ if (document.hidden) hAt = Date.now(); rdLog(document.hidden ? 'hidden' : 'visible'); });
+    var fN = 0, fAt = 0;
+    function rdLog(ev){ try { if (!(playing || mnOn) || !npPlay) return;
+      var fnow = Date.now(), fhv = ev === 'hidden' || ev === 'visible';   /* r268 (A03): جفت‌های hidden/visible کمتر از ۲ث از رویداد پیشین ⇒ فقط شمارش؛ یک ردیف «flap×N» هنگام پایان رژیم */
+      if (fhv && fnow - fAt < 2000 && !(window.__vs && window.__vs.min === 0)) { fN++; fAt = fnow; return; }
+      if (fN) { hsLog('lock:flap×' + fN); fN = 0; }
+      if (fhv) fAt = fnow;   /* r265: حالت «متوقف با اعلان» هم ثبت شود */ hsLog('lock:' + ev + ' vs=' + document.visibilityState + ' ' + kaSt() + ' ph=' + wdPhase + ' i=' + idx + (hAt && ev !== 'hidden' ? ' dt=' + Math.round((Date.now() - hAt) / 1000) + 's' : '')); } catch (e) {} }
+    document.addEventListener('visibilitychange', function(){ if (document.hidden && Date.now() - fAt >= 2000) hAt = Date.now(); rdLog(document.hidden ? 'hidden' : 'visible'); });   /* r268 (A03): dt از نخستین hidden رژیم */
     ['freeze', 'resume'].forEach(function(ev){ try { document.addEventListener(ev, function(){ rdLog(ev); }); } catch (e) {} });
   })();
   function ui(){ mnSync();
@@ -13259,7 +13283,7 @@ kaPzTrack(); document.documentElement.classList.toggle('ocr-run', scan || ((kaHo
   HUB.reg('bgmRevive', { cat: 'B', name: 'زنده‌سازی موسیقی', every: 2000, grp: 'bgm', crit: 1, owns: 'bgm', run: function(){   /* ناظر سبک: هر ۲ ثانیه، فقط وقتی موسیقی باید پخش شود ولی متوقف یا ctx معلق است (r246: دومین مهاجرت به ناظر واحد) */
     if (bgm.loaded && bgm.el && bgmWant() && (bgm.el.paused || (bgm.ctx && bgm.ctx.state !== 'running'))) { bgmLog('revive'); musicSync(); }
   } });
-  document.addEventListener('visibilitychange', function(){ if (bgm.loaded && bgmWant()) { bgmLog('vis'); musicSync(); } });
+  document.addEventListener('visibilitychange', function(){ if (bgm.loaded && bgmWant() && (!window.__vs || (document.hidden ? window.__vs.gate('bgm') : window.__vs.real()))) { bgmLog('vis'); musicSync(); } });   /* r268 (A02) */
   function musicSync(){
     if (!bgm || !bgm.loaded || !bgm.el) return;
     clearTimeout(bgm.off);
@@ -15476,7 +15500,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#homeRestore').onclick = function(){ sset('hHidden', '[]'); hRender(); hScanRun(); };
   $('#homeAdd').onclick = function(){ hPendFold = hFolder; fin.click(); };
   $('#homePermB').onclick = function(){ if (NP && NP.pdfRequest) NP.pdfRequest().then(function(r){ if (r && r.declared === false) { hDecl = false; hRender(); } }).catch(function(){}); };
-  document.addEventListener('visibilitychange', function(){ if (!document.hidden && (!document.body.classList.contains('has-doc') || document.body.classList.contains('home-on'))) hScanRun(); });
+  document.addEventListener('visibilitychange', function(){ if (!document.hidden && (!window.__vs || window.__vs.real()) && (!document.body.classList.contains('has-doc') || document.body.classList.contains('home-on'))) hScanRun(); });   /* r268 (A02): اسکن پوشه فقط با بازگشت واقعی */
   if (['all', 'fav', 'rec'].indexOf(hTab) < 0) hTab = 'all';
 
   /* ---- هدر و نوار پخش صفحهٔ خواندن ---- */
@@ -16166,7 +16190,7 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
   hRender(); hScanRun();
 
   window.addEventListener('pagehide', function(){ posFlush(); cancelAll(); });
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) posFlush(); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden && (!window.__vs || window.__vs.gate('pos'))) posFlush(); });   /* r268 (A02): نوشتن موقعیت حداکثر هر ۲ث */
 })();
 </script>
 </body>
