@@ -89,7 +89,7 @@ jobs:
         run: npx cap add android
       - name: Inject native Piper (sherpa-onnx 2.x + external phonemizer)
         env:
-          SHERPA_VER: "2.0.1"
+          SHERPA_VER: "2.0.3"
           PP_VER: "v1.5.9"
         run: bash native/inject-native.sh
       - name: Verify native engine libs (before the long Gradle build)
