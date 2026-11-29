@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(pwd)"
 # r181: sherpa-onnx 2.x (بدون espeak؛ آوانگاری فارسی با piper-phonemize بیرونی). برای برگشت به قبل باید پلاگین و اسکریپت r180 را با هم برگرداند
-VER="${SHERPA_VER:-2.0.1}"
+VER="${SHERPA_VER:-2.0.3}"
 CACHE="${OFFLINE_CACHE:-$HOME/.offline-cache}"; mkdir -p "$CACHE"
 SUMS="$HERE/checksums.txt"   # خطوط: <sha256>  <نام فایل> ؛ اگر نبود، مقدار فایل چاپ می‌شود تا اضافه کنید
 # dl URL NAME → مسیر فایل را چاپ می‌کند؛ از حافظهٔ نهان استفاده می‌کند و در صورت وجود checksum صحت را بررسی می‌کند
