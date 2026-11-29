@@ -3,7 +3,7 @@
    ۲) مدل واقعی watchdog (wdTick + شنوندهٔ visibilitychange استخراج‌شده از index.html) با ساعت ساختگی:
       در رژیم نبض ۱٫۵ث و پیشرفتِ کهنه، wdRecover باید اجرا شود (روی r267 هرگز اجرا نمی‌شد)
    ۳) r269 (C01): الگوی واقعی لاگ (پایهٔ hidden؛ visible همزمان با هر نبض) + بازگشت واقعی ۰٫۴ث پس از آخرین hidden ⇒ پرش دیده می‌شود، سپس focus یک visible «واقعی» صادر می‌کند؛ بدون focus/hasFocus (نبض) یا پس از آن، هیچ صدور تازه‌ای نیست
-   ۴) نشانه‌های ایستا: شنوندگان سنگین گارد دارند، rdLog ادغام می‌کند، نسخه ارتقا یافته */
+   ۴) نشانه‌های ایستا: شنوندگان سنگین گارد دارند، rdLog ادغام می‌کند، نسخه ≥ r269 (r270+: قفل نسخهٔ دقیق حذف شد) */
 const fs = require('fs'), vm = require('vm');
 const F = process.argv[2] || 'index.html';
 const h = fs.readFileSync(F, 'utf8');
@@ -113,7 +113,8 @@ const need = [
   ['rdLog flap', /lock:flap×/],
 ];
 need.forEach(([n, re]) => t('گارد ' + n, re.test(h)));
-t('نسخه html-r269 + pvs-v2', /html-r269 · 2026-11-29/.test(h) && /pvs-v2/.test(h));
+const vr = /html-r(\d+) · \d{4}-\d{2}-\d{2}/.exec(h);
+t('نسخه html-r≥269 + pvs-v2', !!vr && +vr[1] >= 269 && /pvs-v2/.test(h), vr && vr[0]);
 t('شاخهٔ force و rv', /if \(V\.force\) \{ V\.force = 0; V\.isf = 0; V\.pv = n; return; \}/.test(h) && /window\.addEventListener\('focus', rv\); document\.addEventListener\('resume', rv\);/.test(h));
 console.log(bad ? 'p17-vs: FAIL ' + bad + ' (OK ' + ok + ')' : 'p17-vs: OK ' + ok + ' بررسی');
 process.exit(bad ? 1 : 0);
