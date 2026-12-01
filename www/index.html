@@ -2928,7 +2928,8 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
   }
   /* مدل‌های زنانهٔ Coqui پس از نصب برنامه دانلود می‌شوند؛ نشانی و آینه‌ها داخل پلاگین بومی (DOWNLOADABLE) است و فقط شناسه رد می‌شود */
   var VOICE_SHA256 = {};   /* r243 (A09/B04): { 'شناسهٔ صدا': 'sha256 هگز ۶۴ نویسه‌ای فایل vits-piper-<id>.tar.bz2' }؛ از فایل همراه برنامه voice-sums.txt (قالب checksums.txt: «<sha256>  <id>») پر می‌شود که inject-native.sh از native/voice-sums.txt کپی می‌کند. نبودن فایل = بدون سنجش (رفتار پیشین) */
-  try { if (window.Capacitor && window.fetch) fetch('voice-sums.txt').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ String(t).split('\n').forEach(function(l){ var m = /^([0-9a-fA-F]{64})\s+(\S+)\s*$/.exec(l.trim()); if (m) VOICE_SHA256[m[2]] = m[1].toLowerCase(); }); try { dgLog('voice-dl', 'هش مرجع صداها: ' + Object.keys(VOICE_SHA256).length + ' مورد (voice-sums.txt)'); } catch (e) {} }).catch(function(){}); } catch (e) {}
+  /* r271: ثبت اطلاعاتی «هش مرجع صداها» با نوع جدا (voice-sums)؛ نوع voice-dl فقط برای شکست/تلاش مجدد دانلود است و شمارندهٔ خطای عیب‌یابی را می‌شمارد */
+  try { if (window.Capacitor && window.fetch) fetch('voice-sums.txt').then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){ String(t).split('\n').forEach(function(l){ var m = /^([0-9a-fA-F]{64})\s+(\S+)\s*$/.exec(l.trim()); if (m) VOICE_SHA256[m[2]] = m[1].toLowerCase(); }); try { dgLog('voice-sums', 'هش مرجع صداها: ' + Object.keys(VOICE_SHA256).length + ' مورد (voice-sums.txt)'); } catch (e) {} }).catch(function(){}); } catch (e) {}
   function dlArgs(id){ var a = { id: id, resume: true }; if (VOICE_SHA256[id]) a.sha256 = VOICE_SHA256[id]; return a; }
   function waitOnline(){
     if (navigator.onLine !== false) return Promise.resolve();
@@ -2992,7 +2993,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     } catch (e) {}
   }
   var DG_GRP = [
-    ['موتور و صداها', ['engine', 'engine-fail', 'compat', 'voice-dl', 'model', 'noise', 'noise-live', 'thr']],
+    ['موتور و صداها', ['engine', 'engine-fail', 'compat', 'voice-dl', 'voice-sums', 'model', 'noise', 'noise-live', 'thr']],
     ['گفتار و پخش', ['tts-synth', 'tts-skip', 'tts-fail', 'tts-play', 'tts-polish', 'tts-stretch', 'tts-under', 'watchdog', 'audio-health', 'native-crash', 'bgm', 'pause', 'swk', 'worker', 'read']],
     ['متن و تصحیح گفتار', ['txguard', 'text-guard', 'text-fix', 'numdrop', 'txw', 'prefix-join', 'dict', 'font', 'ocr-quality', 'hl-sync', 'ocr', 'ocr-save']],
     ['سامانه', ['error', 'promise', 'storage', 'idb', 'mem', 'exit', 'gov', 'build']]
@@ -10486,7 +10487,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r270 · 2026-11-29 · pin-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r271 · 2026-12-01 · pin-v2 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · vsum-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -10503,7 +10504,8 @@ function chunkAt(i, lim){
   /* r49: fetch خودِ صفحه برای عیب‌یابی COI حذف شد (۸۸۶ کیلوبایت در هر اجرا)؛ نتیجهٔ آزمون r17/r18 ثابت است: WebView ایزوله نمی‌شود */
   function buildBadge(){ try { var b = document.getElementById('buildBadge'); if (b && b.parentNode) b.parentNode.removeChild(b); } catch (e) {} }
   /* r270 (NET-01): قفل نسخهٔ sherpa-onnx. رشتهٔ build پلاگین «kt-rNN · sherpa-X · phon-Y» است. ارتقای عمدی = تغییر SHERPA_PIN پس از آزمون Golden و شنیداری؛ ناهمخوانی فقط ثبت و در «عیب‌یابی» هشدار می‌دهد (بدون تغییر رفتار، بدون بار اضافه) */
-  var SHERPA_PIN = '2.0.1';
+  /* r271 (NET-01b): پین 2.0.3؛ inject-native.sh پیش‌فرض 2.0.3 می‌سازد، یادداشت‌های 2.0.2/2.0.3 مورد مرتبط با VITS/Piper ندارد و موتور با 2.0.3 روی دستگاه سالم گزارش شد */
+  var SHERPA_PIN = '2.0.3';
   function npSherpaVer(){ var m = /sherpa-([0-9][0-9A-Za-z.\-]*)/.exec(npBuild || ''); return m ? m[1] : ''; }
   function npPinCheck(){ var v = npSherpaVer(); dgLog('engine', 'sherpa-onnx ' + (v || '؟') + (v === SHERPA_PIN ? ' = پین ✓' : ' ≠ پین ' + SHERPA_PIN)); }
   if (document.body) buildBadge(); else document.addEventListener('DOMContentLoaded', buildBadge);
