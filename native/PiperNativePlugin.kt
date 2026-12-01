@@ -264,7 +264,7 @@ class PiperNativePlugin : Plugin() {
     fun diag(call: PluginCall) {
         call.resolve(JSObject().put("underruns", underruns).put("sampleRate", sampleRate).put("sdk", android.os.Build.VERSION.SDK_INT).put("bufMs", bufMs).put("bufGrow", bufGrow).put("stInline", stInline).put("stPre", stPre).put("stMsMax", stMsMax).put("underStart", underStart)
             .put("abi", android.os.Build.SUPPORTED_ABIS.joinToString(",")).put("model", android.os.Build.MODEL).put("nd", NeuralDenoise.status(context)).put("ndm", NeuralDenoise.available(context))
-            .put("svc", MediaBridge.svcDump()).put("svcFile", MediaBridge.svcFile(context)).put("esp", espCmpGet()).put("phOn", phLogOn).put("ph", phTail(40)))
+            .put("svc", MediaBridge.svcDump()).put("svcFile", MediaBridge.svcFile(context)).put("esp", espCmpGet()).put("phOn", phLogOn).put("ph", phTail(40)).put("exit", exitInfo()))
     }
 
     // kt-r43 (A07): حلقهٔ سقف‌دار «متن ⇒ فونم» هر تکه برای عیب‌یابی خطای تلفظ (آوانگار espeak یا خود مدل؟). پیش‌فرض خاموش؛ phLog({on:true}) روشنش می‌کند (JS هنگام باز شدن گزارش)، خاموش‌کردن پاکش می‌کند. سقف ۲۰۰ ردیف؛ هزینه: یک خواندن @Volatile در هر تکه وقتی خاموش است.
@@ -291,6 +291,48 @@ class PiperNativePlugin : Plugin() {
             if (!phLogOn) synchronized(phRing) { phRing.clear() }
         }
         call.resolve(JSObject().put("on", phLogOn).put("n", synchronized(phRing) { phRing.size }).put("items", phTail(200)))
+    }
+    // kt-r44 (NET-10): دلیل مرگ‌های اخیر فرایند برنامه (ApplicationExitInfo، اندروید ۱۱+) در diag().exit؛ برای تفکیک «کشتن برای حافظه / کرش بومی / توقف کاربر یا سیستم» در هشدار «خروج غیرمنتظره در اجرای قبل».
+    // هزینه: یک فراخوانی سیستمی در اولین diag() هر اجرا (نتیجه کش می‌شود)؛ سقف ۵ ردیف × ۱۶۰ نویسه؛ ارتباطی با مسیر ساخت/پخش صدا ندارد. زمان‌ها محلی دستگاه‌اند (مثل svc).
+    @Volatile private var exitCache: org.json.JSONArray? = null
+    private fun exitReasonName(r: Int): String = when (r) {
+        0 -> "UNKNOWN"
+        1 -> "EXIT_SELF"
+        2 -> "SIGNALED"
+        3 -> "LOW_MEMORY"
+        4 -> "CRASH"
+        5 -> "CRASH_NATIVE"
+        6 -> "ANR"
+        7 -> "INIT_FAILURE"
+        8 -> "PERMISSION_CHANGE"
+        9 -> "EXCESSIVE_RESOURCE"
+        10 -> "USER_REQUESTED"
+        11 -> "USER_STOPPED"
+        12 -> "DEPENDENCY_DIED"
+        13 -> "OTHER"
+        14 -> "FREEZER"
+        15 -> "PACKAGE_STATE_CHANGE"
+        16 -> "PACKAGE_UPDATED"
+        else -> "R" + r
+    }
+    @android.annotation.SuppressLint("NewApi")
+    private fun exitInfo(): org.json.JSONArray {
+        exitCache?.let { return it }
+        val a = org.json.JSONArray()
+        if (Build.VERSION.SDK_INT < 30) { a.put("n/a (sdk<30)"); exitCache = a; return a }
+        try {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val fmt = java.text.SimpleDateFormat("MM-dd HH:mm:ss", java.util.Locale.US)
+            for (e in am.getHistoricalProcessExitReasons(context.packageName, 0, 5)) {
+                val proc = (e.processName ?: "").substringAfter(':', "main").take(24)
+                val d = (e.description ?: "").replace('\n', ' ').take(60)
+                val line = fmt.format(java.util.Date(e.timestamp)) + " " + exitReasonName(e.reason) + " st=" + e.status + " imp=" + e.importance + " rss=" + (e.rss / 1024L) + "M p=" + proc + " d=" + d
+                a.put(line.take(160))
+            }
+            if (a.length() == 0) a.put("none")
+        } catch (e: Throwable) { a.put("ERR:" + e.javaClass.simpleName) }
+        exitCache = a
+        return a
     }
     private val cpu = Executors.newSingleThreadExecutor()    // ساخت صدا (پشت‌سرهم)
     private var tts: OfflineTts? = null
@@ -568,7 +610,7 @@ class PiperNativePlugin : Plugin() {
 
     @PluginMethod
     fun ping(call: PluginCall) {
-        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r43 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
+        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r44 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
     }
 
     @PluginMethod
