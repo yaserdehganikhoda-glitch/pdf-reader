@@ -2,10 +2,17 @@
 const fs = require('fs'), vm = require('vm');
 const h = fs.readFileSync(process.argv[2] || 'index.html', 'utf8'), L = h.split('\n');
 const a = h.indexOf('/*@@HUB*/'), b = h.indexOf('/*@@/HUB*/');
-const isEnd = (l, i) => /^\s*\}\)\(\);\s*$/.test(l) && /var CFG_KEY/.test(L[i + 2] || '');
-let s0 = L.findIndex(l => /r137/.test(l) && /ناظر[\s\u200c]*هوشمند/.test(l)), e0 = L.findIndex((l, i) => i > s0 && isEnd(l, i));
-if (s0 < 0 && e0 > 0) { const ind = L[e0].match(/^\s*/)[0]; for (let i = e0 - 1; i >= 0; i--) { const m = /^(\s*);?\s*\((function\s*\(\s*\)|\(\)\s*=>)\s*\{/.exec(L[i]); if (m && m[1] === ind) { s0 = i; break; } } }
-if (s0 < 0 || e0 < 0) { console.log('FAIL IIFE صفحه پیدا نشد', s0, e0, JSON.stringify(L.filter(l => /r137/.test(l)).slice(0, 3))); process.exit(1); }
+const isS = (l) => /r137/.test(l) && /ناظر[\s\u200c]*هوشمند/.test(l);
+let s0 = L.findIndex(l => isS(l) && /\(\s*function\s*\(/.test(l)), e0 = -1;
+if (s0 < 0) s0 = L.findIndex(isS);
+if (s0 >= 0) for (const strict of [true, false]) {
+  for (let i = s0 + 1; i < L.length && e0 < 0; i++) {
+    if (!(strict ? /^\s*\}\s*\)\s*(\(|\.call\b|\.apply\b)|^\s*\}\s*\(\s*\)\s*\)/ : /^\s*[})]/).test(L[i])) continue;
+    try { new vm.Script(L.slice(s0, i + 1).join('\n')); e0 = i; } catch (e) { }
+  }
+  if (e0 >= 0) break;
+}
+if (s0 < 0 || e0 < 0) { console.log('FAIL IIFE صفحه پیدا نشد', s0, e0, JSON.stringify({ r137: L.filter(isS).slice(0, 2), cfg: L.map((l, i) => (/var CFG_KEY/.test(l) ? i : -1)).filter(i => i >= 0).slice(0, 3), end: L.map((l, i) => (i > s0 && /^\s*\}\)\(/.test(l) ? i + ':' + l.trim().slice(0, 40) : '')).filter(Boolean).slice(0, 6) })); process.exit(1); }
 const page = L.slice(s0, e0 + 1).join('\n');
 let fail = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fail++; };
 function mk(store) {
