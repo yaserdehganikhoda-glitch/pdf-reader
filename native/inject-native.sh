@@ -116,6 +116,7 @@ fi
 sed -e "s/^package .*/package $APP_ID/" -e "s/__SHERPA_VER__/$VER/" "$HERE/PiperNativePlugin.kt" > "$PKG_PATH/PiperNativePlugin.kt"
 sed "s/^package .*/package $APP_ID;/" "$HERE/MainActivity.java"   > "$PKG_PATH/MainActivity.java"
 sed "s/^package .*/package $APP_ID;/" "$HERE/OcrNativePlugin.java" > "$PKG_PATH/OcrNativePlugin.java"   # r23: OCR بومی (ORT)
+sed "s/^package .*/package $APP_ID;/" "$HERE/EdgeTtsPlugin.java" > "$PKG_PATH/EdgeTtsPlugin.java"   # گوینده آنلاین Edge TTS (WebSocket با OkHttp)
 
 # 3a) r188: مدل حذف‌نویز عصبی فقط «پایه» (dpdfnet_baseline.onnx، ۱۶kHz، سبک) و مستقیم از release رسمی sherpa-onnx؛ دیگر add-denoise-model.sh لازم نیست.
 # برای نگذاشتن آن داخل APK: NO_DENOISE=1 (برنامه فقط با فیلتر کلاسیک کار می‌کند).
@@ -348,6 +349,8 @@ if 'onnxruntime-android' not in s:
     s=re.sub(r"(dependencies\s*\{)", r"\1\n    implementation 'com.microsoft.onnxruntime:onnxruntime-android:" + os.environ['ORT_V'] + "'", s, count=1)
 if 'documentfile' not in s:
     s=re.sub(r"(dependencies\s*\{)", r"\1\n    implementation 'androidx.documentfile:documentfile:1.0.1'", s, count=1)
+if 'com.squareup.okhttp3:okhttp' not in s:
+    s=re.sub(r"(dependencies\s*\{)", r"\1\n    implementation 'com.squareup.okhttp3:okhttp:4.12.0'", s, count=1)
 open(p,'w').write(s)
 PY
 # 6) r184: onnxruntime-android:1.28.x در مانیفست خودش minSdk 24 اعلام می‌کند، ولی پروژهٔ Capacitor با 22 ساخته می‌شد

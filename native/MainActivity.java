@@ -81,6 +81,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(PiperNativePlugin.class);   // باید قبل از super.onCreate باشد
         registerPlugin(OcrNativePlugin.class);     // r19 PoC: ORT بومی (نیازمند OcrNativePlugin.java + وابستگی gradle، مطابق ocr-perf-findings-r18.md §P2)
+        registerPlugin(EdgeTtsPlugin.class);       // گوینده آنلاین Edge TTS (نیازمند EdgeTtsPlugin.java + okhttp در gradle؛ inject-native.sh هر دو را می‌گذارد)
         super.onCreate(savedInstanceState);
 
         /* COOP/COEP روی همهٔ پاسخ‌های محلی (https://localhost) ← crossOriginIsolated ← SharedArrayBuffer ← WASM چندنخی.
