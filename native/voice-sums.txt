@@ -1,13 +1,3 @@
-# voice-sums.txt — SHA-256 رسمی فایل‌های vits-piper-<id>.tar.bz2 (انتشار tts-models در sherpa-onnx) · ساخت 2026-11-29 (html-r270)
-# قالب checksums.txt: «<sha256>  <شناسهٔ صدا>». خط‌های # نادیده گرفته می‌شوند. نبودن ردیف = بدون سنجش (رفتار پیشین).
-# سه ردیف فعال با دانلود واقعی بایت‌ها راستی‌آزمایی شدند (هش محلی = digest رسمی GitHub). با هر تغییر مدل در انتشار باید دوباره پین شود.
 75dc485f0c0528b1b07800464e5c72f4229339919525b3f634aa89690988d30e  fa_IR-gyro-medium
 6eae2acccd1b4460159fa5acdad4bb5d2df6d64d8da3e4029dbdff4db14e7a7a  fa_IR-ganji-medium
 c2c64b5b6e6f2a68b5e5e566ba7d0c87932b5b110ae98ad8c865774263a1155c  fa_IR-ganji_adabi-medium
-# واریانت‌ها برای آزمون A/B (NET-03؛ هنوز در فهرست صداهای برنامه نیستند، پس غیرفعال):
-# 99bd3b912261c1a87a3f7930555622b36174b3e459e6bc153ba5fc743b931d9d  fa_IR-gyro-medium-int8
-# 13a3a9c90362697cfa3ace308e08236fd9c39178ad503ed17ba2254767f2b885  fa_IR-gyro-medium-fp16
-# 2ae4658c3a69ef4f92e09d0014f4af31ca6c95e9ae417de3c34544b5e3a98120  fa_IR-ganji-medium-int8
-# 63a5fa80fbda71c45d3378fd83257c7af1564ee52a63800ed8842b892697d763  fa_IR-ganji-medium-fp16
-# 42cc4a913e9e5a703a5a5d758267dd38ae6d86b47d4defad1e826be7885b050c  fa_IR-ganji_adabi-medium-int8
-# c4470517d378d8b1459a34fb5b19b996240d60b3d4658020e6fd2bf906821e25  fa_IR-ganji_adabi-medium-fp16
