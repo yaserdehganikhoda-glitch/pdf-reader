@@ -117,6 +117,8 @@ sed -e "s/^package .*/package $APP_ID/" -e "s/__SHERPA_VER__/$VER/" "$HERE/Piper
 sed "s/^package .*/package $APP_ID;/" "$HERE/MainActivity.java"   > "$PKG_PATH/MainActivity.java"
 sed "s/^package .*/package $APP_ID;/" "$HERE/OcrNativePlugin.java" > "$PKG_PATH/OcrNativePlugin.java"   # r23: OCR بومی (ORT)
 sed "s/^package .*/package $APP_ID;/" "$HERE/EdgeTtsPlugin.java" > "$PKG_PATH/EdgeTtsPlugin.java"   # گوینده آنلاین Edge TTS (WebSocket با OkHttp)
+[ -s "$HERE/SupervisorNetPlugin.kt" ] || { echo "ERROR: $HERE/SupervisorNetPlugin.kt نیست (MainActivity آن را ثبت می‌کند)"; exit 1; }
+sed "s/^package .*/package $APP_ID/" "$HERE/SupervisorNetPlugin.kt" > "$PKG_PATH/SupervisorNetPlugin.kt"   # os-kt-r2: ناظر هوشمند آنلاین (بدون وابستگی تازه)
 
 # 3a) r188: مدل حذف‌نویز عصبی فقط «پایه» (dpdfnet_baseline.onnx، ۱۶kHz، سبک) و مستقیم از release رسمی sherpa-onnx؛ دیگر add-denoise-model.sh لازم نیست.
 # برای نگذاشتن آن داخل APK: NO_DENOISE=1 (برنامه فقط با فیلتر کلاسیک کار می‌کند).
