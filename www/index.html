@@ -1836,14 +1836,17 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="field"><label for="poRestSec"><span>مدت استراحت</span><span id="poRestSecV"></span></label><input type="range" class="rng" id="poRestSec" min="2" max="8" step="0.5" value="5"></div>
 <div class="field"><label for="poRestUp"><span>افزایش بلندی موسیقی در استراحت</span><span id="poRestUpV"></span></label><input type="range" class="rng" id="poRestUp" min="0" max="30" step="5" value="20"></div>
 <h4 class="svh">ناظر هوشمند آنلاین (املا و تلفظ)</h4>
-<div class="slist"><label class="chk"><input type="checkbox" id="osvOn"><span class="st"><b>روشن‌کردن ناظر آنلاین</b><small>پیش‌فرض خاموش و اختیاری. فقط با دکمهٔ «بررسی سند» و پس از رضایت شما برای همان سند، جمله‌های مشکوکِ نثر (نه شعر و نه کل متن) به سرویس ابری Anthropic فرستاده می‌شود؛ نام فایل یا شناسه‌ای فرستاده نمی‌شود. بدون اینترنت یا کلید، برنامه مثل قبل و کاملاً آفلاین کار می‌کند. نیازمند نسخهٔ اندروید دارای SupervisorNetPlugin.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="osvOn"><span class="st"><b>روشن‌کردن ناظر آنلاین</b><small>پیش‌فرض خاموش و اختیاری. فقط با دکمهٔ «بررسی سند» و پس از رضایت شما برای همان سند، جمله‌های مشکوکِ نثر (نه شعر و نه کل متن) به سرویس هوش مصنوعیِ انتخابیِ شما (پیش‌فرض: Gemini با کلید رایگان) فرستاده می‌شود؛ نام فایل یا شناسه‌ای فرستاده نمی‌شود. بدون اینترنت یا کلید، برنامه مثل قبل و کاملاً آفلاین کار می‌کند. نیازمند نسخهٔ اندروید دارای SupervisorNetPlugin.</small></span></label></div>
 <div id="osvBox" hidden>
-<div class="field"><label for="osvKey"><span>کلید API (فقط روی همین دستگاه، رمزنگاری‌شده)</span><span id="osvKeySt"></span></label><input type="password" id="osvKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></div>
+<div class="field"><label for="osvProv"><span>سرویس</span></label><select id="osvProv"><option value="gemini">Gemini (کلید رایگان)</option><option value="groq">Groq (کلید رایگان)</option><option value="custom">سرویس دلخواه (سازگار با OpenAI)</option><option value="anthropic">Anthropic (پولی)</option></select></div>
+<p class="hint" id="osvProvHint" dir="auto"></p>
+<div class="field" id="osvEpF" hidden><label for="osvEp"><span>نشانی کامل سرویس</span></label><input type="text" id="osvEp" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/v1/chat/completions"></div>
+<div class="field"><label for="osvKey"><span>کلید API (فقط روی همین دستگاه، رمزنگاری‌شده)</span><span id="osvKeySt"></span></label><input type="password" id="osvKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="کلید API"></div>
 <div class="btnrow"><button class="btn sm" id="osvKeySave" type="button">ذخیرهٔ کلید</button><button class="btn sm" id="osvKeyDel" type="button">حذف کلید</button></div>
 <div class="field"><label for="osvModel"><span>مدل</span></label><input type="text" id="osvModel" dir="ltr" autocomplete="off" spellcheck="false"></div>
 <div class="field"><label for="osvCap"><span>سقف نویسهٔ روزانه</span><span id="osvUse"></span></label><input type="number" id="osvCap" min="10000" max="400000" step="10000"></div>
-<div class="btnrow"><button class="btn sm" id="osvCfg" type="button">ذخیرهٔ مدل و سقف</button></div>
-<div class="slist"><label class="chk"><input type="checkbox" id="osvCons"><span class="st"><b>رضایت برای ارسال بخش‌های مشکوکِ این سند</b><small>فقط برای همین سند. پیشنهادهای املا هرگز خودکار اعمال نمی‌شوند؛ تلفظ و کسرهٔ اضافه (فقط با صدای اعراب‌خوان) به‌صورت سطرهای قابل‌حذف در واژه‌نامهٔ این فایل زیر «#@os» نوشته می‌شود.</small></span></label></div>
+<div class="btnrow"><button class="btn sm" id="osvCfg" type="button">ذخیرهٔ تنظیمات</button></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="osvCons"><span class="st"><b>رضایت برای ارسال بخش‌های مشکوکِ این سند</b><small>فقط برای همین سند و فقط به سرویس انتخاب‌شده در بالا. پیشنهادهای املا هرگز خودکار اعمال نمی‌شوند؛ تلفظ و کسرهٔ اضافه (فقط با صدای اعراب‌خوان) به‌صورت سطرهای قابل‌حذف در واژه‌نامهٔ این فایل زیر «#@os» نوشته می‌شود.</small></span></label></div>
 <div class="btnrow"><button class="btn sm" id="osvRun" type="button">بررسی سند</button><button class="btn sm" id="osvCancel" type="button" disabled>لغو</button></div>
 <p class="hint" id="osvSt" aria-live="polite"></p>
 <div id="osvList"></div>
@@ -10707,7 +10710,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r271 · 2026-12-06 · osv-v1 · edge-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r272 · 2026-12-06 · osv-v2 · edge-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -14919,7 +14922,8 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
      • فقط جمله‌های مشکوکِ نثر (نه شعر/عربی/جدول) و فقط تا سقف نویسه به SupervisorNet.check (بومی؛ کلید در Keystore) فرستاده می‌شود؛ نام فایل/شناسه نمی‌رود.
      • پاسخ مدل فقط داده است: نگهبان OSG (قطعی، بدون مدل) هر آیتم را رد یا می‌پذیرد. املا هرگز خودکار نیست (فقط پیشنهاد ⇒ «پذیرش» کاربر ⇒ سطر واژه‌نامهٔ فایل).
      • تلفظ/کسرهٔ اضافه: فقط با صدای اعراب‌خوان (harOn) و فقط به‌صورت عبارت دوکلمه‌ای در بلوک «#@os begin … #@os end» واژه‌نامهٔ همین فایل (قابل‌دیدن و حذف توسط کاربر؛ سطرهای کاربر هرگز بازنویسی نمی‌شوند).
-     • خطا/قطع شبکه/نبود پلاگین ⇒ هیچ اثری؛ لاگ فقط کد وضعیت (هرگز متن). ===== */
+     • خطا/قطع شبکه/نبود پلاگین ⇒ هیچ اثری؛ لاگ فقط کد وضعیت (هرگز متن).
+     • r272: سرویس قابل‌انتخاب (Gemini/Groq با کلید رایگان، دلخواهِ سازگار با OpenAI، Anthropic پولی)؛ تلاش دوبارهٔ خودکار در سقف رایگان (۴۲۹/۵xx) با شمارش معکوس. ===== */
   (function(){
     try {
       var OSR = {};
@@ -15074,11 +15078,39 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
 })(OSR);
 
       var OSG = OSR.OSG;
-      var SN = null, gen = 0, running = false, cache = OSG.lru(150), sugs = [], rej = new Set(), done = new Set(), curDoc = '\u0000', stat = { ok: false, has: false, used: 0, cap: 0, model: '' };
+      var SN = null, gen = 0, running = false, cache = OSG.lru(150), sugs = [], rej = new Set(), done = new Set(), curDoc = '\u0000', stat = { ok: false, has: false, used: 0, cap: 0, model: '', host: '', ep: '', fmt: '' };
       var TOKR = /[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC\u200c\u064B-\u0652]+/g;
-      var ERR = { 'no-key': 'کلید API ثبت نشده است.', unsupported: 'ذخیرهٔ امن کلید در این نسخهٔ اندروید/برنامه پشتیبانی نمی‌شود.', budget: 'سقف نویسهٔ امروز پر شده است.', auth: 'کلید پذیرفته نشد؛ آن را بررسی کنید.', rate: 'سرویس شلوغ است؛ کمی بعد دوباره امتحان کنید.', net: 'اتصال برقرار نشد (اینترنت را بررسی کنید).', parse: 'پاسخ سرویس قابل‌خواندن نبود.', cancel: 'لغو شد.', 'bad-args': 'ورودی نامعتبر است.', 'too-big': 'بستهٔ ارسالی بزرگ است.' };
+      var ERR = { 'no-key': 'کلید API ثبت نشده است.', unsupported: 'ذخیرهٔ امن کلید در این نسخهٔ اندروید/برنامه پشتیبانی نمی‌شود.', budget: 'سقف نویسهٔ امروز پر شده است.', auth: 'کلید پذیرفته نشد؛ آن را بررسی کنید.', rate: 'سقف رایگانِ سرویس (در دقیقه یا روز) پر شده است؛ کمی بعد یا فردا دوباره امتحان کنید.', net: 'اتصال برقرار نشد (اینترنت را بررسی کنید).', parse: 'پاسخ سرویس قابل‌خواندن نبود.', cancel: 'لغو شد.', 'bad-args': 'ورودی نامعتبر است.', 'too-big': 'بستهٔ ارسالی بزرگ است.' };
       try { if (onNative && CAP && CAP.registerPlugin) SN = CAP.registerPlugin('SupervisorNet'); } catch (e) { SN = null; }
       var el = function(id){ return document.getElementById(id); };
+      /* r272: سرویس‌های آماده؛ «openai» = Chat Completions سازگار با OpenAI. کلید هر سرویس جدا و فقط در Keystore؛ تغییر میزبان ⇒ کلید پاک می‌شود. */
+      var PROV = {
+        gemini: { fmt: 'openai', ep: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-3.5-flash-lite', host: 'generativelanguage.googleapis.com', hint: 'کلید رایگان: aistudio.google.com/apikey — سطح رایگان سقف دقیقه\u200cای و روزانه دارد و طبق شرایط گوگل ممکن است متن\u200cهای ارسالی برای بهبود محصولاتش استفاده شود.' },
+        groq: { fmt: 'openai', ep: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', host: 'api.groq.com', hint: 'کلید رایگان: console.groq.com/keys — سطح رایگان سقف دقیقه\u200cای و روزانه دارد.' },
+        custom: { fmt: 'openai', ep: '', model: '', host: '', hint: 'هر سرویس سازگار با OpenAI (مثل OpenRouter): نشانی کامل chat/completions، نام مدل و کلید را وارد کنید. فقط HTTPS.' },
+        anthropic: { fmt: 'anthropic', ep: 'https://api.anthropic.com/v1/messages', model: 'claude-haiku-5-5', host: 'api.anthropic.com', hint: 'سرویس پولی Anthropic (کلید با sk-ant شروع می\u200cشود).' }
+      };
+      var provPick = '';   /* انتخابِ هنوز ذخیره‌نشدهٔ کاربر (مثلاً «دلخواه» تا ذخیره) */
+      var provOf = function(host){ var h = String(host || '').toLowerCase(), k; for (k in PROV) if (PROV[k].host && PROV[k].host === h) return k; return 'custom'; };
+      var mkStat = function(s){ return { ok: true, has: !!s.hasKey, used: s.used | 0, cap: s.cap | 0, model: String(s.model || ''), host: String(s.host || ''), ep: String(s.ep || ''), fmt: String(s.fmt || '') }; };
+      var sleepMs = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
+      /* سطح رایگان سقف دقیقه‌ای دارد: در «سرویس شلوغ/۵xx» تا ۳ بار با مکثِ فزاینده (۱۵، ۳۰، ۴۵ ثانیه) و شمارش معکوس دوباره می‌فرستد (لغوشدنی). بودجهٔ ۴۲۹ را افزونه برمی‌گرداند. */
+      async function callCk(req, g){
+        var a, n, c;
+        for (a = 0; ; a++) {
+          try { return await SN.check({ req: req }); }
+          catch (e) {
+            c = String((e && e.code) || '');
+            if (!(c === 'rate' || /^http-5\d\d$/.test(c)) || a >= 3) throw e;
+            for (n = 15 * (a + 1); n > 0; n--) {
+              if (g !== gen) throw { code: 'cancel' };
+              say('سرویس شلوغ است (سقف رایگان)؛ ' + F(n) + ' ثانیه صبر می\u200cکنم…');
+              await sleepMs(1000);
+            }
+            if (g !== gen) throw { code: 'cancel' };
+          }
+        }
+      }
       var tick = function(){ return new Promise(function(r){ setTimeout(r, 0); }); };
       var lg = function(c){ try { if (window.__elog) window.__elog.add('osv', String(c).slice(0, 40)); } catch (e) {} };
       var say = function(t, bad){ var e = el('osvSt'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#b3261e' : ''; } };
@@ -15088,6 +15120,8 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         var c = String((e && (e.code || e.message)) || e || '');
         if (/UNIMPLEMENTED|not implemented/i.test(c)) return 'این نسخهٔ برنامه بخش بومی ناظر آنلاین را ندارد (APK را با SupervisorNetPlugin بسازید).';
         if (ERR[c]) return ERR[c];
+        if (c === 'http-400') return 'سرویس درخواست را نپذیرفت؛ کلید یا نام مدل را بررسی کنید.';
+        if (c === 'http-404') return 'مدل یا نشانی سرویس پیدا نشد؛ نام مدل را بررسی کنید.';
         if (/^http-\d+$/.test(c)) return 'خطای سرویس (' + c.slice(5) + ').';
         return 'خطای نامشخص.';
       };
@@ -15102,6 +15136,11 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         say('');
       }
       function paint(){
+        var pv = el('osvProv'), ph = el('osvProvHint'), ef = el('osvEpF'), ei = el('osvEp'), pk = provPick || (stat.ok ? provOf(stat.host) : 'gemini');
+        if (pv && pv.value !== pk) pv.value = pk;
+        if (ph) ph.textContent = (PROV[pk] || PROV.custom).hint;
+        if (ef) ef.hidden = pk !== 'custom';
+        if (ei && pk === 'custom' && stat.ep && !ei.value && document.activeElement !== ei) ei.value = stat.ep;
         var k = el('osvKeySt'), m = el('osvModel'), c = el('osvCap'), u = el('osvUse');
         if (k) k.textContent = !SN ? 'بومی نیست' : !stat.ok ? '—' : stat.has ? 'ثبت شده' : 'ثبت نشده';
         if (m && stat.model && document.activeElement !== m) m.value = stat.model;
@@ -15110,7 +15149,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
       }
       async function refresh(){
         if (!SN) { paint(); return; }
-        try { var s = await SN.status(); stat = { ok: true, has: !!s.hasKey, used: s.used | 0, cap: s.cap | 0, model: String(s.model || '') }; }
+        try { var s = await SN.status(); stat = mkStat(s); }
         catch (e) { stat.ok = false; lg('status ' + String((e && e.code) || '')); }
         paint();
       }
@@ -15235,7 +15274,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         try {
           say('در حال آماده‌سازی…');
           st = await SN.status();
-          stat = { ok: true, has: !!st.hasKey, used: st.used | 0, cap: st.cap | 0, model: String(st.model || '') }; paint();
+          stat = mkStat(st); paint();
           if (!stat.has) { say(ERR['no-key'], 1); return; }
           if (stat.cap - stat.used < 300) { say(ERR.budget, 1); return; }
           sel = await pick(Math.min(20000, stat.cap - stat.used), g, S0);
@@ -15253,7 +15292,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
             try {
               if (hit && hit.k2 === k2) w.text = hit.text;
               else {
-                r = await SN.check({ req: req });
+                r = await callCk(req, g);
                 if (g !== gen) { bad = ERR.cancel; break; }
                 w.text = String((r && r.text) || ''); cache.set(k, { k2: k2, text: w.text });
                 if (r && r.cap) { stat.used = r.used | 0; stat.cap = r.cap | 0; paint(); }
@@ -15295,10 +15334,25 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
           refresh();
         };
         q = el('osvKeyDel'); if (q) q.onclick = async function(){ try { SN && await SN.clearKey(); say('کلید حذف شد.'); } catch (e) { say(errText(e), 1); } refresh(); };
+        q = el('osvProv'); if (q) q.onchange = async function(){
+          var k = this.value, P = PROV[k] || PROV.custom, m = el('osvModel'), ei = el('osvEp'), had = stat.has;
+          provPick = k; paint();
+          if (!SN) { say('این قابلیت فقط در برنامهٔ اندروید کار می‌کند.', 1); return; }
+          if (k === 'custom') { say('نشانی و نام مدل را وارد کنید و «ذخیرهٔ تنظیمات» را بزنید.'); if (m) m.value = ''; if (ei && !ei.value) ei.focus(); return; }   /* تا ذخیره، چیزی عوض نمی‌شود */
+          try { await SN.setConfig({ endpoint: P.ep, fmt: P.fmt, model: P.model }); provPick = ''; await refresh(); say(had && !stat.has ? 'سرویس عوض شد؛ کلید همین سرویس را وارد و ذخیره کنید.' : 'سرویس عوض شد.'); }
+          catch (e) { say(errText(e), 1); refresh(); }
+        };
         q = el('osvCfg'); if (q) q.onclick = async function(){
-          var m = el('osvModel'), c = el('osvCap');
-          try { await SN.setConfig({ model: m ? String(m.value || '').trim() : undefined, cap: c ? +c.value : undefined }); say('ذخیره شد.'); } catch (e) { say(errText(e), 1); }
-          refresh();
+          var m = el('osvModel'), c = el('osvCap'), ei = el('osvEp'), pv = el('osvProv'), u, had = stat.has, cfg;
+          if (!SN) { say('این قابلیت فقط در برنامهٔ اندروید کار می‌کند.', 1); return; }
+          cfg = { model: m ? String(m.value || '').trim() : undefined, cap: c ? +c.value : undefined };
+          if (pv && pv.value === 'custom') {
+            u = ei ? String(ei.value || '').trim() : '';
+            if (!/^https:\/\//i.test(u)) { say('نشانی باید با https:// شروع شود.', 1); return; }
+            cfg.endpoint = u; cfg.fmt = 'openai';
+          }
+          try { await SN.setConfig(cfg); provPick = ''; await refresh(); say(had && !stat.has ? 'ذخیره شد؛ چون سرویس عوض شد، کلید را دوباره وارد کنید.' : 'ذخیره شد.'); }
+          catch (e) { say(errText(e), 1); refresh(); }
         };
         q = el('osvRun'); if (q) q.onclick = function(){ run(); };
         q = el('osvCancel'); if (q) q.onclick = function(){ gen++; try { SN && SN.cancel(); } catch (e) {} say(ERR.cancel); };
