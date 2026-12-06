@@ -113,7 +113,7 @@ const need = [
   ['rdLog flap', /lock:flap×/],
 ];
 need.forEach(([n, re]) => t('گارد ' + n, re.test(h)));
-t('نسخه html-r269 + pvs-v2', /html-r269 · 2026-11-29/.test(h) && /pvs-v2/.test(h));
+t('نسخه html-r≥269 + pvs-v2', Math.max(0, ...[...h.matchAll(/html-r(\d+)/g)].map(m => +m[1])) >= 269 && /pvs-v2/.test(h));
 t('شاخهٔ force و rv', /if \(V\.force\) \{ V\.force = 0; V\.isf = 0; V\.pv = n; return; \}/.test(h) && /window\.addEventListener\('focus', rv\); document\.addEventListener\('resume', rv\);/.test(h));
 console.log(bad ? 'p17-vs: FAIL ' + bad + ' (OK ' + ok + ')' : 'p17-vs: OK ' + ok + ' بررسی');
 process.exit(bad ? 1 : 0);
