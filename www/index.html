@@ -1835,6 +1835,19 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="slist"><label class="chk"><input type="checkbox" id="poRowForce"><span class="st"><b>استخراج سطریِ اجباری دو ستون (فقط کتاب شعر)</b><small>در صفحه‌های دو ستونه ردیف‌های هم‌تراز همیشه سطری (راست ← چپ) استخراج می‌شوند، حتی اگر تشخیص خودکار شعر نکند. برای کتاب نثر دو ستونه روشن نکنید. متن لایهٔ PDF بلافاصله بازسازی می‌شود؛ صفحه‌های OCR‌شدهٔ قبلی تا OCR دوباره عوض نمی‌شوند.</small></span></label></div>
 <div class="field"><label for="poRestSec"><span>مدت استراحت</span><span id="poRestSecV"></span></label><input type="range" class="rng" id="poRestSec" min="2" max="8" step="0.5" value="5"></div>
 <div class="field"><label for="poRestUp"><span>افزایش بلندی موسیقی در استراحت</span><span id="poRestUpV"></span></label><input type="range" class="rng" id="poRestUp" min="0" max="30" step="5" value="20"></div>
+<h4 class="svh">ناظر هوشمند آنلاین (املا و تلفظ)</h4>
+<div class="slist"><label class="chk"><input type="checkbox" id="osvOn"><span class="st"><b>روشن‌کردن ناظر آنلاین</b><small>پیش‌فرض خاموش و اختیاری. فقط با دکمهٔ «بررسی سند» و پس از رضایت شما برای همان سند، جمله‌های مشکوکِ نثر (نه شعر و نه کل متن) به سرویس ابری Anthropic فرستاده می‌شود؛ نام فایل یا شناسه‌ای فرستاده نمی‌شود. بدون اینترنت یا کلید، برنامه مثل قبل و کاملاً آفلاین کار می‌کند. نیازمند نسخهٔ اندروید دارای SupervisorNetPlugin.</small></span></label></div>
+<div id="osvBox" hidden>
+<div class="field"><label for="osvKey"><span>کلید API (فقط روی همین دستگاه، رمزنگاری‌شده)</span><span id="osvKeySt"></span></label><input type="password" id="osvKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"></div>
+<div class="btnrow"><button class="btn sm" id="osvKeySave" type="button">ذخیرهٔ کلید</button><button class="btn sm" id="osvKeyDel" type="button">حذف کلید</button></div>
+<div class="field"><label for="osvModel"><span>مدل</span></label><input type="text" id="osvModel" dir="ltr" autocomplete="off" spellcheck="false"></div>
+<div class="field"><label for="osvCap"><span>سقف نویسهٔ روزانه</span><span id="osvUse"></span></label><input type="number" id="osvCap" min="10000" max="400000" step="10000"></div>
+<div class="btnrow"><button class="btn sm" id="osvCfg" type="button">ذخیرهٔ مدل و سقف</button></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="osvCons"><span class="st"><b>رضایت برای ارسال بخش‌های مشکوکِ این سند</b><small>فقط برای همین سند. پیشنهادهای املا هرگز خودکار اعمال نمی‌شوند؛ تلفظ و کسرهٔ اضافه (فقط با صدای اعراب‌خوان) به‌صورت سطرهای قابل‌حذف در واژه‌نامهٔ این فایل زیر «#@os» نوشته می‌شود.</small></span></label></div>
+<div class="btnrow"><button class="btn sm" id="osvRun" type="button">بررسی سند</button><button class="btn sm" id="osvCancel" type="button" disabled>لغو</button></div>
+<p class="hint" id="osvSt" aria-live="polite"></p>
+<div id="osvList"></div>
+</div>
 <h4 class="svh">گزارش زنده</h4>
 <p class="hint" id="svLive" aria-live="polite"></p>
 <div class="btnrow"><button class="btn sm" id="svRef" type="button">به‌روزرسانی گزارش</button></div>
@@ -5587,7 +5600,7 @@ var ocrSpell = (function(){
   
   /* ===== ذخیره و بارگذاری کل تنظیمات (فایل JSON) =====
      همهٔ کلیدهای localStorage به‌جز جای خواندن هر فایل، فهرست‌ها، و حافظه‌های وابسته به دستگاه (OCR/GPU)؛ بارگذاری: تنظیمات جایگزین می‌شوند و برنامه دوباره راه‌اندازی می‌شود. */
-  var SET_SKIP = /^(pos:|pw:|dict:|favs$|recents$|hFolders$|errlog|engSig|ocrLane|ocrGpu|ocrNatBad|ocrNatIn|ocrNatCfg|ocrNatTuned|ocrSmartCal|rateBase|vstyleV|smartV|gvM:|gvB:|gvN:|gvPurged$|nsv:|th:|svSes$|svLast$)/;
+  var SET_SKIP = /^(pos:|pw:|dict:|favs$|recents$|hFolders$|errlog|engSig|ocrLane|ocrGpu|ocrNatBad|ocrNatIn|ocrNatCfg|ocrNatTuned|ocrSmartCal|rateBase|vstyleV|smartV|gvM:|gvB:|gvN:|gvPurged$|nsv:|th:|svSes$|svLast$|osv)/;
   
   
   
@@ -10694,7 +10707,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r270 · 2026-12-06 · edge-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r271 · 2026-12-06 · osv-v1 · edge-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -14901,6 +14914,400 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     var hb = $('#hubOn'); if (hb) { hb.checked = sget('hubOn', '1') !== '0'; hb.onchange = function(){ sset('hubOn', this.checked ? '1' : '0'); HUB.mode(this.checked); svRender(); }; }
     if (window.__perf) window.__perf.hub = HUB;
   })();
+
+  /* ===== osv-v1 (OS3): ناظر هوشمند آنلاین — پیشنهاد املا و تلفظ. اختیاری، پیش‌فرض خاموش؛ فقط با رضایت صریح هر سند، فقط در بیکاری (HUB.calm)، بیرون از مسیر صدا.
+     • فقط جمله‌های مشکوکِ نثر (نه شعر/عربی/جدول) و فقط تا سقف نویسه به SupervisorNet.check (بومی؛ کلید در Keystore) فرستاده می‌شود؛ نام فایل/شناسه نمی‌رود.
+     • پاسخ مدل فقط داده است: نگهبان OSG (قطعی، بدون مدل) هر آیتم را رد یا می‌پذیرد. املا هرگز خودکار نیست (فقط پیشنهاد ⇒ «پذیرش» کاربر ⇒ سطر واژه‌نامهٔ فایل).
+     • تلفظ/کسرهٔ اضافه: فقط با صدای اعراب‌خوان (harOn) و فقط به‌صورت عبارت دوکلمه‌ای در بلوک «#@os begin … #@os end» واژه‌نامهٔ همین فایل (قابل‌دیدن و حذف توسط کاربر؛ سطرهای کاربر هرگز بازنویسی نمی‌شوند).
+     • خطا/قطع شبکه/نبود پلاگین ⇒ هیچ اثری؛ لاگ فقط کد وضعیت (هرگز متن). ===== */
+  (function(){
+    try {
+      var OSR = {};
+(function(root){
+  'use strict';
+  var HAR_ALL = /[\u064B-\u0652\u0670]/g, HAR_OK = /^[\u064E\u064F\u0650\u0651\u0652\u064B\u064C\u064D]$/;
+  var KINDS = { spell: 1, pron: 1, ezafe: 1, pause: 1 };
+  var PROFILES = { prose: 1, poetry: 1, sci: 1, legal: 1, colloquial: 1, ocr: 1, arabic: 1 };
+  var CONST = { MAX_RESP: 200000, MAX_ITEMS: 200, MAX_WHY: 40, LEV_ABS: 2, LEV_REL: 0.3,
+                CONF: { spell: 0.6, pron: 0.8, ezafe: 0.8, pause: 0.7, strict: 0.9 } };
+
+  function strip(s){ return String(s).replace(HAR_ALL, ''); }
+  function lev(a, b){
+    var m = a.length, n = b.length, p = [], c, i, j, t;
+    if (Math.abs(m - n) > 3) return 99;
+    for (j = 0; j <= n; j++) p[j] = j;
+    for (i = 1; i <= m; i++) {
+      c = [i];
+      for (j = 1; j <= n; j++) { t = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1; c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + t); }
+      p = c;
+    }
+    return p[n];
+  }
+  function sig(s, re){ return (String(s).match(re) || []).join(''); }
+  function cleanWhy(s){ return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, CONST.MAX_WHY); }
+
+  /* پاسخ خام ← شیء؛ حصار ```json و متن اضافه تحمل می‌شود؛ هر خطا ← null */
+  function parse(text){
+    var s, a, b, o;
+    if (typeof text !== 'string' || !text || text.length > CONST.MAX_RESP) return null;
+    s = text.replace(/```json|```/g, '');
+    a = s.indexOf('{'); b = s.lastIndexOf('}');
+    if (a < 0 || b <= a) return null;
+    try { o = JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+    return o && typeof o === 'object' && !Array.isArray(o) ? o : null;
+  }
+
+  /* بدون span: n‌امین رخداد «from» با مرز واژه (حرف/نیم‌فاصله/اعراب/لاتین/رقم مرز نیست)؛ مدل زبانی در شمردن نویسه ناپایدار است، پس از او آفست نمی‌خواهیم */
+  var WCH = /[\u0621-\u06D3\u0640\u200c\u064B-\u0652\u0670A-Za-z0-9]/;
+  function locate(t, w, n){
+    var pos = 0, k = 0, i, e;
+    n = n === undefined ? 1 : n;
+    if (n !== (n | 0) || n < 1 || n > 50 || !w) return null;
+    while ((i = t.indexOf(w, pos)) >= 0) {
+      e = i + w.length;
+      if ((i === 0 || !WCH.test(t.charAt(i - 1))) && (e >= t.length || !WCH.test(t.charAt(e)))) { if (++k === n) return [i, e]; }
+      pos = i + 1;
+    }
+    return null;
+  }
+
+  function okHarakat(to){   /* فقط اعرابِ مجاز، حداکثر ۲ علامت پشت هر حرف */
+    var run = 0, i, ch;
+    for (i = 0; i < to.length; i++) {
+      ch = to.charAt(i);
+      if (HAR_OK.test(ch)) { if (++run > 2) return false; } else run = 0;
+    }
+    return true;
+  }
+
+  /* opt: { profile, po:{segId:true} (محافظت شعر/عربی از poMask)، denyKinds:[…] (تنظیم دستی کاربر)، hasDict(word)→bool (ورودی موجود در واژه‌نامهٔ کاربر) } */
+  function validate(req, resp, opt){
+    var out = { items: [], dropped: [] }, segs = {}, seen = {}, by = [], i, it, sg, k, a, b, sp, why, prof, prot, strict, min, row, ov, deny = {};
+    opt = opt || {};
+    prof = PROFILES[opt.profile] ? opt.profile : 'prose';
+    (opt.denyKinds || []).forEach(function(x){ deny[x] = 1; });
+    if (!req || !Array.isArray(req.segs)) return out;
+    req.segs.forEach(function(s){ if (s && typeof s.id === 'string' && typeof s.t === 'string') segs[s.id] = s; });
+    if (!resp || !Array.isArray(resp.items)) return out;
+    function drop(n, w){ out.dropped.push({ i: n, why: w }); }
+    for (i = 0; i < resp.items.length && i < CONST.MAX_ITEMS; i++) {
+      it = resp.items[i];
+      if (!it || typeof it !== 'object') { drop(i, 'schema'); continue; }
+      sg = segs[it.seg]; k = it.kind;
+      if (!sg) { drop(i, 'seg'); continue; }
+      if (!KINDS[k]) { drop(i, 'kind'); continue; }
+      if (deny[k]) { drop(i, 'user-setting'); continue; }
+      if (sg.edit === false) { drop(i, 'ctx'); continue; }
+      sp = it.span;
+      if (sp === undefined || sp === null) { sp = typeof it.from === 'string' ? locate(sg.t, it.from, it.n) : null; if (!sp) { drop(i, 'not-found'); continue; } }
+      if (!Array.isArray(sp) || sp.length !== 2 || (a = sp[0]) !== (a | 0) || (b = sp[1]) !== (b | 0) || a < 0 || b <= a || b > sg.t.length) { drop(i, 'span'); continue; }
+      if (typeof it.from !== 'string' || sg.t.slice(a, b) !== it.from) { drop(i, 'from-mismatch'); continue; }
+      if (/\s/.test(it.from)) { drop(i, 'multiword'); continue; }
+      if (typeof it.conf !== 'number' || !(it.conf >= 0 && it.conf <= 1)) { drop(i, 'conf'); continue; }
+      prot = !!(opt.po && opt.po[it.seg]) || prof === 'poetry' || prof === 'arabic';
+      strict = prof === 'sci' || prof === 'legal';
+      row = { seg: it.seg, kind: k, span: [a, b], from: it.from, conf: it.conf, why: cleanWhy(it.why) };
+      if (k === 'spell') {
+        if (typeof it.to !== 'string' || !it.to || it.to === it.from || /\s/.test(it.to)) { drop(i, 'to'); continue; }
+        if (it.conf < CONST.CONF.spell) { drop(i, 'low-conf'); continue; }
+        if (sig(it.from, /[0-9\u06F0-\u06F9\u0660-\u0669]/g) !== sig(it.to, /[0-9\u06F0-\u06F9\u0660-\u0669]/g) || sig(it.from, /[A-Za-z]/g) !== sig(it.to, /[A-Za-z]/g)) { drop(i, 'digits-latin'); continue; }
+        if ((why = lev(it.from, it.to)) > CONST.LEV_ABS || why > Math.max(1, Math.floor(it.from.length * CONST.LEV_REL))) { drop(i, 'edit-distance'); continue; }
+        if (opt.hasDict && opt.hasDict(it.from)) { drop(i, 'user-dict'); continue; }
+        row.to = it.to; row.act = prot ? 'note' : 'suggest';   /* هرگز خودکار؛ در شعر/عربی فقط نکته (بدون جایگزینی) */
+        if (prot) delete row.to;
+      } else if (k === 'pron' || k === 'ezafe') {
+        if (typeof it.to !== 'string' || it.to === it.from) { drop(i, 'to'); continue; }
+        min = strict ? CONST.CONF.strict : CONST.CONF[k];
+        if (it.conf < min) { drop(i, 'low-conf'); continue; }
+        if (strip(it.to) !== strip(it.from)) { drop(i, 'letters-changed'); continue; }
+        if (!okHarakat(it.to)) { drop(i, 'harakat'); continue; }
+        if (k === 'ezafe' && !(/\u0650$/.test(it.to) && !/\u0650$/.test(it.from))) { drop(i, 'ezafe-shape'); continue; }
+        if (opt.hasDict && opt.hasDict(it.from)) { drop(i, 'user-dict'); continue; }
+        row.to = it.to; row.act = 'hint';
+      } else {   /* pause: افزایشی؛ در شعر/عربی و علمی/حقوقی ممنوع (مکث شعر با poem-v4 و poRest/poEnd) */
+        if (prot || strict) { drop(i, 'profile'); continue; }
+        if (it.conf < CONST.CONF.pause) { drop(i, 'low-conf'); continue; }
+        if (it.lvl !== 1 && it.lvl !== 2) { drop(i, 'lvl'); continue; }
+        if (b < sg.t.length && /[\u0621-\u06D3\u200c]/.test(sg.t.charAt(b))) { drop(i, 'not-word-end'); continue; }
+        row.lvl = it.lvl; row.act = 'hint';
+      }
+      by.push(row);
+    }
+    by.sort(function(x, y){ return y.conf - x.conf; });   /* هم‌پوشانی در یک بخش: بالاترین اطمینان می‌ماند */
+    by.forEach(function(r){
+      var list = seen[r.seg] || (seen[r.seg] = []), j;
+      for (j = 0; j < list.length; j++) { ov = list[j]; if (r.span[0] < ov[1] && ov[0] < r.span[1]) { drop(-1, 'overlap'); return; } }
+      list.push(r.span); out.items.push(r);
+    });
+    return out;
+  }
+
+  /* سطر واژه‌نامهٔ کاربر («from = to») برای pron/ezafe؛ نویسهٔ خطرناک ← null */
+  function dictLine(it){
+    if (!it || it.act !== 'hint' || (it.kind !== 'pron' && it.kind !== 'ezafe') || !it.to) return null;
+    if (/[=#\n\r\u001e\uE100-\uF8FF]/.test(it.from + it.to)) return null;
+    return it.from + ' = ' + it.to;
+  }
+
+  /* LRU سقف‌دار (Map)؛ get ردیف را به انتها می‌برد */
+  function lru(max){
+    var m = new Map(); max = max > 0 ? max | 0 : 1000;
+    return {
+      get: function(k){ var v; if (!m.has(k)) return undefined; v = m.get(k); m.delete(k); m.set(k, v); return v; },
+      set: function(k, v){ if (m.has(k)) m.delete(k); m.set(k, v); while (m.size > max) m.delete(m.keys().next().value); },
+      has: function(k){ return m.has(k); },
+      del: function(k){ m.delete(k); },
+      clear: function(){ m.clear(); },
+      size: function(){ return m.size; }
+    };
+  }
+
+  /* FNV‑1a ۵۳بیتی (بدون crypto)؛ کلید کش = hash(متن نرمال‌شده|پروفایل|نسخهٔ طرح)؛ ذخیرهٔ خود متن برای تأیید برخورد */
+  function hash(s){
+    var h1 = 0x811c9dc5, h2 = 0x01000193 ^ 0x9e3779b9, i, c;
+    s = String(s);
+    for (i = 0; i < s.length; i++) { c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ c, 2246822519) >>> 0; }
+    return (h2 & 0x1fffff).toString(16) + ('0000000' + h1.toString(16)).slice(-8);
+  }
+
+  root.OSG = { parse: parse, validate: validate, locate: locate, dictLine: dictLine, lru: lru, hash: hash, CONST: CONST, _strip: strip, _lev: lev };
+})(OSR);
+
+      var OSG = OSR.OSG;
+      var SN = null, gen = 0, running = false, cache = OSG.lru(150), sugs = [], rej = new Set(), done = new Set(), curDoc = '\u0000', stat = { ok: false, has: false, used: 0, cap: 0, model: '' };
+      var TOKR = /[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC\u200c\u064B-\u0652]+/g;
+      var ERR = { 'no-key': 'کلید API ثبت نشده است.', unsupported: 'ذخیرهٔ امن کلید در این نسخهٔ اندروید/برنامه پشتیبانی نمی‌شود.', budget: 'سقف نویسهٔ امروز پر شده است.', auth: 'کلید پذیرفته نشد؛ آن را بررسی کنید.', rate: 'سرویس شلوغ است؛ کمی بعد دوباره امتحان کنید.', net: 'اتصال برقرار نشد (اینترنت را بررسی کنید).', parse: 'پاسخ سرویس قابل‌خواندن نبود.', cancel: 'لغو شد.', 'bad-args': 'ورودی نامعتبر است.', 'too-big': 'بستهٔ ارسالی بزرگ است.' };
+      try { if (onNative && CAP && CAP.registerPlugin) SN = CAP.registerPlugin('SupervisorNet'); } catch (e) { SN = null; }
+      var el = function(id){ return document.getElementById(id); };
+      var tick = function(){ return new Promise(function(r){ setTimeout(r, 0); }); };
+      var lg = function(c){ try { if (window.__elog) window.__elog.add('osv', String(c).slice(0, 40)); } catch (e) {} };
+      var say = function(t, bad){ var e = el('osvSt'); if (e) { e.textContent = t || ''; e.style.color = bad ? '#b3261e' : ''; } };
+      var calm = function(){ try { return !!HUB.calm(); } catch (e) { return !playing && !ocrBusy; } };
+      var bare = function(w){ return String(w).replace(/[\u064B-\u0652\u0670]/g, ''); };
+      var errText = function(e){
+        var c = String((e && (e.code || e.message)) || e || '');
+        if (/UNIMPLEMENTED|not implemented/i.test(c)) return 'این نسخهٔ برنامه بخش بومی ناظر آنلاین را ندارد (APK را با SupervisorNetPlugin بسازید).';
+        if (ERR[c]) return ERR[c];
+        if (/^http-\d+$/.test(c)) return 'خطای سرویس (' + c.slice(5) + ').';
+        return 'خطای نامشخص.';
+      };
+      var F = function(n){ try { return nf.format(+n); } catch (e) { return String(n); } };
+      function consOn(){ return !!docName && sget('osvC:' + docName, '0') === '1'; }
+      function rejLoad(){ rej = new Set(); try { var a = JSON.parse(sget('osvX:' + docName, '[]')); if (Array.isArray(a)) a.slice(0, 200).forEach(function(w){ if (typeof w === 'string') rej.add(w); }); } catch (e) {} }
+      function rejSave(){ try { if (docName) sset('osvX:' + docName, JSON.stringify(Array.from(rej).slice(-200))); } catch (e) {} }
+      function sync(){   /* تغییر سند ⇒ لغو کار جاری و بازنشانی فهرست‌ها */
+        if (curDoc === docName) return;
+        curDoc = docName; gen++; sugs = []; done = new Set(); rejLoad(); renderSug();
+        var c = el('osvCons'); if (c) { c.checked = consOn(); c.disabled = !docName; }
+        say('');
+      }
+      function paint(){
+        var k = el('osvKeySt'), m = el('osvModel'), c = el('osvCap'), u = el('osvUse');
+        if (k) k.textContent = !SN ? 'بومی نیست' : !stat.ok ? '—' : stat.has ? 'ثبت شده' : 'ثبت نشده';
+        if (m && stat.model && document.activeElement !== m) m.value = stat.model;
+        if (c && stat.cap && document.activeElement !== c) c.value = stat.cap;
+        if (u) u.textContent = stat.ok ? 'امروز ' + F(stat.used) + ' از ' + F(stat.cap) : '';
+      }
+      async function refresh(){
+        if (!SN) { paint(); return; }
+        try { var s = await SN.status(); stat = { ok: true, has: !!s.hasKey, used: s.used | 0, cap: s.cap | 0, model: String(s.model || '') }; }
+        catch (e) { stat.ok = false; lg('status ' + String((e && e.code) || '')); }
+        paint();
+      }
+      function busyUi(b){ var r = el('osvRun'), c = el('osvCancel'); if (r) r.disabled = b; if (c) c.disabled = !b; }
+      /* ---- غربال محلی ارزان: واژهٔ ناشناخته برای فرهنگ‌واژه، همنگارهٔ اعراب‌پذیر، و نشانهٔ خروجی OCR ---- */
+      function unk(w){
+        var b = bare(w).replace(/^\u200c+|\u200c+$/g, ''), n;
+        if (b.length < 3) return false;
+        try { n = normCh(b); if (ocrSpell.known(n)) return false; if (n.indexOf('\u200c') >= 0 && ocrSpell.known(n.replace(/\u200c/g, ''))) return false; return !userTok.has(n); } catch (e) { return false; }
+      }
+      function score(t, har){
+        var s = 0, ws = t.match(TOKR) || [], i;
+        for (i = 0; i < ws.length; i++) { if (unk(ws[i])) s += 2; else if (har) { try { if (homMark(ws[i])) s += 1; } catch (e) {} } }
+        if (/([\u0621-\u06D3])\1{2,}/.test(t)) s += 2;
+        if (/[\u0621-\u06D3][A-Za-z]|[A-Za-z][\u0621-\u06D3]/.test(t)) s += 1;
+        return s;
+      }
+      async function pick(lim, g, S0){
+        var out = [], i, s, t, sc, har = false, n = 0, t0 = performance.now(), sel = [], tot = 0;
+        try { har = harOn(); } catch (e) {}
+        for (i = 0; i < S0.length; i++) {
+          if (g !== gen || S0 !== sents) return null;
+          s = S0[i]; t = s && s.text;
+          if (t && typeof t === 'string' && !s.po && t.length >= 8 && t.length <= 500 && !/[\u001e\u001f]/.test(t) && !poMask(t)) {
+            sc = score(t, har);
+            if (sc > 0 && !done.has(OSG.hash(t))) out.push({ i: i, t: t, sc: sc });
+          }
+          if (++n % 300 === 0 && performance.now() - t0 > 12) { await tick(); t0 = performance.now(); if (!calm()) return null; }
+        }
+        out.sort(function(a, b){ return (b.sc - a.sc) || (a.i - b.i); });
+        for (i = 0; i < out.length && sel.length < 400; i++) { if (tot + out[i].t.length > lim) continue; sel.push(out[i]); tot += out[i].t.length; }
+        sel.sort(function(a, b){ return a.i - b.i; });
+        return sel;
+      }
+      function hasD(w){ var b = bare(w); return rej.has(b) || userTok.has(normCh(b)); }
+      function phrase(t, it){   /* کسره/تلفظ فقط برای همین ترکیب دوکلمه‌ای (نه هر رخداد واژه در فایل) */
+        var a = it.span[0], b = it.span[1], nx = /^\s+([\p{L}\p{M}\u200c]+)/u.exec(t.slice(b)), pv, l, r;
+        if (nx) { l = it.from + ' ' + nx[1]; r = it.to + ' ' + nx[1]; }
+        else { pv = /([\p{L}\p{M}\u200c]+)\s+$/u.exec(t.slice(0, a)); if (!pv) return null; l = pv[1] + ' ' + it.from; r = pv[1] + ' ' + it.to; }
+        if (/[=#|\/\n\r\u001e\u001f\uE100-\uF8FF]/.test(l + r) || l.length > 60) return null;
+        return [l, r];
+      }
+      function consume(res, pend){
+        var resp = OSG.parse(res.text), har = false, v, byId = {}, ns = 0, nh = 0;
+        if (!resp) { lg('parse'); return { s: 0, h: 0 }; }
+        try { har = harOn(); } catch (e) {}
+        res.segs.forEach(function(s){ byId[s.id] = s; });
+        v = OSG.validate({ segs: res.segs }, resp, { profile: 'prose', denyKinds: ['pause'].concat(har ? [] : ['pron', 'ezafe']), hasDict: hasD });
+        v.items.forEach(function(it){
+          var p, k;
+          if (it.act === 'suggest' && it.kind === 'spell') {
+            k = it.from + '>' + it.to;
+            if (sugs.length < 80 && !sugs.some(function(x){ return x.k === k; })) { sugs.push({ k: k, from: it.from, to: it.to, why: it.why, n: 0 }); ns++; }
+          } else if (it.act === 'hint' && (it.kind === 'pron' || it.kind === 'ezafe')) {
+            p = phrase(byId[it.seg].t, it);
+            if (p && !pend.has(p[0])) { pend.set(p[0], p[1]); nh++; }
+          }
+        });
+        return { s: ns, h: nh };
+      }
+      function writeDict(txt){   /* همان مسیر dictAddLine/dictCommit */
+        var shown = dictScopeNow() === 'pdf', d;
+        dictSetText('pdf', txt);
+        if (shown) { d = $('#dict'); if (d) d.value = txt; dictSaved = txt; }
+        parseDict(); changed(); analyze(); dictUi();
+      }
+      function commit(pend){
+        if (!pend.size || !docName) return 0;
+        var ls = String(dictP || '').split('\n'), a = -1, b = -1, i, t, pre, blk = [], post = [], keys = new Set(), m = new Map(), n = 0, out;
+        for (i = 0; i < ls.length; i++) { t = ls[i].trim(); if (t === '#@os begin' && a < 0) a = i; else if (t === '#@os end' && a >= 0 && b < 0) b = i; }
+        if (a >= 0 && b > a) { pre = ls.slice(0, a); blk = ls.slice(a + 1, b); post = ls.slice(b + 1); } else pre = ls.slice();
+        pre.concat(post).forEach(function(l){ var p = l.indexOf('='); if (p > 0 && l.trim().charAt(0) !== '#') l.slice(0, p).split('|').forEach(function(k){ keys.add(dictKeyW(k)); }); });
+        blk.forEach(function(l){ var p = l.indexOf(' = '); if (p > 0) m.set(l.slice(0, p), l.slice(p + 3)); });
+        pend.forEach(function(r, l){ if (keys.has(dictKeyW(l)) || m.has(l)) return; m.set(l, r); n++; });
+        if (!n) return 0;
+        while (m.size > 300) m.delete(m.keys().next().value);
+        if (!post.length) while (pre.length && !pre[pre.length - 1].trim()) pre.pop();
+        out = pre.slice(); out.push('#@os begin'); m.forEach(function(r, l){ out.push(l + ' = ' + r); }); out.push('#@os end');
+        writeDict(out.concat(post).join('\n'));
+        return n;
+      }
+      async function occ(words, S0, g){
+        var m = new Map(), i, j, ws, t, t0 = performance.now();
+        words.forEach(function(w){ m.set(w, 0); });
+        for (i = 0; i < S0.length; i++) {
+          if (g !== gen) return m;
+          t = S0[i] && S0[i].text; if (!t) continue;
+          ws = t.match(TOKR) || [];
+          for (j = 0; j < ws.length; j++) if (m.has(ws[j])) m.set(ws[j], m.get(ws[j]) + 1);
+          if (i % 500 === 499 && performance.now() - t0 > 12) { await tick(); t0 = performance.now(); }
+        }
+        return m;
+      }
+      function renderSug(){
+        var box = el('osvList'); if (!box) return;
+        box.textContent = '';
+        sugs.slice(0, 60).forEach(function(s){
+          var d = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small'), r = document.createElement('div'), ok = document.createElement('button'), no = document.createElement('button');
+          d.style.cssText = 'padding:8px 0;border-bottom:1px solid var(--line)';
+          b.textContent = s.from + ' ← ' + s.to;
+          sm.textContent = (s.why ? ' · ' + s.why : '') + (s.n ? ' · ' + F(s.n) + ' بار در این فایل' : '');
+          r.className = 'btnrow';
+          ok.type = 'button'; ok.className = 'btn sm'; ok.textContent = 'پذیرش (فقط در خوانش)';
+          no.type = 'button'; no.className = 'btn sm'; no.textContent = 'رد';
+          ok.onclick = function(){
+            try { if (docName && dictAddLine('pdf', s.from, s.to)) say('به واژه‌نامهٔ این فایل افزوده شد؛ فقط خوانش را اصلاح می‌کند و متن نمایشی عوض نمی‌شود.'); } catch (e) { lg('accept'); }
+            sugs = sugs.filter(function(x){ return x !== s; }); renderSug();
+          };
+          no.onclick = function(){ rej.add(bare(s.from)); rejSave(); sugs = sugs.filter(function(x){ return x !== s; }); renderSug(); };
+          r.appendChild(ok); r.appendChild(no); d.appendChild(b); d.appendChild(sm); d.appendChild(r); box.appendChild(d);
+        });
+      }
+      async function run(){
+        if (running) return;
+        sync();
+        if (!SN) { say('این قابلیت فقط در برنامهٔ اندروید دارای SupervisorNetPlugin کار می‌کند.', 1); return; }
+        if (!docName || !sents.length) { say('ابتدا یک سند باز کنید.', 1); return; }
+        if (!consOn()) { say('ابتدا رضایت ارسال بخش‌های مشکوکِ این سند را تأیید کنید.', 1); return; }
+        if (!calm()) { say('بررسی فقط در حالت بیکاری انجام می‌شود؛ تا پایان پخش/OCR یا کاهش فشار حافظه/دما صبر کنید.', 1); return; }
+        var g = ++gen, S0 = sents, dn = docName, pend = new Map(), nS = 0, nH = 0, nCk = 0, bad = '', st, sel, cks = [], cur = [], tot = 0, i, r, c, w;
+        running = true; busyUi(true);
+        try {
+          say('در حال آماده‌سازی…');
+          st = await SN.status();
+          stat = { ok: true, has: !!st.hasKey, used: st.used | 0, cap: st.cap | 0, model: String(st.model || '') }; paint();
+          if (!stat.has) { say(ERR['no-key'], 1); return; }
+          if (stat.cap - stat.used < 300) { say(ERR.budget, 1); return; }
+          sel = await pick(Math.min(20000, stat.cap - stat.used), g, S0);
+          if (!sel) { say(g !== gen ? ERR.cancel : 'بررسی متوقف شد (پخش/OCR یا فشار سامانه).', 1); return; }
+          if (!sel.length) { say('جملهٔ مشکوکِ تازه‌ای پیدا نشد.'); return; }
+          sel.forEach(function(o){ if (cur.length >= 40 || tot + o.t.length > 4500) { cks.push(cur); cur = []; tot = 0; } cur.push(o); tot += o.t.length; });
+          if (cur.length) cks.push(cur);
+          for (i = 0; i < cks.length; i++) {
+            if (g !== gen || S0 !== sents || docName !== dn) { bad = ERR.cancel; break; }
+            if (!calm()) { bad = 'بررسی متوقف شد (پخش/OCR یا فشار سامانه).'; break; }
+            say('بخش ' + F(i + 1) + ' از ' + F(cks.length) + '…');
+            c = cks[i];
+            w = { segs: c.map(function(o){ return { id: 's' + o.i, t: o.t, edit: true }; }) };
+            var req = JSON.stringify({ v: 1, profile: 'prose', segs: w.segs }), k = OSG.hash(req), k2 = OSG.hash('2|' + req), hit = cache.get(k);
+            try {
+              if (hit && hit.k2 === k2) w.text = hit.text;
+              else {
+                r = await SN.check({ req: req });
+                if (g !== gen) { bad = ERR.cancel; break; }
+                w.text = String((r && r.text) || ''); cache.set(k, { k2: k2, text: w.text });
+                if (r && r.cap) { stat.used = r.used | 0; stat.cap = r.cap | 0; paint(); }
+              }
+            } catch (e) {
+              lg('check ' + String((e && e.code) || '')); if (String((e && e.code) || '') === 'parse') continue;
+              bad = errText(e); break;
+            }
+            c.forEach(function(o){ done.add(OSG.hash(o.t)); });
+            if (done.size > 6000) done = new Set(Array.from(done).slice(-3000));   /* سقف حافظه */
+            r = consume(w, pend); nS += r.s; nH += r.h; nCk++;
+          }
+          if (g === gen && S0 === sents && docName === dn) {
+            nH = commit(pend);
+            if (sugs.length) { var om = await occ(sugs.map(function(s){ return s.from; }), S0, g); sugs.forEach(function(s){ s.n = om.get(s.from) || 0; }); }
+            renderSug();
+          }
+          say((bad ? bad + ' · ' : '') + 'بررسی‌شده: ' + F(nCk) + ' بخش · پیشنهاد املا: ' + F(sugs.length) + ' · تلفظ/کسره‌ٔ افزوده‌شده به واژه‌نامه: ' + F(nH) + (bad ? '' : '.'), !!bad);
+        } catch (e) { lg('run ' + String((e && e.code) || (e && e.name) || '')); say(errText(e), 1); }
+        finally { running = false; busyUi(false); refresh(); }
+      }
+      (function(){   /* اتصال رابط */
+        var on = el('osvOn'), box = el('osvBox'), q;
+        if (!on || !box) return;
+        on.checked = sget('osvOn', '0') === '1'; box.hidden = !on.checked; busyUi(false);
+        on.onchange = function(){
+          sset('osvOn', this.checked ? '1' : '0'); box.hidden = !this.checked;
+          if (this.checked) { sync(); refresh(); } else { gen++; try { SN && SN.cancel(); } catch (e) {} }
+        };
+        q = el('osvCons'); if (q) q.onchange = function(){
+          if (!docName) { this.checked = false; return; }
+          if (this.checked) sset('osvC:' + docName, '1'); else { try { localStorage.removeItem('osvC:' + docName); } catch (e) {} }
+        };
+        q = el('osvKeySave'); if (q) q.onclick = async function(){
+          var i = el('osvKey'), v = i ? String(i.value || '').trim() : '';
+          if (i) i.value = '';   /* متن کلید بلافاصله از صفحه پاک می‌شود؛ هرگز در localStorage/لاگ نمی‌رود */
+          if (!SN) { say('این قابلیت فقط در برنامهٔ اندروید کار می‌کند.', 1); return; }
+          try { await SN.setKey({ key: v }); say('کلید ذخیره شد (رمزنگاری‌شده در Keystore).'); } catch (e) { say(errText(e), 1); }
+          refresh();
+        };
+        q = el('osvKeyDel'); if (q) q.onclick = async function(){ try { SN && await SN.clearKey(); say('کلید حذف شد.'); } catch (e) { say(errText(e), 1); } refresh(); };
+        q = el('osvCfg'); if (q) q.onclick = async function(){
+          var m = el('osvModel'), c = el('osvCap');
+          try { await SN.setConfig({ model: m ? String(m.value || '').trim() : undefined, cap: c ? +c.value : undefined }); say('ذخیره شد.'); } catch (e) { say(errText(e), 1); }
+          refresh();
+        };
+        q = el('osvRun'); if (q) q.onclick = function(){ run(); };
+        q = el('osvCancel'); if (q) q.onclick = function(){ gen++; try { SN && SN.cancel(); } catch (e) {} say(ERR.cancel); };
+        if (on.checked) { sync(); refresh(); }
+      })();
+      try { HUB.reg('osv', { cat: 'B', name: 'ناظر هوشمند آنلاین (املا/تلفظ)', every: 5000, grp: 'sv', gate: function(){ return !document.hidden && curTab === 'voice' && sget('osvOn', '0') === '1'; }, run: function(){ sync(); }, owns: 'واژه‌نامهٔ فایل (#@os)' }); } catch (e) { lg('reg'); }
+    } catch (e) { try { if (window.__elog) window.__elog.add('osv', 'init ' + String(e && e.message).slice(0, 50)); } catch (x) {} }
+  })();
+  /* ===== /osv-v1 ===== */
 
   var CFG_KEY = /^(hsOn$|hubOn$|sv(?:Mem|Mdl|Lvl|Pz|Exit|Tx|Thm)$|hlCol$|hlK$|hlS$|hlG$|bgm|dictScope|dockHide|dockMini|enh$|fix|fs$|fx$|hLay|hSortS|hTab|humPace|libAuto|maxLV|mfHar|o_|pcLim|phLex|preset|pvz|rate$|rdMode|rfont|stAuto|stCap|theme|vfAuto|voice$|vstyle$|emoLvl$|emoSpd$|proLvl$|poRh$|poCt$|poMt$|poEj$|poAll$|poDs$|spGuardAll$|nz|harakat)/;
 
