@@ -24,8 +24,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * os-kt-r3 (OS3؛ r3: دو قالب درخواست — «openai» (سازگار با OpenAI؛ پیش‌فرض: Gemini با کلید رایگان؛ Groq، OpenRouter و …) و «anthropic»؛ بازپرداخت بودجه در خطای rate/auth؛ r2: حذف kind=pause از پرامپت) — «ناظر هوشمند آنلاین»: فقط یک کار می‌کند؛ بخش‌های مشکوکِ متن را (JSON با طرح ثابت) برای بررسی املا/تلفظ به API سرویس انتخاب‌شده می‌فرستد و متن پاسخ مدل را برمی‌گرداند.
- * متدها: ping, status → {hasKey,used,cap,model,host,ep,fmt,keystore}, setKey({key}), clearKey, setConfig({model?, endpoint?, fmt?, cap?}), check({req}) → {ok,text,stop,ms,used,cap}, cancel
+ * os-kt-r4 (OS4؛ r4: پیش‌فرض بدون کلید — سطح ناشناسِ OVHcloud AI Endpoints (سازگار با OpenAI)، مدل در هر فراخوان قابل‌تعویض؛ r3: دو قالب درخواست — «openai» (سازگار با OpenAI؛ پیش‌فرض: Gemini با کلید رایگان؛ Groq، OpenRouter و …) و «anthropic»؛ بازپرداخت بودجه در خطای rate/auth؛ r2: حذف kind=pause از پرامپت) — «ناظر هوشمند آنلاین»: فقط یک کار می‌کند؛ بخش‌های مشکوکِ متن را (JSON با طرح ثابت) برای بررسی املا/تلفظ به API سرویس انتخاب‌شده می‌فرستد و متن پاسخ مدل را برمی‌گرداند.
+ * متدها: ping, status → {hasKey,used,cap,model,host,ep,fmt,keyless,keystore}, setKey({key}), clearKey, setConfig({model?, endpoint?, fmt?, cap?}), check({req, model?}) → {ok,text,stop,ms,used,cap}, cancel
  * خطاها (فقط کد، هرگز متن کاربر/کلید): bad-args, too-big, no-key, unsupported, budget, auth, rate, net, parse, cancel, http-NNN
  * قیدها: بدون وابستگی تازه (HttpURLConnection مثل دانلود صدا)؛ فقط HTTPS؛ بدون پیگیری تغییرمسیر؛ کلید فقط با AES‑GCM در Android Keystore (API ۲۳+) و هرگز به JS برنمی‌گردد؛
  *        تغییر میزبان نشانی ⇒ کلید پاک می‌شود؛ بودجهٔ نویسهٔ روزانه؛ حداکثر ۲ تلاش؛ همه‌چیز روی یک رشتهٔ جدا (نه مسیر صدا)؛ هیچ لاگ/کش متن.
@@ -94,7 +94,7 @@ class SupervisorNetPlugin : Plugin() {
     @PluginMethod
     fun status(call: PluginCall) {
         val host = try { URL(endpoint()).host } catch (e: Throwable) { "" }
-        call.resolve(JSObject().put("hasKey", ksOk() && prefs.contains("k")).put("used", used()).put("cap", cap()).put("model", model()).put("host", host).put("ep", endpoint()).put("fmt", fmt()).put("keystore", ksOk()))
+        call.resolve(JSObject().put("hasKey", ksOk() && prefs.contains("k")).put("used", used()).put("cap", cap()).put("model", model()).put("host", host).put("ep", endpoint()).put("fmt", fmt()).put("keyless", OsCore.keyless(endpoint())).put("keystore", ksOk()))
     }
 
     @PluginMethod
@@ -138,17 +138,19 @@ class SupervisorNetPlugin : Plugin() {
         val req = call.getString("req") ?: ""
         val g = cancelGen
         val n = try { OsCore.checkReq(req) } catch (e: OsException) { fail(call, e.code); return }
+        val mo = call.getString("model")?.takeIf { OsCore.validModel(it) }   // تعویض مدل برای همین فراخوان (چرخش بین مدل‌ها)
         ex.execute {
             var held = 0
             try {
                 if (cancelGen != g) throw OsException("cancel")
-                val key = getKey() ?: throw OsException("no-key")
+                val ep = endpoint()
+                val key = getKey() ?: (if (OsCore.keyless(ep)) "" else throw OsException("no-key"))
                 val c = cap(); val u = used()   // رزرو بودجه پیش از ارسال (تلاش دوباره حساب نمی‌شود)
                 if (u + n > c) throw OsException("budget")
                 prefs.edit().putLong("day", today()).putInt("used", u + n).apply(); held = n
                 val t = UrlTransport(); tr = t
                 val t0 = System.nanoTime()
-                val r = try { OsCore.run(t, endpoint(), key, model(), req, { cancelGen != g }, { ms -> Thread.sleep(ms) }, fmt()) } finally { tr = null }
+                val r = try { OsCore.run(t, ep, key, mo ?: model(), req, { cancelGen != g }, { ms -> Thread.sleep(ms) }, fmt()) } finally { tr = null }
                 call.resolve(JSObject().put("ok", true).put("text", r.first).put("stop", r.second).put("ms", (System.nanoTime() - t0) / 1_000_000L).put("used", u + n).put("cap", c))
             } catch (e: OsException) { if (held > 0 && (e.code == "rate" || e.code == "auth")) refund(held); fail(call, e.code) }
             catch (e: InterruptedException) { fail(call, "cancel") }
@@ -204,9 +206,10 @@ internal object OsCore {
     const val FMT_OPENAI = "openai"
     const val ANTHROPIC_ENDPOINT = "https://api.anthropic.com/v1/messages"
     const val ANTHROPIC_MODEL = "claude-haiku-5-5"   // پولی؛ از صفحهٔ ناظر قابل تغییر (setConfig)
-    // پیش‌فرض رایگان: Gemini از راه نشانی سازگار با OpenAI (کلید رایگان Google AI Studio). نام مدل از صفحهٔ ناظر قابل تغییر است.
-    const val DEFAULT_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-    const val DEFAULT_MODEL = "gemini-3.5-flash-lite"
+    // پیش‌فرض بدون کلید: سطح ناشناسِ OVHcloud AI Endpoints (سازگار با OpenAI؛ سقف رایگان ۲ درخواست در دقیقه برای هر IP و هر مدل). نام مدل از صفحهٔ ناظر قابل تغییر است.
+    const val OVH_HOST = "oai.endpoints.kepler.ai.cloud.ovh.net"
+    const val DEFAULT_ENDPOINT = "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions"
+    const val DEFAULT_MODEL = "gpt-oss-120b"
     const val MAX_REQ = 6000
     const val MAX_RESP = 256 * 1024
     const val MAX_TOKENS = 1500
@@ -238,6 +241,8 @@ If unsure, omit the item. At most 30 items. Return {"v":1,"items":[]} when nothi
     /** قالب پیش‌فرض از میزبان: Anthropic ⇒ پیام‌های Anthropic؛ هر میزبان دیگر ⇒ سازگار با OpenAI. */
     fun fmtFor(ep: String): String = if (hostOf(ep).equals("api.anthropic.com", ignoreCase = true)) FMT_ANTHROPIC else FMT_OPENAI
     fun isGemini(ep: String): Boolean = hostOf(ep).equals("generativelanguage.googleapis.com", ignoreCase = true)
+    /** سرویس‌هایی که بدون کلید کار می‌کنند (سطح ناشناس)؛ اگر کاربر کلید بگذارد همان به‌کار می‌رود. */
+    fun keyless(ep: String): Boolean = hostOf(ep).equals(OVH_HOST, ignoreCase = true)
     fun validKey(k: String) = KEY_RE.matches(k)
     fun validEndpoint(u: String): Boolean = try {
         val x = URL(u)
@@ -266,7 +271,7 @@ If unsure, omit the item. At most 30 items. Return {"v":1,"items":[]} when nothi
         JSONObject().put("model", model).put("max_tokens", MAX_TOKENS).put("system", SYSTEM)
             .put("messages", JSONArray().put(JSONObject().put("role", "user").put("content", req))).toString().toByteArray(Charsets.UTF_8)
 
-    /** قالب سازگار با OpenAI (Chat Completions). effort فقط برای Gemini («low»: فکر کمتر ⇒ سریع‌تر و کم‌خرج‌تر)؛ دمای نمونه‌گیری عمداً نمی‌رود (Gemini 3 پیش‌فرضِ خودش را می‌خواهد). */
+    /** قالب سازگار با OpenAI (Chat Completions). effort فقط برای Gemini و gpt-oss («low»: فکر کمتر ⇒ سریع‌تر و کم‌خرج‌تر)؛ دمای نمونه‌گیری عمداً نمی‌رود (Gemini 3 پیش‌فرضِ خودش را می‌خواهد). */
     fun buildBodyOpenAi(model: String, req: String, effort: String?): ByteArray {
         val o = JSONObject().put("model", model).put("max_tokens", MAX_TOKENS_OPENAI)
             .put("messages", JSONArray()
@@ -305,8 +310,9 @@ If unsure, omit the item. At most 30 items. Return {"v":1,"items":[]} when nothi
     /** حداکثر ۲ تلاش؛ ۴۲۹/۵xx/IO قابل‌تکرار؛ Retry-After > ۸ثانیه ⇒ rate؛ لغو بین تلاش‌ها. */
     fun run(t: OsTransport, endpoint: String, key: String, model: String, req: String, cancelled: () -> Boolean, sleep: (Long) -> Unit, fmt: String = FMT_ANTHROPIC): Pair<String, String> {
         val oa = fmt == FMT_OPENAI
-        val body = if (oa) buildBodyOpenAi(model, req, if (isGemini(endpoint)) "low" else null) else buildBody(model, req)
-        val h = if (oa) mapOf("content-type" to "application/json", "accept" to "application/json", "authorization" to "Bearer " + key)
+        val body = if (oa) buildBodyOpenAi(model, req, if (isGemini(endpoint) || model.startsWith("gpt-oss")) "low" else null) else buildBody(model, req)
+        val h = if (oa && key.isEmpty()) mapOf("content-type" to "application/json", "accept" to "application/json")   // سطح ناشناس: بدون سرآیند احراز هویت
+                else if (oa) mapOf("content-type" to "application/json", "accept" to "application/json", "authorization" to "Bearer " + key)
                 else mapOf("content-type" to "application/json", "accept" to "application/json", "x-api-key" to key, "anthropic-version" to "2023-06-01")
         var attempt = 0
         while (true) {
