@@ -1836,9 +1836,14 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="field"><label for="poRestSec"><span>مدت استراحت</span><span id="poRestSecV"></span></label><input type="range" class="rng" id="poRestSec" min="2" max="8" step="0.5" value="5"></div>
 <div class="field"><label for="poRestUp"><span>افزایش بلندی موسیقی در استراحت</span><span id="poRestUpV"></span></label><input type="range" class="rng" id="poRestUp" min="0" max="30" step="5" value="20"></div>
 <h4 class="svh">ناظر هوشمند آنلاین (املا و تلفظ)</h4>
-<div class="slist"><label class="chk"><input type="checkbox" id="osvOn"><span class="st"><b>روشن‌کردن ناظر آنلاین</b><small>پیش‌فرض خاموش و اختیاری. فقط با دکمهٔ «بررسی سند» و پس از رضایت شما برای همان سند، جمله‌های مشکوکِ نثر (نه شعر و نه کل متن) به سرویس هوش مصنوعیِ انتخابیِ شما (پیش‌فرض: Gemini با کلید رایگان) فرستاده می‌شود؛ نام فایل یا شناسه‌ای فرستاده نمی‌شود. بدون اینترنت یا کلید، برنامه مثل قبل و کاملاً آفلاین کار می‌کند. نیازمند نسخهٔ اندروید دارای SupervisorNetPlugin.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="osvOn"><span class="st"><b>روشن‌کردن ناظر آنلاین</b><small>پیش‌فرض خاموش و اختیاری. با روشن‌کردن آن، جمله‌های مشکوکِ نثر (نه شعر و نه کل متن) هنگام بیکاری و به‌صورت خودکار برای بررسی املا و تلفظ به سرویس رایگان OVHcloud AI Endpoints (اروپا) فرستاده می‌شود؛ نیازی به کلید یا ثبت‌نام نیست و نام فایل یا شناسه‌ای نمی‌رود. پیشنهادهای املا هرگز خودکار اعمال نمی‌شوند؛ تلفظ و کسرهٔ اضافه (فقط با صدای اعراب‌خوان) به‌صورت سطرهای قابل‌حذف در واژه‌نامهٔ همان فایل زیر «#@os» نوشته می‌شود. بدون اینترنت، برنامه مثل قبل و کاملاً آفلاین کار می‌کند. نیازمند نسخهٔ اندروید.</small></span></label></div>
 <div id="osvBox" hidden>
-<div class="field"><label for="osvProv"><span>سرویس</span></label><select id="osvProv"><option value="gemini">Gemini (کلید رایگان)</option><option value="groq">Groq (کلید رایگان)</option><option value="custom">سرویس دلخواه (سازگار با OpenAI)</option><option value="anthropic">Anthropic (پولی)</option></select></div>
+<div class="btnrow"><button class="btn sm" id="osvRun" type="button">بررسی سند</button><button class="btn sm" id="osvCancel" type="button" disabled>لغو</button></div>
+<p class="hint" id="osvSt" aria-live="polite"></p>
+<div id="osvList"></div>
+<details class="sub" id="osvAdv"><summary>پیشرفته: سرویس و کلید شخصی (اختیاری)</summary><div class="in">
+<p class="hint">فقط اگر می‌خواهید به‌جای سرویس رایگان از کلید خودتان (مثلاً Gemini، Groq یا OVHcloud با سقف بیشتر) استفاده کنید.</p>
+<div class="field"><label for="osvProv"><span>سرویس</span></label><select id="osvProv"><option value="ovh">OVHcloud (بدون کلید)</option><option value="gemini">Gemini (کلید رایگان)</option><option value="groq">Groq (کلید رایگان)</option><option value="custom">سرویس دلخواه (سازگار با OpenAI)</option><option value="anthropic">Anthropic (پولی)</option></select></div>
 <p class="hint" id="osvProvHint" dir="auto"></p>
 <div class="field" id="osvEpF" hidden><label for="osvEp"><span>نشانی کامل سرویس</span></label><input type="text" id="osvEp" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…/v1/chat/completions"></div>
 <div class="field"><label for="osvKey"><span>کلید API (فقط روی همین دستگاه، رمزنگاری‌شده)</span><span id="osvKeySt"></span></label><input type="password" id="osvKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="کلید API"></div>
@@ -1846,10 +1851,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="field"><label for="osvModel"><span>مدل</span></label><input type="text" id="osvModel" dir="ltr" autocomplete="off" spellcheck="false"></div>
 <div class="field"><label for="osvCap"><span>سقف نویسهٔ روزانه</span><span id="osvUse"></span></label><input type="number" id="osvCap" min="10000" max="400000" step="10000"></div>
 <div class="btnrow"><button class="btn sm" id="osvCfg" type="button">ذخیرهٔ تنظیمات</button></div>
-<div class="slist"><label class="chk"><input type="checkbox" id="osvCons"><span class="st"><b>رضایت برای ارسال بخش‌های مشکوکِ این سند</b><small>فقط برای همین سند و فقط به سرویس انتخاب‌شده در بالا. پیشنهادهای املا هرگز خودکار اعمال نمی‌شوند؛ تلفظ و کسرهٔ اضافه (فقط با صدای اعراب‌خوان) به‌صورت سطرهای قابل‌حذف در واژه‌نامهٔ این فایل زیر «#@os» نوشته می‌شود.</small></span></label></div>
-<div class="btnrow"><button class="btn sm" id="osvRun" type="button">بررسی سند</button><button class="btn sm" id="osvCancel" type="button" disabled>لغو</button></div>
-<p class="hint" id="osvSt" aria-live="polite"></p>
-<div id="osvList"></div>
+</div></details>
 </div>
 <h4 class="svh">گزارش زنده</h4>
 <p class="hint" id="svLive" aria-live="polite"></p>
@@ -10710,7 +10712,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r272 · 2026-12-06 · osv-v2 · edge-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r273 · 2026-12-06 · osv-v3 · edge-v1 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -14923,6 +14925,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
      • پاسخ مدل فقط داده است: نگهبان OSG (قطعی، بدون مدل) هر آیتم را رد یا می‌پذیرد. املا هرگز خودکار نیست (فقط پیشنهاد ⇒ «پذیرش» کاربر ⇒ سطر واژه‌نامهٔ فایل).
      • تلفظ/کسرهٔ اضافه: فقط با صدای اعراب‌خوان (harOn) و فقط به‌صورت عبارت دوکلمه‌ای در بلوک «#@os begin … #@os end» واژه‌نامهٔ همین فایل (قابل‌دیدن و حذف توسط کاربر؛ سطرهای کاربر هرگز بازنویسی نمی‌شوند).
      • خطا/قطع شبکه/نبود پلاگین ⇒ هیچ اثری؛ لاگ فقط کد وضعیت (هرگز متن).
+     • r273: بدون کلید (سطح ناشناس OVHcloud؛ چرخش بین دو مدل)؛ روشن‌بودنِ تیک = رضایت؛ بررسی خودکار در بیکاری (هر سند حداکثر یک‌بار در ۲۴ ساعت)؛ کلید شخصی فقط در «پیشرفته».
      • r272: سرویس قابل‌انتخاب (Gemini/Groq با کلید رایگان، دلخواهِ سازگار با OpenAI، Anthropic پولی)؛ تلاش دوبارهٔ خودکار در سقف رایگان (۴۲۹/۵xx) با شمارش معکوس. ===== */
   (function(){
     try {
@@ -15078,13 +15081,14 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
 })(OSR);
 
       var OSG = OSR.OSG;
-      var SN = null, gen = 0, running = false, cache = OSG.lru(150), sugs = [], rej = new Set(), done = new Set(), curDoc = '\u0000', stat = { ok: false, has: false, used: 0, cap: 0, model: '', host: '', ep: '', fmt: '' };
+      var SN = null, gen = 0, running = false, cache = OSG.lru(150), sugs = [], rej = new Set(), done = new Set(), curDoc = '\u0000', stat = { ok: false, has: false, used: 0, cap: 0, model: '', host: '', ep: '', fmt: '', keyless: false };
       var TOKR = /[\u0621-\u063A\u0641-\u064A\u067E\u0686\u0698\u06A9\u06AF\u06CC\u200c\u064B-\u0652]+/g;
       var ERR = { 'no-key': 'کلید API ثبت نشده است.', unsupported: 'ذخیرهٔ امن کلید در این نسخهٔ اندروید/برنامه پشتیبانی نمی‌شود.', budget: 'سقف نویسهٔ امروز پر شده است.', auth: 'کلید پذیرفته نشد؛ آن را بررسی کنید.', rate: 'سقف رایگانِ سرویس (در دقیقه یا روز) پر شده است؛ کمی بعد یا فردا دوباره امتحان کنید.', net: 'اتصال برقرار نشد (اینترنت را بررسی کنید).', parse: 'پاسخ سرویس قابل‌خواندن نبود.', cancel: 'لغو شد.', 'bad-args': 'ورودی نامعتبر است.', 'too-big': 'بستهٔ ارسالی بزرگ است.' };
       try { if (onNative && CAP && CAP.registerPlugin) SN = CAP.registerPlugin('SupervisorNet'); } catch (e) { SN = null; }
       var el = function(id){ return document.getElementById(id); };
       /* r272: سرویس‌های آماده؛ «openai» = Chat Completions سازگار با OpenAI. کلید هر سرویس جدا و فقط در Keystore؛ تغییر میزبان ⇒ کلید پاک می‌شود. */
       var PROV = {
+        ovh: { fmt: 'openai', ep: 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions', model: 'gpt-oss-120b', host: 'oai.endpoints.kepler.ai.cloud.ovh.net', hint: 'بدون کلید و ثبت‌نام (پیش‌فرض)؛ سقف رایگان: ۲ درخواست در دقیقه برای هر مدل و هر IP. فقط اگر کلید OVHcloud دارید (سقف بیشتر) در کادر کلید وارد کنید.' },
         gemini: { fmt: 'openai', ep: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', model: 'gemini-3.5-flash-lite', host: 'generativelanguage.googleapis.com', hint: 'کلید رایگان: aistudio.google.com/apikey — سطح رایگان سقف دقیقه\u200cای و روزانه دارد و طبق شرایط گوگل ممکن است متن\u200cهای ارسالی برای بهبود محصولاتش استفاده شود.' },
         groq: { fmt: 'openai', ep: 'https://api.groq.com/openai/v1/chat/completions', model: 'llama-3.3-70b-versatile', host: 'api.groq.com', hint: 'کلید رایگان: console.groq.com/keys — سطح رایگان سقف دقیقه\u200cای و روزانه دارد.' },
         custom: { fmt: 'openai', ep: '', model: '', host: '', hint: 'هر سرویس سازگار با OpenAI (مثل OpenRouter): نشانی کامل chat/completions، نام مدل و کلید را وارد کنید. فقط HTTPS.' },
@@ -15092,19 +15096,33 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
       };
       var provPick = '';   /* انتخابِ هنوز ذخیره‌نشدهٔ کاربر (مثلاً «دلخواه» تا ذخیره) */
       var provOf = function(host){ var h = String(host || '').toLowerCase(), k; for (k in PROV) if (PROV[k].host && PROV[k].host === h) return k; return 'custom'; };
-      var mkStat = function(s){ return { ok: true, has: !!s.hasKey, used: s.used | 0, cap: s.cap | 0, model: String(s.model || ''), host: String(s.host || ''), ep: String(s.ep || ''), fmt: String(s.fmt || '') }; };
+      var mkStat = function(s){ return { ok: true, has: !!s.hasKey, used: s.used | 0, cap: s.cap | 0, model: String(s.model || ''), host: String(s.host || ''), ep: String(s.ep || ''), fmt: String(s.fmt || ''), keyless: !!s.keyless }; };
       var sleepMs = function(ms){ return new Promise(function(r){ setTimeout(r, ms); }); };
-      /* سطح رایگان سقف دقیقه‌ای دارد: در «سرویس شلوغ/۵xx» تا ۳ بار با مکثِ فزاینده (۱۵، ۳۰، ۴۵ ثانیه) و شمارش معکوس دوباره می‌فرستد (لغوشدنی). بودجهٔ ۴۲۹ را افزونه برمی‌گرداند. */
+      var OVH_MODELS = ['gpt-oss-120b', 'Meta-Llama-3_3-70B-Instruct'], mBad = {};   /* سقف ناشناسِ OVH برای هر مدل جداست ⇒ چرخش بین دو مدل، توان را دو برابر و خطا را کمتر می‌کند؛ mBad: شکست‌های «غیرگذرا»ی هر مدل در این نشست */
+      function modelsNow(){
+        var m = stat.model, a, b;
+        if (!m) return [''];
+        a = [m];
+        if (stat.keyless && String(stat.host || '').toLowerCase() === PROV.ovh.host) OVH_MODELS.forEach(function(x){ if (a.indexOf(x) < 0) a.push(x); });
+        b = a.filter(function(x){ return (mBad[x] | 0) < 2; });
+        return b.length ? b : a;
+      }
+      /* سطح رایگان سقف دقیقه‌ای دارد: در «سرویس شلوغ/۵xx» ابتدا مدل بعدی (اگر هست) و سپس با مکثِ فزاینده (۱۵، ۳۰، ۴۵ ثانیه) و شمارش معکوس دوباره می‌فرستد (لغوشدنی)؛ parse/۴۰۰/۴۰۴ با چند مدل ⇒ مدل بعدی. بودجهٔ ۴۲۹ را افزونه برمی‌گرداند. */
       async function callCk(req, g){
-        var a, n, c;
-        for (a = 0; ; a++) {
-          try { return await SN.check({ req: req }); }
+        var ms = modelsNow(), i = 0, rounds = 0, bad = 0, n, c, mo;
+        for (;;) {
+          mo = ms[i % ms.length];
+          try { return await SN.check({ req: req, model: mo || undefined }); }
           catch (e) {
             c = String((e && e.code) || '');
-            if (!(c === 'rate' || /^http-5\d\d$/.test(c)) || a >= 3) throw e;
-            for (n = 15 * (a + 1); n > 0; n--) {
+            if (ms.length > 1 && (c === 'parse' || c === 'http-400' || c === 'http-404')) { mBad[mo] = (mBad[mo] | 0) + (c === 'parse' ? 1 : 2); if (++bad > ms.length) throw e; i++; continue; }
+            if (!(c === 'rate' || /^http-5\d\d$/.test(c))) throw e;
+            i++;
+            if (ms.length > 1 && i % ms.length !== 0) continue;   /* مدل دیگری هنوز نوبت نگرفته: بدون صبر */
+            if (++rounds > 3) throw e;
+            for (n = 15 * rounds; n > 0; n--) {
               if (g !== gen) throw { code: 'cancel' };
-              say('سرویس شلوغ است (سقف رایگان)؛ ' + F(n) + ' ثانیه صبر می\u200cکنم…');
+              say('سرویس شلوغ است (سقف رایگان)؛ ' + F(n) + ' ثانیه صبر می\\u200cکنم…');
               await sleepMs(1000);
             }
             if (g !== gen) throw { code: 'cancel' };
@@ -15126,7 +15144,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         return 'خطای نامشخص.';
       };
       var F = function(n){ try { return nf.format(+n); } catch (e) { return String(n); } };
-      function consOn(){ return !!docName && sget('osvC:' + docName, '0') === '1'; }
+      function consOn(){ return !!docName && sget('osvOn', '0') === '1'; }   /* r273: رضایت = تیکِ روشن‌کردنِ ناظر (متن افشا کنارش است) */
       function rejLoad(){ rej = new Set(); try { var a = JSON.parse(sget('osvX:' + docName, '[]')); if (Array.isArray(a)) a.slice(0, 200).forEach(function(w){ if (typeof w === 'string') rej.add(w); }); } catch (e) {} }
       function rejSave(){ try { if (docName) sset('osvX:' + docName, JSON.stringify(Array.from(rej).slice(-200))); } catch (e) {} }
       function sync(){   /* تغییر سند ⇒ لغو کار جاری و بازنشانی فهرست‌ها */
@@ -15136,13 +15154,13 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         say('');
       }
       function paint(){
-        var pv = el('osvProv'), ph = el('osvProvHint'), ef = el('osvEpF'), ei = el('osvEp'), pk = provPick || (stat.ok ? provOf(stat.host) : 'gemini');
+        var pv = el('osvProv'), ph = el('osvProvHint'), ef = el('osvEpF'), ei = el('osvEp'), pk = provPick || (stat.ok ? provOf(stat.host) : 'ovh');
         if (pv && pv.value !== pk) pv.value = pk;
         if (ph) ph.textContent = (PROV[pk] || PROV.custom).hint;
         if (ef) ef.hidden = pk !== 'custom';
         if (ei && pk === 'custom' && stat.ep && !ei.value && document.activeElement !== ei) ei.value = stat.ep;
         var k = el('osvKeySt'), m = el('osvModel'), c = el('osvCap'), u = el('osvUse');
-        if (k) k.textContent = !SN ? 'بومی نیست' : !stat.ok ? '—' : stat.has ? 'ثبت شده' : 'ثبت نشده';
+        if (k) k.textContent = !SN ? 'بومی نیست' : !stat.ok ? '—' : stat.has ? 'ثبت شده' : stat.keyless ? 'لازم نیست' : 'ثبت نشده';
         if (m && stat.model && document.activeElement !== m) m.value = stat.model;
         if (c && stat.cap && document.activeElement !== c) c.value = stat.cap;
         if (u) u.textContent = stat.ok ? 'امروز ' + F(stat.used) + ' از ' + F(stat.cap) : '';
@@ -15262,12 +15280,23 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
           r.appendChild(ok); r.appendChild(no); d.appendChild(b); d.appendChild(sm); d.appendChild(r); box.appendChild(d);
         });
       }
+      var autoDoc = '', autoWait = 0;
+      /* r273: ناظرِ خودکار (مثل بقیهٔ ناظرها): با تیکِ روشن، برای هر سندِ باز در بیکاری خودش بررسی می‌کند؛ هر سند حداکثر یک‌بار در ۲۴ ساعت (دکمهٔ «بررسی سند» دستی است). */
+      function auto(){
+        var t;
+        if (running || !SN || !docName || !sents.length || autoDoc === docName || Date.now() < autoWait) return;
+        if (sget('osvOn', '0') !== '1' || !calm()) return;
+        t = +sget('osvA:' + docName, '0') || 0;
+        autoDoc = docName;
+        if (t && Date.now() - t < 86400000) return;
+        Promise.resolve(run()).catch(function(){});
+      }
       async function run(){
         if (running) return;
         sync();
         if (!SN) { say('این قابلیت فقط در برنامهٔ اندروید دارای SupervisorNetPlugin کار می‌کند.', 1); return; }
         if (!docName || !sents.length) { say('ابتدا یک سند باز کنید.', 1); return; }
-        if (!consOn()) { say('ابتدا رضایت ارسال بخش‌های مشکوکِ این سند را تأیید کنید.', 1); return; }
+        if (!consOn()) { say('ابتدا ناظر آنلاین را روشن کنید.', 1); return; }
         if (!calm()) { say('بررسی فقط در حالت بیکاری انجام می‌شود؛ تا پایان پخش/OCR یا کاهش فشار حافظه/دما صبر کنید.', 1); return; }
         var g = ++gen, S0 = sents, dn = docName, pend = new Map(), nS = 0, nH = 0, nCk = 0, bad = '', st, sel, cks = [], cur = [], tot = 0, i, r, c, w;
         running = true; busyUi(true);
@@ -15275,7 +15304,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
           say('در حال آماده‌سازی…');
           st = await SN.status();
           stat = mkStat(st); paint();
-          if (!stat.has) { say(ERR['no-key'], 1); return; }
+          if (!stat.has && !stat.keyless) { say(ERR['no-key'], 1); return; }
           if (stat.cap - stat.used < 300) { say(ERR.budget, 1); return; }
           sel = await pick(Math.min(20000, stat.cap - stat.used), g, S0);
           if (!sel) { say(g !== gen ? ERR.cancel : 'بررسی متوقف شد (پخش/OCR یا فشار سامانه).', 1); return; }
@@ -15310,6 +15339,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
             if (sugs.length) { var om = await occ(sugs.map(function(s){ return s.from; }), S0, g); sugs.forEach(function(s){ s.n = om.get(s.from) || 0; }); }
             renderSug();
           }
+          if (!bad) { try { sset('osvA:' + dn, String(Date.now())); } catch (e) {} } else if (bad !== ERR.cancel) { autoDoc = ''; autoWait = Date.now() + 60000; }   /* موفق ⇒ ثبت زمان؛ خطا ⇒ تلاش خودکار دوباره پس از ۱ دقیقه */
           say((bad ? bad + ' · ' : '') + 'بررسی‌شده: ' + F(nCk) + ' بخش · پیشنهاد املا: ' + F(sugs.length) + ' · تلفظ/کسره‌ٔ افزوده‌شده به واژه‌نامه: ' + F(nH) + (bad ? '' : '.'), !!bad);
         } catch (e) { lg('run ' + String((e && e.code) || (e && e.name) || '')); say(errText(e), 1); }
         finally { running = false; busyUi(false); refresh(); }
@@ -15320,7 +15350,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         on.checked = sget('osvOn', '0') === '1'; box.hidden = !on.checked; busyUi(false);
         on.onchange = function(){
           sset('osvOn', this.checked ? '1' : '0'); box.hidden = !this.checked;
-          if (this.checked) { sync(); refresh(); } else { gen++; try { SN && SN.cancel(); } catch (e) {} }
+          if (this.checked) { autoDoc = ''; autoWait = 0; sync(); refresh(); if (!SN) say('این قابلیت فقط در برنامهٔ اندروید کار می\u200cکند.', 1); } else { gen++; try { SN && SN.cancel(); } catch (e) {} }
         };
         q = el('osvCons'); if (q) q.onchange = function(){
           if (!docName) { this.checked = false; return; }
@@ -15358,7 +15388,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
         q = el('osvCancel'); if (q) q.onclick = function(){ gen++; try { SN && SN.cancel(); } catch (e) {} say(ERR.cancel); };
         if (on.checked) { sync(); refresh(); }
       })();
-      try { HUB.reg('osv', { cat: 'B', name: 'ناظر هوشمند آنلاین (املا/تلفظ)', every: 5000, grp: 'sv', gate: function(){ return !document.hidden && curTab === 'voice' && sget('osvOn', '0') === '1'; }, run: function(){ sync(); }, owns: 'واژه‌نامهٔ فایل (#@os)' }); } catch (e) { lg('reg'); }
+      try { HUB.reg('osv', { cat: 'B', name: 'ناظر هوشمند آنلاین (املا/تلفظ)', every: 5000, grp: 'sv', gate: function(){ return !document.hidden && sget('osvOn', '0') === '1'; }, run: function(){ sync(); auto(); }, owns: 'واژه‌نامهٔ فایل (#@os)' }); } catch (e) { lg('reg'); }
     } catch (e) { try { if (window.__elog) window.__elog.add('osv', 'init ' + String(e && e.message).slice(0, 50)); } catch (x) {} }
   })();
   /* ===== /osv-v1 ===== */
