@@ -809,7 +809,7 @@ body:not(.has-doc) .top,body.home-on .top{padding:0}
 .home .btn{min-height:32px;font-size:.74rem;padding:3px 12px}
 .home .empty{font-size:.76rem;padding:12px 0}
 
-/* ===== نوار ابزار صفحهٔ اصلی: جستجو، پوشه، چیدمان، مرتب‌سازی ===== */
+/* ===== نوار ابزار صفحهٔ اصلی: جست‌وجو، پوشه، چیدمان، مرتب‌سازی ===== */
 .htool{flex:none;display:flex;align-items:center;gap:0;max-width:42rem;width:100%;margin:0 auto}
 .htit{flex:1;min-width:0;font-size:.84rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hti{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink);cursor:pointer;padding:0}
@@ -1233,7 +1233,7 @@ body:not(.view-page) #rdRot{display:none}
 #pbar::-webkit-progress-bar,#vfBar::-webkit-progress-bar{background:var(--line);border-radius:999px}
 #pbar::-webkit-progress-value,#vfBar::-webkit-progress-value{background:linear-gradient(90deg,var(--accent-2),var(--accent));border-radius:999px;transition:width .2s}
 #pbar::-moz-progress-bar,#vfBar::-moz-progress-bar{background:var(--accent);border-radius:999px}
-/* ===== r44: منوی تنظیمات فشرده (بدون جستجو) ===== */
+/* ===== r44: منوی تنظیمات فشرده (بدون جست‌وجو) ===== */
 .tmenu{border-radius:18px}
 .tbody{padding:6px 8px 8px}
 .ttabs{padding:6px 8px 0;gap:2px}
@@ -1531,7 +1531,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
     <div class="rdbar" id="rdBar">
       <button class="rdb" id="rdBack" type="button" aria-label="بازگشت به فهرست فایل‌ها" title="بازگشت"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M14 6l6 6-6 6"/></svg></button>
       <b class="rdt" id="rdTitle" dir="auto"></b>
-      <button class="rdb" id="rdSearch" type="button" aria-label="جستجو در متن" title="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button>
+      <button class="rdb" id="rdSearch" type="button" aria-label="جست‌وجو در متن" title="جست‌وجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button>
       <button class="rdb" id="rdMode" type="button" aria-label="نمایش متن" aria-pressed="true" title="نمای صفحه / متن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/></svg></button>
       <button class="rdb" id="rdRot" type="button" aria-label="چرخش صفحه ۹۰ درجه" title="چرخش صفحه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg></button>
       <button class="rdb" id="rdFav" type="button" aria-label="افزودن به مورد علاقه" aria-pressed="false" title="مورد علاقه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
@@ -1602,16 +1602,16 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 
     <div class="home" id="homeView">
             <div class="htool">
-        <b class="htit" id="hTitle">همه فایل‌ها</b>
+        <b class="htit" id="hTitle">همهٔ فایل‌ها</b>
         <button class="hti" id="hRef" type="button" aria-label="به‌روزرسانی فهرست فایل‌ها" title="به‌روزرسانی فهرست"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg></button>
-        <button class="hti" id="hSearchB" type="button" aria-label="جستجو" title="جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button>
+        <button class="hti" id="hSearchB" type="button" aria-label="جست‌وجو" title="جست‌وجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4"/></svg></button>
         <button class="hti" id="hNewF" type="button" aria-label="ایجاد پوشه" title="ایجاد پوشه"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 10v6M9 13h6"/></svg></button>
         <button class="hti" id="hLay" type="button" aria-label="نمایش شبکه‌ای" title="چیدمان"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
         <button class="hti" id="hSortB" type="button" aria-label="مرتب‌سازی" title="مرتب‌سازی"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h6"/></svg></button>
         <button class="rdb" id="hGear" type="button" aria-label="گزارش خطا و خروج" title="تنظیمات"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
       </div>
       <p class="hint hrefmsg" id="hRefMsg" role="status" aria-live="polite" hidden></p>
-      <div class="hsearch" id="hSearchRow" hidden><input id="hQ" type="search" dir="auto" autocomplete="off" placeholder="جستجوی نام فایل…" aria-label="جستجوی نام فایل"><button class="hti" id="hQx" type="button" aria-label="بستن جستجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="hsearch" id="hSearchRow" hidden><input id="hQ" type="search" dir="auto" autocomplete="off" placeholder="جست‌وجوی نام فایل…" aria-label="جست‌وجوی نام فایل"><button class="hti" id="hQx" type="button" aria-label="بستن جست‌وجو"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="hsortp" id="hSortP" hidden role="group" aria-label="مرتب‌سازی">
         <div class="hseg" id="hSortK"><button type="button" data-k="name" aria-pressed="false">نام</button><button type="button" data-k="date" aria-pressed="false">تاریخ</button><button type="button" data-k="time" aria-pressed="false">زمان</button></div>
         <div class="hseg" id="hSortD"><button type="button" data-d="asc" aria-pressed="false">صعودی ↑</button><button type="button" data-d="desc" aria-pressed="false">نزولی ↓</button></div>
@@ -1624,7 +1624,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
         <button class="btn wide" id="homeAdd" type="button" hidden>افزودن فایل PDF…</button>
       </div>
     <div class="htabs" role="tablist" aria-label="فهرست فایل‌ها">
-      <button type="button" role="tab" aria-selected="true" data-ht="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>همه فایل‌ها</span></button>
+      <button type="button" role="tab" aria-selected="true" data-ht="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>همهٔ فایل‌ها</span></button>
       <button type="button" role="tab" aria-selected="false" data-ht="fav"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-9-9.2C1.6 7.4 3.7 4 7 4c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8C19 15.4 12 20 12 20z"/></svg><span>مورد علاقه</span></button>
       <button type="button" role="tab" aria-selected="false" data-ht="rec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 1.8"/></svg><span>موارد اخیر</span></button>
     </div>
@@ -1742,7 +1742,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
         </div>
         <div class="vfx" id="vfbox">
           <div class="vfh"><b>ذخیره و دانلود صداها</b><span class="vfhb"><button class="btn xs" id="vfPick" type="button" disabled>مسیر ذخیره</button><button class="btn xs" id="vfRef" type="button">تازه‌سازی</button></span></div>
-          <p class="hint" id="vfName">دانلود هر صدا با دکمهٔ «دانلود» انجام می‌شود؛ ذخیره و بارگذاری از مسیر فقط در اپ اندروید (موتور بومی) کار می‌کند.</p>
+          <p class="hint" id="vfName">دانلود هر صدا با دکمهٔ «دانلود» انجام می‌شود؛ ذخیره و بارگذاری از مسیر فقط در برنامهٔ اندروید (موتور بومی) کار می‌کند.</p>
           <div class="vfl" id="vfList"></div>
           <progress id="vfBar" max="100" value="0" hidden></progress>
           <div class="vfb2">
@@ -1786,23 +1786,23 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
             <option value="2" data-short="بیانی" data-desc="دو برابر سطح «ملایم». اگر صدا جوان‌تر یا کلفت‌تر به گوش آمد، به «ملایم» یا «خاموش» برگردید.">بیانی</option>
           </select>
         </div>
-        <div class="slist"><label class="chk"><input type="checkbox" id="poRh"><span class="st"><b>تأکید قافیهٔ شعر (آزمایشی)</b><small>فقط با گوینده‌ی ganji_adabi روی شعر: واژهٔ آخر هر مصرع جدا، کمی کندتر (۰٫۸۸×) و با مکث ۰٫۰۸ ثانیه خوانده می‌شود. اگر زیروبم روی واژهٔ آخر پرید، تیک را بردارید.</small></span></label></div>
+        <div class="slist"><label class="chk"><input type="checkbox" id="poRh"><span class="st"><b>تأکید قافیهٔ شعر (آزمایشی)</b><small>فقط با گویندهٔ ganji_adabi روی شعر: واژهٔ آخر هر مصرع جدا، کمی کندتر (۰٫۸۸×) و با مکث ۰٫۰۸ ثانیه خوانده می‌شود. اگر زیر و بم روی واژهٔ آخر پرید، تیک را بردارید.</small></span></label></div>
         <div class="slist"><label class="chk"><input type="checkbox" id="emoSpd" checked><span class="st"><b>تغییر سرعت بر اساس احساس</b><small>فقط وقتی «احساس گفتار» روشن است اثر دارد: جمله‌های غمگین کمی کندتر و شاد یا ترسناک کمی تندتر خوانده می‌شوند. اگر طبیعی نبود تیک را بردارید؛ تأکید واژه و بقیهٔ رفتار بدون تغییر می‌ماند.</small></span></label></div>
 </section>
 <section class="grp" id="svBox">
 <h3>ناظر هوشمند</h3>
 <p class="hint">همهٔ ناظرهای برنامه یک‌جا هستند. هر ناظر در پس‌زمینه کار می‌کند و فقط هنگام لزوم دخالت می‌کند؛ ناظرهای تازه فقط اندازه می‌گیرند و در «گزارش خطا» ثبت می‌کنند.</p>
 <h4 class="svh">کیفیت و سلامت صدا</h4>
-<p class="hint"><b>ناظر کیفیت صدا</b> شفافیت، بهبود کیفیت و تنظیم دقیق نویز را برای هر گوینده خودش تعیین می‌کند؛ فقط noise scale و noise w را می‌توانید در «تنظیم دستی نویز مدل» پایین دستی کنید. ناظر نویز و مدل حذف نویز عصبی را هم می‌توانید اینجا تغییر دهید.</p>
+<p class="hint"><b>ناظر کیفیت صدا</b> شفافیت، بهبود کیفیت و تنظیم دقیق نویز را برای هر گوینده خودش تعیین می‌کند؛ فقط noise scale و noise w را می‌توانید در بخش «تنظیم دستی نویز مدل» (پایین‌تر) خودتان تنظیم کنید. ناظر نویز و مدل حذف نویز عصبی را هم می‌توانید اینجا تغییر دهید.</p>
 <div class="slist"><label class="chk"><input type="checkbox" id="nzOn" checked><span class="st"><b>ناظر نویز (خودکار)</b><small>برای هر گوینده، سطح حذف نویز را از روی اندازه‌گیری واقعی خروجی انتخاب می‌کند. خاموش: اندازه‌گیری انجام نمی‌شود و سطح ثابت زیر برای همهٔ گوینده‌ها اجرا می‌شود.</small></span></label></div>
 <div class="field" id="nzFixRow" hidden><label for="nzFix"><span>سطح ثابت حذف نویز</span></label><select id="nzFix" aria-label="سطح ثابت حذف نویز"><option value="0">خاموش</option><option value="1">ملایم</option><option value="2">متعادل (پیشنهادی)</option><option value="3">قوی</option></select></div>
 <div class="field"><label for="nzMdl"><span>مدل حذف نویز عصبی (DPDFNet)</span></label><select id="nzMdl" aria-label="مدل حذف نویز عصبی DPDFNet"><option value="baseline">روشن — مدل پایه (سبک و سریع)</option><option value="off">خاموش (فقط فیلتر کلاسیک)</option></select></div>
-<p class="hint">فقط مدل پایهٔ سبک نگه داشته شده است. فقط در اندروید و در سطح‌های متعادل و قوی اثر دارد؛ با «خاموش» فقط فیلتر کلاسیک اجرا می‌شود. اگر ساخت صدا از پخش عقب بماند، خودکار غیرفعال می‌شود.</p>
+<p class="hint">تنها مدل پایهٔ سبک نگه داشته شده است. این مدل فقط در اندروید و در سطح‌های متعادل و قوی اثر دارد؛ با «خاموش» فقط فیلتر کلاسیک اجرا می‌شود. اگر ساخت صدا از پخش عقب بماند، خودکار غیرفعال می‌شود.</p>
 <p class="hint" id="nzMdlSt" aria-live="polite" hidden></p>
 <p class="hint" id="nsSt" aria-live="polite" hidden></p>
 <div class="btnrow" id="nsRow" hidden><button class="btn sm" id="nsRe" type="button">اندازه‌گیری دوبارهٔ ناظر نویز</button></div>
 <details class="sub" id="nzManBox"><summary>تنظیم دستی نویز مدل (noise scale / noise w)</summary><div class="in">
-<p class="hint">این دو مقدار، نمونه‌برداری تصادفی مدل صدا را تعیین می‌کنند. <b>noise scale</b>: هرچه بیشتر، رنگ و زیر و بمی صدا از جمله‌ای به جمله‌ای بیشتر فرق می‌کند (اگر هر جمله شبیه آدم دیگری شد، کمش کنید). <b>noise w</b>: هرچه بیشتر، طول واج‌ها و ریتم تصادفی‌تر؛ نزدیک ۰ یعنی ریتم یکنواخت. حالت خودکار برای هر گوینده مقدار خودش را می‌گذارد (noise scale ۰٫۵۵ و noise w حدود ۰٫۰۱). در حالت دستی، مقدار شما برای همهٔ گوینده‌ها اجرا می‌شود و ناظر نویز noise scale را تغییر نمی‌دهد. با هر تغییر، جمله‌ها از نو ساخته می‌شوند.</p>
+<p class="hint">این دو مقدار، نمونه‌برداری تصادفی مدل صدا را تعیین می‌کنند. <b>noise scale</b>: هرچه بیشتر، رنگ و زیر و بمی صدا از جمله‌ای به جمله‌ای بیشتر فرق می‌کند (اگر هر جمله شبیه آدم دیگری شد، آن را کم کنید). <b>noise w</b>: هرچه بیشتر، طول واج‌ها و ریتم تصادفی‌تر؛ نزدیک ۰ یعنی ریتم یکنواخت. حالت خودکار برای هر گوینده مقدار خودش را می‌گذارد (noise scale ۰٫۵۵ و noise w حدود ۰٫۰۱). در حالت دستی، مقدار شما برای همهٔ گوینده‌ها اجرا می‌شود و ناظر نویز noise scale را تغییر نمی‌دهد. با هر تغییر، جمله‌ها از نو ساخته می‌شوند.</p>
 <div class="field"><label for="nzMode"><span>حالت</span></label><select id="nzMode" aria-label="حالت تنظیم نویز"><option value="auto">خودکار (پیشنهادی)</option><option value="manual">دستی</option></select></div>
 <div class="field"><label for="nzNs"><span>noise scale (رنگ و زیر و بمی)</span><span id="nzNsV"></span></label><input type="range" class="rng" id="nzNs" min="0.2" max="1" step="0.01" value="0.55" aria-label="noise scale"></div>
 <div class="field"><label for="nzNw"><span>noise w (طول واج‌ها و ریتم)</span><span id="nzNwV"></span></label><input type="range" class="rng" id="nzNw" min="0" max="1" step="0.01" value="0.01" aria-label="noise w"></div>
@@ -1815,12 +1815,12 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <details class="sub" id="pzmBox"><summary>مکث و سکوت دستی (میلی‌ثانیه)</summary><div class="in"><label class="chk"><input type="checkbox" id="pzmOn"><span class="st"><b>فعال‌سازی مکث دستی</b><small>خانهٔ خالی = مقدار خودکار ناظر. عدد ۰ = بدون مکث. مقدارها برای سرعت ۱× است و با سرعت پخش متناسب می‌شود.</small></span></label><h4 class="svh">پایان جمله</h4><div class="pzg"><label><span>نقطه ( . )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="p"></label><label><span>پرسش ( ؟ )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="q"></label><label><span>تعجب ( ! )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="x"></label><label><span>سه‌نقطه ( … )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="el"></label><label><span>دونقطه / ؛ پایان جمله</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="s"></label><label><span>پایان پاراگراف یا مصرع</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="pe"></label><label><span>مرز صفحه</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="pg"></label></div><h4 class="svh">داخل جمله</h4><div class="pzg"><label><span>ویرگول ( ، )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="c"></label><label><span>نقطه‌ویرگول ( ؛ )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="sc"></label><label><span>دونقطه ( : )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="co"></label><label><span>سه‌نقطه میان جمله</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="e2"></label></div><h4 class="svh">مکث پیش و پس از واژه‌ها</h4><textarea id="pzmW" class="pzw" rows="4" spellcheck="false" placeholder="هر سطر: واژه، «پیش» یا «پس»، میلی‌ثانیه&#10;اما پیش ۳۰۰&#10;بنابراین پس ۴۰۰&#10;سپس ۲۵۰"></textarea><p class="hint">بدون «پیش/پس» یعنی مکث پس از واژه. قاعدهٔ واژه بر مقدار ویرگول و علامت‌ها مقدم است. هر نقطهٔ مکث درون‌جمله، جمله را همان‌جا می‌شکند. مکث بین همهٔ واژه‌ها پشتیبانی نمی‌شود.</p><div class="btnrow"><button class="btn sm" id="pzmRst" type="button">بازنشانی مکث دستی</button></div></div></details>
 <div class="slist"><label class="chk"><input type="checkbox" id="svLvl" checked><span class="st"><b>تراز بلندی خودکار</b><small>تکه‌ای که بلندی‌اش ≥ ۲ دسی‌بل از میانهٔ اخیر همان گوینده فاصله دارد، تا ۴ دسی‌بل به آن نزدیک می‌شود (بدون بریدگی).</small></span></label></div>
 <h4 class="svh">متن و گفتار</h4>
-<p class="hint"><b>ناظر پاک‌سازی متن</b> همیشه فعال است و سرصفحه، نقطه‌چین، یکدست‌سازی، فاصله‌گذاری، کلمه‌های چسبیده، فهرست، مکث، املای OCR و ویرگول‌گذاری را خودش نگه می‌دارد؛ اختصار لاتین رایج یا تکرارشده (مثل SVM) را گاربیج حساب نمی‌کند.</p>
+<p class="hint"><b>ناظر پاک‌سازی متن</b> همیشه فعال است و سرصفحه و پاصفحه (نام کتاب و فصل، شمارهٔ صفحه)، نقطه‌چین، یکدست‌سازی، فاصله‌گذاری، کلمه‌های چسبیده، فهرست، مکث، املای OCR و ویرگول‌گذاری را خودش نگه می‌دارد؛ اختصار لاتین رایج یا تکرارشده (مثل SVM) را متن بی‌معنا حساب نمی‌کند.</p>
 <p class="hint"><b>ناظر تصحیح گفتار</b> همیشه فعال است و عدد، تاریخ، اختصار، لاتین، تنوین، ارجاع درون‌متنی، مکث‌گذاری و واژه‌نامهٔ آوایی را پیش از خواندن اصلاح می‌کند؛ قرن/سده را ترتیبی می‌خواند («قرن ۲۱» ← بیست‌ویکم) و فهرست حروف «ب ج د» را به واژه نمی‌چسباند؛ مخفف‌های دانشگاهی و فارسی (et al.، Fig.، ن.ک، ک.پ)، یکاهای علمی (dB، nm، kV) را می‌خواند و شناسه‌های DOI/ISBN/arXiv را حذف می‌کند.</p>
-<p class="hint"><b>ناظر ساختار متن</b> سطربندی، تشخیص کدگذاری، طول تکه‌جمله، مرتب‌سازی سطرها بر اساس موقعیت (X/Y) و تشخیص ستون‌بندی (ستون راست ← چپ) را خودکار نگه می‌دارد؛ ستون واژه‌به‌واژه، سطر پایان‌یافته با حرف‌ربط، پسوند جداافتاده (مثل «ها» و «تر») و پرانتز/گیومهٔ نیمه‌باز را به‌هم می‌چسباند و شعر، فهرست و جدول را دست‌نخورده می‌گذارد؛ عرض شکست سطر را از سطرهای میان‌جمله برآورد می‌کند، سطر انگلیسیِ تمام‌عرض با حرف بزرگ بعدی و «در سال/صفحه» + عدد را به‌هم می‌چسباند. <span id="svStrSt"></span></p>
-<div class="slist"><label class="chk"><input type="checkbox" id="svTx" checked><span class="st"><b>نگهبان خروجی متن</b><small>پیش از ساخت صدا، مانده‌های لاتین، رقم و نماد در متن گفتار را می‌یابد و فقط ثبت می‌کند.</small></span></label></div>
-<div class="slist"><label class="chk"><input type="checkbox" id="poMt"><span class="st"><b>ناظر وزن شعر (آزمایشی)</b><small id="poMtSt"></small><small>فقط با گوینده‌ی ganji_adabi روی شعر: با تقطیع عروضی (۱۳ وزن پرکاربرد) کسرهٔ اضافه را فقط جایی می‌گذارد که وزن و رأی چند مصرع همسایه تأیید کند؛ اگر وزن برازش نشد یا مطمئن نبود، متن دست‌نخورده می‌ماند. اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
-<div class="slist"><label class="chk"><input type="checkbox" id="poEj"><span class="st"><b>نرم‌سازی مکث در پیوستگی معنا (آزمایشی)</b><small>اگر مصرع با اضافه یا حرف ربط/اضافه (و، که، به، از، در…) تمام شود، مکث بین دو مصرع حدود ۴۰٪ کوتاه‌تر و فرود پایان بیت ملایم‌تر می‌شود. فقط روی شعر با گوینده‌ی شعرخوان.</small></span></label></div>
+<p class="hint"><b>ناظر ساختار متن</b> سطربندی، تشخیص کدگذاری، طول تکه‌جمله، مرتب‌سازی سطرها بر اساس موقعیت (X/Y) و تشخیص ستون‌بندی (ستون راست ← چپ) را خودکار نگه می‌دارد؛ ستون واژه‌به‌واژه، سطر پایان‌یافته با حرف‌ربط، پسوند جداافتاده (مثل «ها» و «تر») و پرانتز/گیومهٔ نیمه‌باز را به هم می‌چسباند و شعر، فهرست و جدول را دست‌نخورده می‌گذارد؛ عرض شکست سطر را از سطرهای میان‌جمله برآورد می‌کند، سطر انگلیسیِ تمام‌عرض با حرف بزرگ بعدی و «در سال/صفحه» + عدد را به هم می‌چسباند. <span id="svStrSt"></span></p>
+<div class="slist"><label class="chk"><input type="checkbox" id="svTx" checked><span class="st"><b>نگهبان خروجی متن</b><small>پیش از ساخت صدا، مانده‌های لاتین (حتی آکسان‌دار)، رقم و اعشار، نماد، حرف یونانی، شکلک، نویسهٔ کنترلی/نامرئی و شکل نمایشی عربی را در متن گفتار می‌یابد و وقتی «تصحیح گفتار» روشن است اصلاح می‌کند. پیش از خواندن نویسه‌های سازگاری (لیگاتور، ㎏، ℃، تمام‌عرض، توان بالانویس) را هم یکدست می‌کند. پس از ساخت جمله‌ها، گیومهٔ وارونه، ي/ك عربی میان واژهٔ فارسی، واژهٔ ربطیِ تکراری و … را فقط ثبت می‌کند.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="poMt"><span class="st"><b>ناظر وزن شعر (آزمایشی)</b><small id="poMtSt"></small><small>فقط با گویندهٔ ganji_adabi روی شعر: با تقطیع عروضی (۱۳ وزن پرکاربرد) کسرهٔ اضافه را فقط جایی می‌گذارد که وزن و رأی چند مصرع همسایه تأیید کند؛ اگر وزن برازش نشد یا مطمئن نبود، متن دست‌نخورده می‌ماند. اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="poEj"><span class="st"><b>نرم‌سازی مکث در پیوستگی معنا (آزمایشی)</b><small>اگر مصرع با اضافه یا حرف ربط/اضافه (و، که، به، از، در…) تمام شود، مکث بین دو مصرع حدود ۴۰٪ کوتاه‌تر و فرود پایان بیت ملایم‌تر می‌شود. فقط روی شعر با گویندهٔ شعرخوان.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poAll"><span class="st"><b>رفتار شعرخوان برای gyro و ganji هم (آزمایشی)</b><small>مکث‌های بیت، پایان‌بندی مصرع و ناظر وزن که اکنون فقط با ganji_adabi کار می‌کنند، برای gyro و ganji هم فعال می‌شود. اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poDs"><span class="st"><b>فرهنگ تلفظ دیتاست ۲٫۱ (آزمایشی)</b><small>حدود ۳۵۰ واژهٔ حافظ و مولانا با اعراب یکسان در همهٔ رخدادهای دیتاست؛ فقط با گوینده‌های اعراب‌خوان و روی شعر، و نیازمند روشن بودن «واژه‌نامهٔ پایهٔ شعر». اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="spGuardAll"><span class="st"><b>محافظت کل متن از اصلاح خودکار املا</b><small>برای سندی که شعر یا متن عربی/دعاست ولی خودکار تشخیص داده نمی‌شود: هیچ جایگزینی املا (غلط قطعی OCR، چسباندن/جداکردن واژه، املای OCR) روی هیچ سطری اعمال نمی‌شود؛ فهرست بازبینی «اصلاح / درست است» همچنان پیشنهاد می‌دهد. شعر و عربیِ تشخیص‌داده‌شده همیشه محافظت می‌شوند. ویرایشگر دستی (انتخاب صریح شما) از این تیک مستثناست.</small></span></label></div>
@@ -1829,7 +1829,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="slist"><label class="chk"><input type="checkbox" id="svMdl" checked><span class="st"><b>ناظر یکپارچگی مدل صدا</b><small>هش SHA-256 مدل صدای فعال را (حداکثر هر ۳ روز، هنگام بیکاری) با مرجع اولین بررسی می‌سنجد و در صورت خرابی فقط هشدار می‌دهد.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="svExit" checked><span class="st"><b>ناظر خروج غیرمنتظره</b><small>اگر برنامه هنگام پخش یا OCR بدون خروج عادی بسته شود، بار بعد مرحله و حافظه را ثبت می‌کند.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="svThm" checked><span class="st"><b>ناظر دمای پخش</b><small>وقتی گوشی داغ است (وضعیت ۲ یا بیشتر)، اندازه‌گیری‌های پس‌زمینه مثل ناظر نویز به تعویق می‌افتند.</small></span></label></div>
-<div class="slist"><label class="chk"><input type="checkbox" id="hubOn" checked><span class="st"><b>ناظر واحد (زمان‌بند مشترک ناظرها)</b><small>تیک ناظرهای حافظه، خروج غیرمنتظره، یکپارچگی مدل و تازه‌سازی گزارش با یک زمان‌بند مشترک و محافظ خطا اجرا می‌شود (۵ خطای پیاپی ⇒ همان ناظر خودکار غیرفعال؛ اجرای کند ⇒ دورهٔ ×۲). خاموش: بازگشت فوری به تایمر پیشین. دستهٔ A (نگهبان پخش، بیدار‌ماندن، ناظرهای بومی) در جای خود می‌ماند.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="hubOn" checked><span class="st"><b>ناظر واحد (زمان‌بند مشترک ناظرها)</b><small>تیک ناظرهای حافظه، خروج غیرمنتظره، یکپارچگی مدل و تازه‌سازی گزارش با یک زمان‌بند مشترک و محافظ خطا اجرا می‌شود (۵ خطای پیاپی ⇒ همان ناظر خودکار غیرفعال؛ اجرای کند ⇒ دورهٔ ×۲). خاموش: بازگشت فوری به تایمر پیشین. دستهٔ A (نگهبان پخش، بیدار ماندن، ناظرهای بومی) در جای خود می‌ماند.</small></span></label></div>
 <h4 class="svh">شعرخوانی</h4>
 <div class="slist"><label class="chk"><input type="checkbox" id="poRest" checked><span class="st"><b>استراحت پایان غزل و صفحه</b><small>در خوانش شعر، پس از پایان هر غزل و هر صفحه، گوینده چند ثانیه مکث می‌کند و اگر موسیقی پس‌زمینه انتخاب شده باشد، در همان مکث کمی بلندتر پخش می‌شود. مکث دستی «ناظر مکث» بر این مقدم است.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poRowForce"><span class="st"><b>استخراج سطریِ اجباری دو ستون (فقط کتاب شعر)</b><small>در صفحه‌های دو ستونه ردیف‌های هم‌تراز همیشه سطری (راست ← چپ) استخراج می‌شوند، حتی اگر تشخیص خودکار شعر نکند. برای کتاب نثر دو ستونه روشن نکنید. متن لایهٔ PDF بلافاصله بازسازی می‌شود؛ صفحه‌های OCR‌شدهٔ قبلی تا OCR دوباره عوض نمی‌شوند.</small></span></label></div>
@@ -1874,17 +1874,17 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
             <button class="btn" id="bgmDel" type="button" disabled>حذف</button>
           </div>
           <p class="hint" id="bgmName"></p>
-          <details class="sub hintbox"><summary>راهنما</summary><div class="in"><p class="hint">یک فایل موسیقی از گوشی انتخاب کنید تا همزمان با خواندن، آرام و پیوسته پخش شود. برای اینکه گفتار واضح بماند، موسیقی کم‌صدا پخش می‌شود و فرکانس‌های اصلی گفتار در آن کم می‌شود. با «توقف موقت» موسیقی هم آرام خاموش می‌شود.</p></div></details>
+          <details class="sub hintbox"><summary>راهنما</summary><div class="in"><p class="hint">یک فایل موسیقی از گوشی انتخاب کنید تا هم‌زمان با خواندن، آرام و پیوسته پخش شود. برای اینکه گفتار واضح بماند، موسیقی کم‌صدا پخش می‌شود و فرکانس‌های اصلی گفتار در آن کم می‌شود. با «توقف موقت» موسیقی هم آرام خاموش می‌شود.</p></div></details>
         </div>
       </details>
 
       <details class="acc" id="eqBox">
-        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></i><span class="stt"><b>اکولایزر</b><small>۱۰ باند، پیش‌تنظیم، قطع فرکانس و منحنی زنده</small></span></summary>
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></i><span class="stt"><b>اکولایزر</b><small>۱۶ باند، پیش‌تنظیم، قطع فرکانس و منحنی زنده</small></span></summary>
         <div class="in">
           <label class="chk"><input type="checkbox" id="eqOn"><span class="st"><b>فعال‌سازی اکولایزر</b><small>برای مقایسه، همین گزینه را خاموش و روشن کنید.</small></span></label>
           <canvas id="eqCv" class="eqcv" aria-label="منحنی پاسخ فرکانسی"></canvas>
           <div class="field"><label for="eqPs"><span>پیش‌تنظیم</span></label><select id="eqPs"></select></div>
-          <div class="field"><label for="eqSc"><span>دامنهٔ اعمال</span></label><select id="eqSc"><option value="all">همهٔ گوینده‌ها</option><option value="voice">فقط گوینده‌ی انتخاب‌شده</option></select></div>
+          <div class="field"><label for="eqSc"><span>دامنهٔ اعمال</span></label><select id="eqSc"><option value="all">همهٔ گوینده‌ها</option><option value="voice">فقط گویندهٔ انتخاب‌شده</option></select></div>
           <div id="eqBands"></div>
           <div class="field"><label for="eqPre"><span>تقویت کلی (Preamp)</span><span id="eqPreV"></span></label><input type="range" class="rng" id="eqPre" min="-12" max="12" step="0.5" value="0"></div>
           <div class="field"><label for="eqQ"><span>پهنای باندها (Q)</span><span id="eqQV"></span></label><input type="range" class="rng" id="eqQ" min="0.3" max="4" step="0.1" value="1.1"></div>
@@ -1931,7 +1931,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
             <textarea id="ocrPerfText" readonly rows="9" style="width:100%;direction:ltr;font:11px monospace" aria-label="گزارش سرعت OCR"></textarea>
             <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn sm" id="ocrPerfCopy">کپی</button><button type="button" class="btn sm" id="ocrPerfClear">پاک‌کردن</button></div>
           </div>
-          <p class="hint" id="pcInfo">حافظهٔ نهان صدا: فقط در اپ اندروید با موتور بومی کار می‌کند.</p>
+          <p class="hint" id="pcInfo">حافظهٔ نهان صدا: فقط در برنامهٔ اندروید با موتور بومی کار می‌کند.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
             <select id="pcLimit" aria-label="حداکثر حجم حافظهٔ نهان صدا"><option value="200">حداکثر ۲۰۰ مگابایت</option><option value="600">حداکثر ۶۰۰ مگابایت</option><option value="1500">حداکثر ۱٫۵ گیگابایت</option><option value="3000">حداکثر ۳ گیگابایت</option></select>
             <button type="button" class="btn sm" id="pcClear">پاک‌کردن حافظهٔ نهان صدا</button>
@@ -2068,8 +2068,8 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
             <summary>ویرایش متنی و راهنمای قالب‌ها</summary>
             <textarea id="dict" dir="rtl" aria-label="فهرست جایگزینی تلفظ" placeholder="مثلاً:&#10;خویش = خویش&#10;ChatGPT = چت جی پی تی"></textarea>
             <p class="hint">هر خط یک مورد: «کلمه = تلفظ». سمت راست خالی = کلمه خوانده نشود. «الف | ب = تلفظ» چند شکل را با هم تعریف می‌کند. «/الگو/ = جایگزین» عبارت منظم است. «غلط => درست» غلط‌های OCR را در خود متن اصلاح می‌کند. خط‌های شروع‌شده با # توضیح‌اند. پسوندهای «‌ها، ‌های، ‌ی…» خودکار شناخته می‌شوند.</p>
-            <p class="hint">واژه‌نامهٔ «این فایل» با نام همین PDF ذخیره می‌شود و با باز کردن همان فایل برمی‌گردد و بر «همهٔ فایل‌ها» اولویت دارد. در متن هم می‌توانید کلمه را انتخاب کنید و «افزودن به واژه‌نامه» را بزنید یا آن را دوبار لمس کنید.</p>
-            <p class="hint">واژه‌نامهٔ «شعرها» فقط روی مصرع‌های شعر اعمال می‌شود (برای همهٔ فایل‌ها) و در شعر بر «این فایل» و «همهٔ فایل‌ها» اولویت دارد؛ نثر بدون تغییر می‌ماند. کلمه‌ای که داخل شعر انتخاب یا دوبار لمس شود مستقیم به همین واژه‌نامه می‌رود.</p>
+            <p class="hint">واژه‌نامهٔ «این فایل» با نام همین PDF ذخیره می‌شود و با باز کردن همان فایل برمی‌گردد و بر «همهٔ فایل‌ها» اولویت دارد. در متن هم می‌توانید کلمه را انتخاب کنید و «افزودن به واژه‌نامه» را بزنید یا آن را دو بار لمس کنید.</p>
+            <p class="hint">واژه‌نامهٔ «شعرها» فقط روی مصرع‌های شعر اعمال می‌شود (برای همهٔ فایل‌ها) و در شعر بر «این فایل» و «همهٔ فایل‌ها» اولویت دارد؛ نثر بدون تغییر می‌ماند. کلمه‌ای که داخل شعر انتخاب یا دو بار لمس شود مستقیم به همین واژه‌نامه می‌رود.</p>
           </details>
         </div>
       </details>
@@ -2226,13 +2226,13 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
       </section>
 
       <section class="grp" id="navGrp" hidden>
-        <h3>جستجو و رفتن به صفحه</h3>
+        <h3>جست‌وجو و رفتن به صفحه</h3>
         <div class="navrow">
           <input id="pgGo" type="text" inputmode="numeric" placeholder="شمارهٔ صفحه" aria-label="شمارهٔ صفحه" autocomplete="off">
           <button class="btn" id="pgBtn" type="button">برو</button>
         </div>
         <div class="navrow">
-          <input id="qBox" type="search" placeholder="جستجو در متن" aria-label="جستجو در متن" autocomplete="off">
+          <input id="qBox" type="search" placeholder="جست‌وجو در متن" aria-label="جست‌وجو در متن" autocomplete="off">
           <button class="btn" id="qPrev" type="button" aria-label="نتیجهٔ قبلی">‹</button>
           <button class="btn" id="qNext" type="button" aria-label="نتیجهٔ بعدی">›</button>
         </div>
@@ -3045,7 +3045,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       r = rtf();
       if (r) {
         t = 'ساخت صدا ' + N(Math.round(r * 100) / 100) + '× زمان واقعی' + (pFirst ? ' · اولین ساخت ' + N(Math.round(pFirst)) + ' ثانیه' : '') + (pBoot ? ' · بارگذاری موتور ' + N(Math.round(pBoot / 1000)) + ' ثانیه' : '');
-        if (r > 1) add('e', A, 'ساخت صدا کندتر از پخش است', t, 'گوینده‌ٔ سبک‌تر انتخاب کنید، «کیفیت HD» و «افزایش کیفیت» را خاموش کنید و برنامه‌های پس‌زمینه را ببندید.');
+        if (r > 1) add('e', A, 'ساخت صدا کندتر از پخش است', t, 'گویندهٔ سبک‌تر انتخاب کنید، «کیفیت HD» و «افزایش کیفیت» را خاموش کنید و برنامه‌های پس‌زمینه را ببندید.');
         else if (r > 0.7) add('w', A, 'ساخت صدا نزدیک به سرعت پخش است', t, 'اگر مکث وسط خواندن دارید «کیفیت HD» را خاموش کنید.');
         else add('o', A, 'سرعت ساخت صدا مناسب است', t);
       }
@@ -3053,7 +3053,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     T(function(){
       mr = vv = null;
       try { mr = id ? nsGet(nsKey(id)) : null; } catch (e) {}
-      if (mr && isFinite(mr.fl) && mr.fl >= -32 && !mr.np) add('w', A, 'کف نویز مدل بالاست', 'کف نویز ' + N(mr.fl) + ' dB؛ با حذف نویز پاک نمی‌شود.', 'گوینده‌ٔ دیگری امتحان کنید یا «پاک‌سازی» صدا را بالاتر ببرید.');
+      if (mr && isFinite(mr.fl) && mr.fl >= -32 && !mr.np) add('w', A, 'کف نویز مدل بالاست', 'کف نویز ' + N(mr.fl) + ' dB؛ با حذف نویز پاک نمی‌شود.', 'گویندهٔ دیگری امتحان کنید یا «پاک‌سازی» صدا را بالاتر ببرید.');
       n = 0; q = 0;
     });
 
@@ -3072,7 +3072,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     });
     T(function(){
       p = wdFails.length;
-      if (p >= 3) add('e', B, 'نگهبان پخش ' + N(p) + ' قطع در ۲ دقیقهٔ اخیر دید', 'کل بازیابی‌ها در این نشست: ' + N(HS.rec), 'ساخت صدا یا رویدادهای پخش گیر می‌کنند؛ HD را خاموش و گوینده‌ٔ سبک‌تر را امتحان کنید.');
+      if (p >= 3) add('e', B, 'نگهبان پخش ' + N(p) + ' قطع در ۲ دقیقهٔ اخیر دید', 'کل بازیابی‌ها در این نشست: ' + N(HS.rec), 'ساخت صدا یا رویدادهای پخش گیر می‌کنند؛ HD را خاموش و گویندهٔ سبک‌تر را امتحان کنید.');
       else if (HS.rec) add('w', B, 'نگهبان پخش ' + N(HS.rec) + ' بار پخش را بازیابی کرد', K.watchdog ? K.watchdog.last : '');
       else add('o', B, 'قطع ناگهانی پخش ثبت نشده');
       if (X && X.diag && isFinite(X.diag.underruns)) {
@@ -3104,13 +3104,13 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
 
     /* ---- ۳) متن و تصحیح گفتار ---- */
     T(function(){
-      if (SV.txB) add('w', C, 'نگهبان متن: ' + N(SV.txB) + ' مورد مشکوک', N(SV.txN) + ' تکه بررسی، ' + N(SV.txF) + ' بازمانده پیش از ساخت اصلاح شد' + (SV.txS ? ' · نمونه: …' + SV.txS + '…' : ''), 'متن آن بخش را در ویرایش اصلاح کنید.');
-      else if (SV.txN) add('o', C, 'نگهبان متن: ' + N(SV.txN) + ' تکه بدون مشکل', SV.txF ? N(SV.txF) + ' بازمانده خودکار اصلاح شد' : '');
+      if (SV.txB) add('w', C, 'نگهبان متن: ' + N(SV.txB) + ' مورد مشکوک' + (svTxParts().length ? ' (' + svTxParts().join('، ') + ')' : ''), N(SV.txN) + ' تکه بررسی، ' + N(SV.txF) + ' بازمانده پیش از ساخت اصلاح شد' + (svTxParts(1).length ? ' (' + svTxParts(1).join('، ') + ')' : '') + (SV.txS ? ' · نمونه: …' + SV.txS + '…' : ''), 'متن آن بخش را در ویرایش اصلاح کنید.');
+      else if (SV.txN) add('o', C, 'نگهبان متن: ' + N(SV.txN) + ' تکه بدون مشکل', SV.txF ? N(SV.txF) + ' بازمانده خودکار اصلاح شد' + (svTxParts(1).length ? ' (' + svTxParts(1).join('، ') + ')' : '') : '');
       p = svTgParts();
       if (p.length) add('w', C, 'باقی‌ماندهٔ مشکوک در جمله‌ها', p.join(' · '), 'نمونه‌ها و شمارهٔ صفحه‌ها در «ثبت‌های بخش متن» زیر است.');
       n = K.numdrop && K.numdrop.n;
-      if (n) add('w', C, 'تکهٔ عددی/نمایه از گفتار حذف شد', K.numdrop.last, 'اگر آن عددها باید خوانده شوند، آنها را با حروف بنویسید.');
-      if (SV.ocq) { q = Math.round(SV.ocq.r * 100 / SV.ocq.n); add(q >= 25 ? 'e' : q >= 10 ? 'w' : 'o', C, 'کیفیت متن: ' + N(q) + '٪ جمله‌ها مشکوک‌اند', N(SV.ocq.r) + ' از ' + N(SV.ocq.n), q >= 10 ? 'اسکن دوباره یا اصلاح دستی پیشنهاد می‌شود.' : ''); }
+      if (n) add('w', C, 'تکهٔ عددی/نمایه از گفتار حذف شد', K.numdrop.last, 'اگر آن عددها باید خوانده شوند، آن‌ها را با حروف بنویسید.');
+      if (SV.ocq) { q = Math.round(SV.ocq.r * 100 / SV.ocq.n); add(q >= 25 ? 'e' : q >= 10 ? 'w' : 'o', C, 'کیفیت متن: ' + N(q) + '٪ جمله‌ها مشکوک‌اند', N(SV.ocq.r) + ' از ' + N(SV.ocq.n), q >= 10 ? 'اسکن مجدد یا اصلاح دستی پیشنهاد می‌شود.' : ''); }
     });
     T(function(){
       t = ''; try { t = window.dictLine(); } catch (e) { t = 'خطا در بررسی — ' + String((e && e.message) || e).slice(0, 60); }
@@ -3282,7 +3282,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     row = function(){ return document.querySelector('#vfList .vfr[data-id="' + id + '"] small'); };
     if (navigator.onLine === false) say('اینترنت قطع است؛ با وصل‌شدن، دانلود «' + nm + '» خودکار شروع می‌شود…');
     return ensurePiper().then(function(ok){
-      if (!ok) throw new Error('دانلود صدا فقط در اپ اندروید (موتور بومی) انجام می‌شود.');
+      if (!ok) throw new Error('دانلود صدا فقط در برنامهٔ اندروید (موتور بومی) انجام می‌شود.');
       say('در حال شروع دانلود «' + nm + '»…');
       return PiperTTS.download(id, function(pr){
         var r = row(), t;
@@ -3333,7 +3333,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
         out.appendChild(p);
       });
       var m = document.createElement('p'); m.className = 'hint';
-      m.textContent = bad ? 'برخی فایل‌های لازم داخل برنامه نیست؛ لاگ مرحلهٔ ساخت را بررسی کنید.' : (rows[rows.length - 1].ok ? (rows.some(function(x){ return !x.ok && x.opt; }) ? 'موارد ضروری داخل برنامه است؛ ردیف‌های △ اختیاری‌اند و توضیح هر کدام کنار خودش آمده است.' : 'همه‌چیز لازم داخل برنامه است و اینترنت لازم نیست.') : 'فایل‌های برنامه کامل است؛ فقط برای نصب صدا (یک‌بار) اینترنت لازم است.');
+      m.textContent = bad ? 'برخی فایل‌های لازم داخل برنامه نیست؛ لاگ مرحلهٔ ساخت را بررسی کنید.' : (rows[rows.length - 1].ok ? (rows.some(function(x){ return !x.ok && x.opt; }) ? 'موارد ضروری داخل برنامه است؛ ردیف‌های △ اختیاری‌اند و توضیح هر کدام کنار خودش آمده است.' : 'همهٔ موارد لازم داخل برنامه هست و به اینترنت نیازی نیست.') : 'فایل‌های برنامه کامل است؛ فقط برای نصب صدا (یک‌بار) اینترنت لازم است.');
       out.appendChild(m);
     }).catch(function(e){ out.textContent = 'بررسی انجام نشد: ' + em(e); });
   }
@@ -3796,7 +3796,7 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
     $('#manBtn').disabled = !pdfDoc || !rawItems.length;
     b.disabled = !ocrBusy && !can; b.textContent = ocrBusy ? 'توقف OCR و استفاده از نتیجه' : k ? 'اجرای OCR (از صفحهٔ فعلی)' : ocrAllDone() ? (ocrArm ? 'تأیید: نتیجهٔ قبلی جایگزین شود؟ (دوباره بزنید)' : 'اسکن مجدد همهٔ صفحه‌ها (جایگزین نتیجهٔ قبلی)') : 'اسکن خودکار همهٔ صفحه‌ها (حتی بدون مشکل)';
     uiOcrNote(k);
-    $('#ocrStat').textContent = (O.ocr === 'off' && !ocrAll ? 'OCR خاموش است. ' : k ? nf.format(k) + ' صفحه ' + ((O.ocr === 'always' || ocrAll) ? 'برای OCR انتخاب شده' : 'متن ناخوانا یا بدون متن دارد (کدگذاری فونت PDF درست نیست)') + '؛ با OCR از روی تصویر صفحه خوانده می‌شوند. ' : (rawItems.length ? (ocrAllDone() ? 'همهٔ صفحه‌ها OCR شده‌اند؛ برای اسکن دوباره، دکمه را بزنید و تأیید کنید (صفحه‌های اصلاح‌شدهٔ دستی دست‌نخورده می‌مانند). ' : 'صفحهٔ مشکل‌دار پیدا نشد. ') : '')) + (dropped ? nf.format(dropped) + ' جملهٔ غیرفارسی و غیرلاتین (مثل ارمنی) کنار گذاشته شد.' : '');
+    $('#ocrStat').textContent = (O.ocr === 'off' && !ocrAll ? 'OCR خاموش است. ' : k ? nf.format(k) + ' صفحه ' + ((O.ocr === 'always' || ocrAll) ? 'برای OCR انتخاب شده' : 'متن ناخوانا یا بدون متن دارد (کدگذاری فونت PDF درست نیست)') + '؛ با OCR از روی تصویر صفحه خوانده می‌شوند. ' : (rawItems.length ? (ocrAllDone() ? 'همهٔ صفحه‌ها OCR شده‌اند؛ برای اسکن مجدد، دکمه را بزنید و تأیید کنید (صفحه‌های اصلاح‌شدهٔ دستی دست‌نخورده می‌مانند). ' : 'صفحهٔ مشکل‌دار پیدا نشد. ') : '')) + (dropped ? nf.format(dropped) + ' جملهٔ غیرفارسی و غیرلاتین (مثل ارمنی) کنار گذاشته شد.' : '');
   }
   /* ===== اصلاح کلمات چسبیدهٔ OCR (قاعده‌محور، آفلاین، بدون دیکشنری بزرگ) ===== */
   /* ===== جداکردن «می» و «نمی» از فعل با نیم‌فاصله: میکنم ← می‌کنم، نمیدانم ← نمی‌دانم ===== */
@@ -6001,7 +6001,7 @@ function jbWrapW(ls, old){
     for (k = 0; k < n; k++) if (ins[k]) { out += s.slice(last, T[k].e) + '،'; last = T[k].e; }
     return out + s.slice(last);
   }
-  function spk(o){ return O.pause !== false ? addPauses(o.text) : o.text; }   /* متن گفتار: ویرگول مکث فقط اینجا اضافه می‌شود، نه در متن نمایشی */
+  function spk(o){ var t = O.pause !== false ? addPauses(o.text) : o.text; return typeof svPreTx === 'function' ? svPreTx(t) : t; }   /* r271: svPreTx فقط در رشتهٔ اصلی هست (در Worker typeof ← بدون اثر) */   /* متن گفتار: ویرگول مکث فقط اینجا اضافه می‌شود، نه در متن نمایشی */
   function pauseSplit(s, maxl){
     if (s.length <= maxl) return [s];
     var cl = [], out = [], cur = '', p;
@@ -6049,7 +6049,9 @@ function jbWrapW(ls, old){
   }
   function dropRepeats(pg, ed){                                    /* ed[p]: اندیس خط‌های ناحیهٔ سرصفحه/پاصفحهٔ هندسی (۱۲٪ بالا/پایین) برای صفحات OCR */
     if (pg.length < 4) return pg.slice();                           /* سند کوتاه: تکرار معنایی ندارد؛ «۱۳۹۸» ابتدای متن یا عنوان «مقدمه» نباید حذف شود (T-16) */
-    var key = function(l){ return l.replace(/[\d۰-۹٠-٩]+/g, '#'); }, cnt = {};
+    var nrm = function(l){ return l.replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g, '').replace(/\u064A/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/[ \t\u00a0]+/g, ' ').trim(); };   /* r-hf: کلید مقایسه بدون اعراب/کشیده/نیم‌فاصله و با ی/ک یکسان */
+    var key = function(l){ return nrm(l).replace(/[\d۰-۹٠-٩]+/g, '#'); }, cnt = {};
+    var lkey = function(l){ var t = nrm(l), r = t.replace(/^[\s\-–—|•·()\[\]]*[\d۰-۹٠-٩]{1,4}(?![\d۰-۹٠-٩])[\s\-–—|•·()\[\]]*/, '').replace(/[\s\-–—|•·()\[\]]*[\d۰-۹٠-٩]{1,4}[\s\-–—|•·()\[\]]*$/, ''); return (r !== t && r.split(/\s+/).length >= 2) ? r : t; };   /* کلید سرصفحهٔ محلی: رقم کناری (شمارهٔ صفحه) فقط وقتی برداشته می‌شود که ≥۲ واژه بماند؛ «فصل ۲» با «فصل ۳» یکی نمی‌شود */
     var L = pg.map(function(t){ return t.split('\n').map(function(l){ return l.trim(); }); });
     var E = L.map(function(ls, p){
       var e = {}, c = 0, i, nb;
@@ -6060,6 +6062,27 @@ function jbWrapW(ls, old){
     });
     L.forEach(function(ls, p){ var seen = {}; ls.forEach(function(l, i){ var k = key(l); if (E[p][i] && l.length < 80 && !seen[k]) { seen[k] = 1; cnt[k] = (cnt[k] || 0) + 1; } }); });
     var th = pg.length < 8 ? Math.max(3, Math.ceil(pg.length * 0.5)) : Math.max(3, pg.length * 0.4);
+    var DR = L.map(function(){ return {}; }), PGL = /^(?:(?:صفحهٔ?|ص|page|p)\.?\s*)?[-–—\s]*[\d۰-۹٠-٩]{1,4}[-–—\s]*(?:(?:از|\/|of)\s*[\d۰-۹٠-٩]{1,4}[-–—\s]*)?$/i;
+    if (pg.length >= 10) {   /* r-hf: سرصفحه/پاصفحهٔ محلی (نام فصل/بخش) که فقط در بخشی از کتاب تکرار می‌شود و به آستانهٔ ۴۰٪ کل صفحه‌ها نمی‌رسد؛ اولین/آخرین خط غیرخالی، کوتاه، بی‌نقطهٔ پایانی، تکرارشده در ≥۳ صفحهٔ نزدیک (فاصلهٔ ≤۲ برای رویه‌های زوج/فرد) */
+      var cand = {};
+      L.forEach(function(ls, p){
+        var fi = -1, la = -1;
+        ls.forEach(function(l, i){ if (l) { if (fi < 0) fi = i; la = i; } });
+        [fi, la].forEach(function(i, kd){
+          if (i < 0 || (kd && i === fi) || !E[p][i]) return;
+          var l = ls[i];
+          if (l.length < 3 || l.length > 70 || l.split(/\s+/).length > 9 || /[.!؟?؛:][\s"»”')\]]*$/.test(l) || !/\p{L}{2}/u.test(l) || /^بسم/.test(l)) return;
+          var k = (kd ? 'b|' : 't|') + lkey(l);
+          (cand[k] = cand[k] || []).push([p, i]);
+        });
+      });
+      Object.keys(cand).forEach(function(k){
+        var a = cand[k], run = [a[0]], foot = k.charAt(0) === 'b';
+        var flush = function(){ if (run.length >= 3) run.forEach(function(o, j){ if (j || foot) DR[o[0]][o[1]] = 1; }); };   /* سرصفحه: نخستین رخداد (عنوان آغاز فصل) خوانده می‌شود؛ پاصفحه: همه حذف */
+        for (var j = 1; j < a.length; j++) { if (a[j][0] - a[j - 1][0] <= 2) run.push(a[j]); else { flush(); run = [a[j]]; } }
+        flush();
+      });
+    }
     var DM = /(?<![\p{L}\p{N}@.\-\/])(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9-]{2,}[ ]?\.[ ]?(?:com|ir|org|net|info|edu|co)(?![\p{L}\p{N}])/giu, dc = {}, dk = function(m){ return m.toLowerCase().replace(/[ ]/g, ''); }, dn = 0;   /* r180: دامنه/واترمارک تکراری (taheriacademy.com) حتی وسط خط؛ شمارش روی ورودی، حذف روی خروجی (اندیس خط‌های ed دست‌نخورده می‌ماند) */
     pg.forEach(function(t){ var s = {}; (String(t).match(DM) || []).forEach(function(x){ x = dk(x); if (!s[x]) { s[x] = 1; dc[x] = (dc[x] || 0) + 1; } }); });
     Object.keys(dc).forEach(function(k){ if (dc[k] >= th) dn++; });
@@ -6069,7 +6092,7 @@ function jbWrapW(ls, old){
       ls.forEach(function(l, i){ if (l) { if (fi < 0) fi = i; la = i; } });
       /* خط فقط‌عددی فقط وقتی شمارهٔ صفحه است که اولین یا آخرین خط غیرخالی صفحه باشد */
       /* r163: در مسیر OCR، شمارهٔ صفحهٔ چاپی که آخرین خط غیرخالی است ولی کمی بیرون ناحیهٔ هندسی ۱۲٪ افتاده («۲۴» پیش از صفحهٔ بعد) هم حذف شود؛ فقط ۱–۴ رقم و ≤ تعداد صفحه‌ها+۳۰ تا سال («۱۳۹۸») و شمارهٔ فصل نیفتد (ممیزی «بینش» S7) */
-      return ls.filter(function(l, i){ return !((E[p][i] && l && l.length < 80 && (cnt[key(l)] >= th || ((i === fi || i === la) && l.length <= 8 && /^[-–\s\d۰-۹٠-٩]+$/.test(l)))) || (ed && ed[p] && i === la && l && /^[\d۰-۹٠-٩]{1,4}$/.test(l) && +l.replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 0x6F0; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 0x660; }) <= pg.length + 30)); }).join('\n');
+      return ls.filter(function(l, i){ return !((E[p][i] && l && l.length < 80 && (cnt[key(l)] >= th || DR[p][i] || ((i === fi || i === la) && PGL.test(l)) || ((i === fi || i === la) && l.length <= 8 && /^[-–\s\d۰-۹٠-٩]+$/.test(l)))) || (ed && ed[p] && i === la && l && /^[\d۰-۹٠-٩]{1,4}$/.test(l) && +l.replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 0x6F0; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 0x660; }) <= pg.length + 30)); }).join('\n');
     }).map(dstrip);
   }
   var RTLCH = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
@@ -6887,7 +6910,7 @@ function jbWrapW(ls, old){
       var mn = pr[nx] / nx, gt = mn * 0.12, mg = Math.max(3, (hh * 0.3) | 0), z, rs, rl, gb, gd, mid, ww;
       for (k = 1; k < n; k++) {
         id = Math.round(k * span); mid = 0; bi = -1;
-        for (ww = 0.25; ww <= 0.46 && bi < 0; ww += 0.2) {          /* برش فقط در شیار بین کلمه‌ها (فاصلهٔ ≥ ۰٫۳×ارتفاع)؛ جستجو ابتدا ±۲۵٪ سپس ±۴۵٪ */
+        for (ww = 0.25; ww <= 0.46 && bi < 0; ww += 0.2) {          /* برش فقط در شیار بین کلمه‌ها (فاصلهٔ ≥ ۰٫۳×ارتفاع)؛ جست‌وجو ابتدا ±۲۵٪ سپس ±۴۵٪ */
           lo = Math.max(prev + 8, Math.round(id - span * ww)); hi = Math.min(nx - 8, Math.round(id + span * ww)); gd = 1e9;
           for (x = lo; x < hi; x++) {
             if (pf[x] >= gt) continue;
@@ -7545,7 +7568,7 @@ function jbWrapW(ls, old){
         w = Math.max(1, tx.length); c = l.confidence == null ? 100 : l.confidence; cs += c * w; cw += w;
       });
       th = ty1 - ty0;
-      if (t.length && th > 0) pf.forEach(function(f){                       /* r167: نقطه/ویرگول روی خط پایه و میان دو واژه (نه بالا/پایین حرف = نقطه‌ٔ حرف/اعراب) */
+      if (t.length && th > 0) pf.forEach(function(f){                       /* r167: نقطه/ویرگول روی خط پایه و میان دو واژه (نه بالا/پایین حرف = نقطهٔ حرف/اعراب) */
         pi = f[0]; pq = f[2]; pc = (pq.y0 + pq.y1) / 2; ov2 = false;
         for (tj = 0; tj < tf.length; tj++) if (Math.min(pq.x1, tf[tj].x1) - Math.max(pq.x0, tf[tj].x0) > 0.3 * (pq.x1 - pq.x0)) { ov2 = true; break; }
         if (ov2) return;
@@ -7646,7 +7669,7 @@ function jbWrapW(ls, old){
         return { m: m, tr: tr, rt: performance.now() - trn };
       };
       var renderPage = function(pn){ var r = rch.then(function(){ return renderRaw(pn); }); rch = r.catch(function(){}); return r; };   /* رندرها پشت‌سرهم (بوم مشترک) */
-      if (!playing && sget('ocrNat', '') !== '0' && !natBadNow() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) { try { var ntag = (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0), ntt = (sget('ocrNatTuned', '') || '').split('='); if (!(ntt[0] === ntag && +ntt[1] && Date.now() - +ntt[1] < 2592e6) && thermal() < 2 && !(headroom() >= 0.8)) { status('بهینه‌سازی یک‌باره‌ی موتور OCR برای این گوشی (حدود نیم دقیقه)…'); if (await window.ocrNatQuick()) sset('ocrNatTuned', ntag + '=' + Date.now()); } } catch (x) {} }   /* r82: تنظیم خودکار بومی؛ هر ۳۰ روز یا با تغییر گوشی؛ با گرمای زیاد یا هنگام پخش صدا انجام نمی‌شود */
+      if (!playing && sget('ocrNat', '') !== '0' && !natBadNow() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) { try { var ntag = (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0), ntt = (sget('ocrNatTuned', '') || '').split('='); if (!(ntt[0] === ntag && +ntt[1] && Date.now() - +ntt[1] < 2592e6) && thermal() < 2 && !(headroom() >= 0.8)) { status('بهینه‌سازی یک‌بارهٔ موتور OCR برای این گوشی (حدود نیم دقیقه)…'); if (await window.ocrNatQuick()) sset('ocrNatTuned', ntag + '=' + Date.now()); } } catch (x) {} }   /* r82: تنظیم خودکار بومی؛ هر ۳۰ روز یا با تغییر گوشی؛ با گرمای زیاد یا هنگام پخش صدا انجام نمی‌شود */
       var natOn = sget('ocrNat', '') !== '0' && !natBadNow() && !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative), natFail = false;
       var mkPr = function(ln, pn, kk){                             /* گزارش پیشرفت Worker ← ترد اصلی (با کاهش نرخ به‌روزرسانی) */
         return function(v){
@@ -8312,7 +8335,7 @@ function jbWrapW(ls, old){
       try { await FS.writeFile({ path: 'PDFReader/' + name, data: txt, directory: 'DOCUMENTS', encoding: 'utf8', recursive: true }); return 'ذخیره شد: Documents/PDFReader/' + name; } catch (e) { window.__elogR && window.__elogR('c3673', 'await FS.writeFile( path PDFReader : ' + String((e && e.message) || e).slice(0, 80));}
     }
     try {
-      if (!nc && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); return 'این نسخهٔ برنامه هنوز ذخیرهٔ فایل متنی را پشتیبانی نمی‌کند (افزونهٔ بومی باید به‌روز شود)؛ متن در کلیپ‌بورد کپی شد و می‌توانید در یک یادداشت بچسبانید.'; }
+      if (!nc && navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(txt); return 'این نسخهٔ برنامه هنوز از ذخیرهٔ فایل متنی پشتیبانی نمی‌کند (افزونهٔ بومی باید به‌روز شود)؛ متن در کلیپ‌بورد کپی شد و می‌توانید در یک یادداشت بچسبانید.'; }
     } catch (e) {}
     throw new Error('ذخیرهٔ فایل در این نسخه ممکن نیست؛ افزونهٔ بومی (saveText) باید به‌روز شود.');
   }
@@ -8386,7 +8409,7 @@ function jbWrapW(ls, old){
         if (FS) { ms.nat = { uri: '', name: 'Documents/PDFReader', fs: 1 }; ms.dir = null; await kvSet('ms:nat', ms.nat); msPathUi(); msSt('مسیر ثابت: Documents/PDFReader (برای پوشهٔ دلخواه، افزونهٔ بومی را به‌روز کنید).'); return; }
         msSt('پنجرهٔ انتخاب پوشه باز نشد' + (pe ? ' (' + String(pe.code || pe.message || pe).slice(0, 80) + ')' : '') + '؛ تابع pickTextFolder در افزونهٔ بومی باید بررسی شود (راهنما: native-folder-picker.md).'); return;
       }
-      msSt('این مرورگر انتخاب پوشهٔ ماندگار را پشتیبانی نمی‌کند؛ مسیر هنگام ذخیره از پنجرهٔ سیستم انتخاب می‌شود.');
+      msSt('این مرورگر از انتخاب پوشهٔ ماندگار پشتیبانی نمی‌کند؛ مسیر هنگام ذخیره از پنجرهٔ سیستم انتخاب می‌شود.');
     } catch (e) { msSt(msCancel(e) ? 'انتخاب مسیر لغو شد.' : 'انتخاب مسیر انجام نشد: ' + em(e)); }
   }
   $('#msPick').onclick = msPickRun;
@@ -10485,7 +10508,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r269 · 2026-11-29 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2', npBuild = '';
+  var APP_BUILD = 'html-r271 · 2026-12-08 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -10504,7 +10527,7 @@ function chunkAt(i, lim){
   if (document.body) buildBadge(); else document.addEventListener('DOMContentLoaded', buildBadge);
   function perf(){
     var el = $('#pperf'); if (!el) return;
-    var a = ['نسخه ' + APP_BUILD + (npBuild ? ' / ' + npBuild : ''), onNative ? 'اپ اندروید' : 'مرورگر/وب‌سایت', 'Capacitor: ' + (CAP ? 'هست' : 'نیست') + '/' + (capPlat || '-') + '/bridge:' + (window.androidBridge ? 'بله' : 'خیر'), NP ? 'پلاگین: در انتظار' : 'پلاگین: ندارد'], r = 0;
+    var a = ['نسخه ' + APP_BUILD + (npBuild ? ' / ' + npBuild : ''), onNative ? 'برنامهٔ اندروید' : 'مرورگر/وب‌سایت', 'Capacitor: ' + (CAP ? 'هست' : 'نیست') + '/' + (capPlat || '-') + '/bridge:' + (window.androidBridge ? 'بله' : 'خیر'), NP ? 'پلاگین: در انتظار' : 'پلاگین: ندارد'], r = 0;
     if (npOK) a.push('موتور بومی (sherpa-onnx)');
     if (npErr && !npOK) a.push('پلاگین بومی در این APK فعال نیست: ' + npErr);
     if (pPatched) a.push(pPatched === 1 ? 'بهینه‌سازی: فعال' : 'بهینه‌سازی: غیرفعال');
@@ -11145,18 +11168,73 @@ var HUB = (function(){
 function svOn(k){ return sget(k, '1') !== '0'; }
 function svLog(k, m){ try { if (window.__elog) window.__elog.add(k, String(m).slice(0, 200)); } catch (e) {} }
 function svHot(){ return svOn('svThm') && thermal() >= 2; }
-function svFixTx(s){   /* r144: اقدام نگهبان متن — بازماندهٔ رقم/نماد/لاتین پس از ttsText و پیش از ساخت اصلاح می‌شود؛ فقط وقتی «تصحیح گفتار» روشن است */
-  var o = s;
+/* r271 (ارتقای دوم نگهبان خروجی متن): دو لایه. ① svPreTx پیش از ttsText (از راه spk): نویسهٔ سازگاری (لیگاتور ﬁ، ㎏ ㎝، ℃، تمام‌عرض، شکل نمایشی عربی، ①) ← NFKC و بالانویس ← «^»، تا ttsText خودش یکا/عدد را درست بخواند؛ لاتینِ آکسان‌دار ← ASCII (پیش از آنکه «café» شکسته شود). ② svFixTx پس از ttsText: بازماندهٔ نهایی. یونیکدِ کاربردی (PUA) هرگز لمس نمی‌شود: نشانگرهای واژه‌نامه/ezAuto در همان محدودهٔ U+E000–U+F8FF‌اند. شمارندهٔ دسته‌ها: SV.txC */
+var TXG_GATE = /[A-Za-z0-9\u06F0-\u06F9\u0660-\u0669@#$%^&=+<>{}|\\~_\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u00b9\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02af\u0300-\u05ff\u0700-\u074f\u0780-\u089f\u0900-\u1cff\u1e00-\u1eff\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u061c\u066a\u2070-\u209f\u2100-\u214f\u2160-\u2188\u2460-\u24ff\u2600-\u27bf\u2b00-\u2bff\u3040-\ud7af\ufeff\ufffc\ufffd\ufb00-\ufb06\ufb50-\ufdff\ufe70-\ufefe\uff01-\uff5e\ufe0f\u20e3\ud83c-\ud83e\u00d7\u00f7\u00b0\u00b1\u2260\u2264\u2265\u2248\u221a\u221e\u2030\u00a9\u00ae\u2122]/,
+    TXP_GATE = /[\u00b9\u2070\u2074-\u2079\u207a\u207b\ufb00-\ufb06\ufb50-\ufdff\ufe70-\ufefe\uff01-\uff5e\u2460-\u24ff\u2160-\u2188\u2100-\u2121\u2123-\u214f\u3300-\u33ff\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02af\u1e00-\u1eff\u0300-\u036f]/,
+    TXC_RE = /[\ufb00-\ufb06\ufb50-\ufdff\ufe70-\ufefe\uff01-\uff5e\u2460-\u24ff\u2160-\u2188\u2100-\u2121\u2123-\u214f\u3300-\u33ff]+/g,
+    TXK_OK = /[\p{Script=Arabic}\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]/u,
+    TXS_MAP = { '\u2070': 0, '\u00b9': 1, '\u00b2': 2, '\u00b3': 3, '\u2074': 4, '\u2075': 5, '\u2076': 6, '\u2077': 7, '\u2078': 8, '\u2079': 9 },
+    TXF_LF = { 'ß': 'ss', 'æ': 'ae', 'Æ': 'AE', 'œ': 'oe', 'Œ': 'OE', 'ø': 'o', 'Ø': 'O', 'đ': 'd', 'Đ': 'D', 'ł': 'l', 'Ł': 'L', 'ı': 'i', 'ð': 'd', 'Ð': 'D', 'þ': 'th', 'Þ': 'Th' },
+    TXF_SYM = { '%': 'درصد', '\u066a': 'درصد', '&': 'و', '+': 'به‌علاوه', '=': 'مساوی', '@': 'ات', '$': 'دلار', '<': 'کمتر از', '>': 'بیشتر از', '^': 'به توان', '~': 'حدود', '×': 'ضربدر', '÷': 'تقسیم بر', '≠': 'نامساوی', '≈': 'تقریباً', '≤': 'کوچک‌تر یا مساوی', '≥': 'بزرگ‌تر یا مساوی', '±': 'مثبت منفی', '°': 'درجه', '√': 'رادیکال', '∞': 'بی‌نهایت', '‰': 'در هزار' },
+    TXF_NM = { c: 'نویسهٔ کنترلی/نامرئی', f: 'شکل نمایشی/سازگاری', e: 'شکلک', p: 'توان/اندیس', l: 'لاتین آکسان‌دار', r: 'حرف یونانی', b: 'خط بیگانه', s: 'نماد', d: 'رقم', a: 'لاتین', w: 'واوِ تکراری' };
+function txFold(s){   /* لاتینِ آکسان‌دار ← ASCII (é←e، ß←ss)؛ هرچه تبدیل‌ناپذیر بماند ← فاصله. × و ÷ دست‌نخورده */
+  return s.replace(/[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02af\u1e00-\u1eff\u0300-\u036f]/g, function(h){ var r = TXF_LF[h] != null ? TXF_LF[h] : h.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); return /[^\x00-\x7f]/.test(r) ? ' ' : r; });
+}
+function txSup(s, w){   /* بالانویس ⁴ ⁻³ ¹: w=false ← «^-3» برای ttsText؛ w=true ← «به توان منفی سه». ² و ³ تنها را ttsText خودش می‌خواند */
+  return s.replace(/[\u207a\u207b]?[\u2070\u00b9\u00b2\u00b3\u2074-\u2079]+/g, function(m){
+    if (m === '\u00b2' || m === '\u00b3') return m;
+    var neg = m.charAt(0) === '\u207b', d = m.replace(/[\u207a\u207b]/g, '').split('').map(function(c){ return TXS_MAP[c]; }).join('');
+    return w ? ' به توان ' + (neg ? 'منفی ' : '') + numFa(String(+d)) + ' ' : '^' + (neg ? '-' : '') + d;
+  });
+}
+function svPreTx(s){   /* لایهٔ ①: پیش از ttsText (از spk)؛ فقط وقتی نگهبان و «تصحیح گفتار» روشن‌اند */
+  if (typeof s !== 'string' || !TXP_GATE.test(s) || !svOn('svTx') || !fixOn()) return s;
+  try { return txFold(txSup(s, false).replace(/\u2116/g, ' شماره ').replace(TXC_RE, function(m){ return m.normalize('NFKC'); })); } catch (e) { return s; }
+}
+function svFixTx(s){   /* لایهٔ ②: بازماندهٔ پس از ttsText و پیش از ساخت؛ فقط وقتی «تصحیح گفتار» روشن است */
+  var o = s, x, ch = [], C, n, g, w;
   if (typeof s !== 'string' || !svOn('svTx')) return s;
   try {
     if (!fixOn()) return s;
-    if (!/[A-Za-z0-9\u06F0-\u06F9\u0660-\u0669@#$%^&=+<>{}|\\~_]/.test(s)) return s;
-    o = o.replace(/[@#$%^&=+<>{}|\\~_]/g, function(m){ return ' ' + ({ '%': 'درصد', '&': 'و', '+': 'به‌علاوه', '=': 'مساوی', '@': 'ات' }[m] || '') + ' '; });
-    o = o.replace(/[0-9\u06F0-\u06F9\u0660-\u0669]+/g, function(d){ d = d.replace(/[\u06F0-\u06F9]/g, function(x){ return x.charCodeAt(0) - 0x6F0; }).replace(/[\u0660-\u0669]/g, function(x){ return x.charCodeAt(0) - 0x660; }); return ' ' + numFa(d) + ' '; });
-    if (/[A-Za-z]/.test(o)) o = latinPass(o);
-    o = o.replace(/\s{2,}/g, ' ').trim();
+    g = TXG_GATE.test(s); w = s.indexOf('و و') >= 0;
+    if (!g && !w) return s;
+    C = SV.txC || (SV.txC = {});
+    n = function(k){ if (o !== x) { C[k] = (C[k] || 0) + 1; ch.push(k); } x = o; };
+    x = o;
+    if (g) {
+      /* ۱) کنترلی ← فاصله؛ نامرئی/جهت‌نما ← حذف (U+200C/U+200D فارسی و PUA دست‌نخورده) */
+      o = o.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\ufffc\ufffd]/g, ' ').replace(/[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u061c\ufeff]/g, ''); n('c');
+      /* ۲) سازگاری (لیگاتور، ㎏، ℃، تمام‌عرض، شکل نمایشی، ①) ← NFKC فقط روی همان دنباله؛ ™ و ² ³ و کسرهای ⅛… بیرون از دامنه‌اند */
+      o = o.replace(/\u2116/g, ' شماره ').replace(TXC_RE, function(m){ return m.normalize('NFKC'); }); n('f');
+      /* ۳) شکلک و نمادهای تصویری */
+      o = o.replace(/[\ud83c-\ud83e][\udc00-\udfff]|[\u2600-\u27bf\u2b00-\u2bff\ufe0f\u20e3]/g, ' '); n('e');
+      /* ۴) بالانویس ← «به توان»، زیرنویس ← رقم‌به‌رقم */
+      o = txSup(o, true).replace(/[\u2080-\u2089]+/g, function(m){ return ' ' + m.split('').map(function(c){ return ON[c.charCodeAt(0) - 0x2080]; }).join(' ') + ' '; }); n('p');
+      /* ۵) لاتین آکسان‌دار */
+      o = txFold(o); n('l');
+      /* ۶) یونانی ← نام فارسی */
+      if (/[\u0370-\u03ff]/.test(o) && typeof GRK !== 'undefined') o = o.replace(/[\u0370-\u03ff]/g, function(h){ var q = GRK[h.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()]; return q ? ' ' + q + ' ' : ' '; }); n('r');
+      /* ۷) هر خط/رقم/اعرابِ خارج از عربی‌نویسی، لاتین و یونانی (سیریلیک، عبری، هندی، تایلندی، چینی، کره‌ای…) ← حذف */
+      if (/[\u0370-\u05ff\u0700-\u074f\u0780-\u089f\u0900-\u1cff\u3040-\ud7af]/.test(o)) o = o.replace(/[\p{L}\p{N}\p{M}]/gu, function(h){ return TXK_OK.test(h) ? h : ' '; }); n('b');
+      /* ۸) نماد: برچسب HTML، پیکان و ≥ ≤ پیش از نمادهای تکی؛ «$۵» ← «۵ دلار» */
+      o = o.replace(/<\/?[A-Za-z][^<>]{0,40}>/g, ' ').replace(/>\s?=/g, ' بزرگ‌تر یا مساوی ').replace(/<\s?=/g, ' کوچک‌تر یا مساوی ').replace(/<{2,}|>{2,}|=>|[-\u2013\u2014]+>|<[-\u2013\u2014]+/g, ' ')
+           .replace(/\$\s*([0-9\u06F0-\u06F9\u0660-\u0669]+(?:[.,\u066B\u066C][0-9\u06F0-\u06F9\u0660-\u0669]+)*)/g, '$1 دلار ')
+           .replace(/[@#$%\u066a^&=+<>{}|\\~_×÷≠≈≤≥±°√∞‰©®™]/g, function(m){ return ' ' + (TXF_SYM[m] || '') + ' '; }); n('s');
+      /* ۹) رقم: اعشار «ممیز»، زنجیرهٔ نقطه‌دار (۳.۲.۱) ← «نقطه»، جداکنندهٔ هزارگان حذف؛ بدون faNums روش پیشین */
+      if (/[0-9\u06F0-\u06F9\u0660-\u0669]/.test(o)) {
+        if (typeof faNums === 'function' && typeof digitsAscii === 'function') o = faNums(digitsAscii(o).replace(/\d+(?:\.\d+){2,}/g, function(m){ return ' ' + m.split('.').map(numFa).join(' نقطه ') + ' '; }));
+        else o = o.replace(/[0-9\u06F0-\u06F9\u0660-\u0669]+/g, function(d){ d = d.replace(/[\u06F0-\u06F9]/g, function(q){ return q.charCodeAt(0) - 0x6F0; }).replace(/[\u0660-\u0669]/g, function(q){ return q.charCodeAt(0) - 0x660; }); return ' ' + numFa(d) + ' '; });
+      }
+      n('d');
+      /* ۱۰) لاتین ← فارسی */
+      if (/[A-Za-z]/.test(o)) o = latinPass(o); n('a');
+    }
+    o = o.replace(/\s{2,}/g, ' ').replace(/\s+([،؛؟!.:,;?])/g, '$1').trim(); x = o;
+    /* ۱۱) «و و» (برجای‌ماندهٔ حذف شکلک/نماد میان فهرست) ← یک «و»؛ «و» پایان جمله دست‌نخورده می‌ماند (ممکن است ادامه‌اش در جملهٔ بعد باشد) */
+    if (o.indexOf('و و') >= 0) { o = o.replace(/(^|[\s,.;!?])و(?:\s+و)+(?=[\s,.;!?]|$)/g, '$1و'); n('w'); }
+    if (o !== s && /\p{L}/u.test(s) && !/\p{L}/u.test(o)) return s;   /* پوشش ایمنی: اصلاح نباید جملهٔ دارای واژه را بی‌واژه کند */
   } catch (e) { return s; }
-  if (o !== s) { SV.txF++; svLog('text-fix', 'بازمانده اصلاح شد: «' + s.slice(0, 70) + '» ⇐ «' + o.slice(0, 70) + '»'); }
+  if (o !== s) { SV.txF++; svLog('text-fix', 'بازمانده اصلاح شد' + (ch.length ? ' (' + ch.map(function(k){ return TXF_NM[k]; }).join('، ') + ')' : '') + ': «' + s.slice(0, 70) + '» ⇐ «' + o.slice(0, 70) + '»'); }
   return o;
 }
 function svPzTx(s){   /* r145 (ناظر مکث، متن): نشانهٔ مکثِ پیاپی (، ؛ , ;) ⇒ یک نشانه؛ دو مکث پشت‌هم در مدل سکوت دوبل می‌سازد */
@@ -11174,24 +11252,38 @@ function svPzSt(p){   /* r145 (ناظر مکث، گفتار): آمار نرما�
   if (p.n && p.hid / p.n > 400) elogR('pause', 'سکوت ذاتی مدل در مرز جمله‌ها بلند است (میانگین ' + nf.format(Math.round(p.hid / p.n)) + ' ms)؛ به پشتوانهٔ ۱۱۵ms بریده و مکث برنامه‌ریزی‌شده اعمال شد');
   if (p.ni) elogR('pause', nf.format(p.ni) + ' سکوت داخلی بلندتر از ۹۰۰ms کوتاه شد (' + nf.format(Math.round(p.nic)) + ' ms حذف)');
 }
-function svTx(c){   /* نگهبان خروجی متن: بازماندهٔ لاتین/رقم/نماد در متن نهایی گفتار (فقط ثبت) */
-  var t, m, i;
+var TX_RES = [['l', 'لاتین', /[A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u02af\u1e00-\u1eff]/], ['d', 'رقم', /[0-9\u06F0-\u06F9\u0660-\u0669]/], ['s', 'نماد', /[@#$%^&=+<>{}|\\~_°±×÷≈≠≤≥√∞‰©®™]/], ['c', 'نویسهٔ کنترلی/نامرئی', /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u061c\ufeff\ufffc\ufffd]/], ['g', 'خط بیگانه/یونانی', /[\u0370-\u05ff\u0700-\u074f\u0780-\u089f\u0900-\u1cff\u3040-\ud7af]/], ['e', 'شکلک/نماد تصویری', /[\u2600-\u27bf\u2b00-\u2bff\ud83c-\ud83e]/], ['p', 'شکل نمایشی/سازگاری', /[\ufb00-\ufb06\ufb50-\ufdff\ufe70-\ufefe\uff01-\uff5e\u2100-\u2121\u2123-\u214f\u3300-\u33ff]/], ['x', 'توان/اندیس/عدد دایره‌ای', /[\u00b9\u2070\u2074-\u209f\u2460-\u24ff\u2160-\u2188]/]];
+function svTx(c){   /* نگهبان خروجی متن: بازماندهٔ هر دسته در متن نهایی گفتار (فقط ثبت)؛ هر دسته جدا شمرده و جدا نرخ‌محدود (۲۰ ثانیه) می‌شود */
+  var t, m, i, k, r, h = 0, R = SV.txR || (SV.txR = {}), X = SV.txX || (SV.txX = {}), Lg = SV.txL || (SV.txL = {}), now = Date.now(), nm, rec = function(key, name, why){
+    h++; R[key] = (R[key] || 0) + 1; if (!X[key]) X[key] = SV.txS;
+    if (!Lg[key] || now - Lg[key] > 20000) { Lg[key] = now; try { svLog('text-guard', why + ' «' + name + '» در متن گفتار (جملهٔ ' + c.start + '): …' + SV.txS + '…'); } catch (e) {} }
+  };
   if (!c || !svOn('svTx')) return;
   t = c.text; if (typeof t !== 'string') return;
   SV.txN++;
-  m = /[A-Za-z]/.exec(t) || /[0-9\u06F0-\u06F9\u0660-\u0669]/.exec(t) || /[@#$%^&=+<>{}|\\~_]/.exec(t);
-  if (!m) return;
-  i = m.index; SV.txB++; SV.txS = t.slice(Math.max(0, i - 12), i + 18);
-  try { elogR('text-guard', 'بازماندهٔ «' + m[0] + '» در متن گفتار (جملهٔ ' + c.start + '): …' + SV.txS + '…'); } catch (e) {}
+  for (k = 0; k < TX_RES.length; k++) {
+    if (!(m = TX_RES[k][2].exec(t))) continue;
+    i = m.index; SV.txS = t.slice(Math.max(0, i - 12), i + 18);
+    rec(TX_RES[k][0], TX_RES[k][1], 'بازماندهٔ');
+  }
+  if (h) SV.txB++;
+}
+var TX_RN = { l: 'لاتین', d: 'رقم', s: 'نماد', c: 'کنترلی/نامرئی', g: 'خط بیگانه', e: 'شکلک', p: 'شکل نمایشی/سازگاری', x: 'توان/اندیس/دایره‌ای' };
+function svTxParts(fix){   /* فهرست «دسته شمار» برای گزارش؛ fix=true ← اصلاح‌شده‌ها، وگرنه بازمانده‌ها */
+  var o = [], k, S = fix ? SV.txC : SV.txR, M = fix ? TXF_NM : TX_RN;
+  if (S) for (k in M) if (S[k]) o.push(M[k] + ' ' + nf.format(S[k]));
+  return o;
 }
 /* r166 (نگهبان متن، فقط ثبت): شمارندهٔ بازماندهٔ خطاهای شناخته‌شده در جمله‌های نهایی پس از process؛ هیچ متنی تغییر نمی‌کند. سقف ۲۰ شناسهٔ صفحه برای هر شمارنده؛ همان شمارش‌ها در گزارش زنده و «گزارش ناظر تصحیح گفتار» می‌آیند */
-var TG_NAMES = { q: 'گیومهٔ وارونه (اولین گیومه «»»)', c: 'نویسهٔ کنترلی', n: 'رشتهٔ ≥۸رقمی', a: '«ه‌ای» با ریشهٔ مبهم', m: '«می␠فعل» جدا' },
+var TG_NAMES = { q: 'گیومهٔ وارونه (اولین گیومه «»»)', c: 'نویسهٔ کنترلی', n: 'رشتهٔ ≥۸رقمی', a: '«ه‌ای» با ریشهٔ مبهم', m: '«می␠فعل» جدا', u: 'نویسهٔ نامرئی/جهت‌نما', p: 'شکل نمایشی عربی', y: '«ي/ك» عربی میان واژهٔ فارسی', d: 'واژهٔ ربطیِ تکراری', r: 'کشیدگی/تکرار نویسه (۴ بار یا بیشتر)', k: 'ارقام مخلوط در یک عدد (فارسی/عربی/لاتین)', h: 'اعرابِ بی‌پایه', e: 'جملهٔ تکراری پیاپی' },
     TG_AMB = /(?<![\p{L}\u200c])(?:فرایند|کارکرد|تضاد|بعد|صد|صدا|امید|قضاوت|باید|روند|تهدید|بازخورد|رشد|عملکرد|مقصد|درد|کلید|ترک|برداشت)ه\u200cای(?![\p{L}\u200c])/gu,
     TG_CT = /[\u0000-\u0008\u000b\u000c\u000e-\u001e]/, TG_N8 = /[0-9\u06F0-\u06F9\u0660-\u0669]{8}/, TG_MF = /(?<![\p{L}\u200c])ن?می (?!(?:به|را|از|در|بر|با|که|تا|هم|نیز|هر|این|آن|بی|چو|چون)(?![\u0621-\u06D3]))(?=[\u0621-\u06D3]{2,})/gu,
     TG_MW = /(?<![\p{L}\u200c])(ن?می) (?!(?:به|را|از|در|بر|با|که|تا|هم|نیز|هر|این|آن|بی|چو|چون)(?![\u0621-\u06D3]))([\u0621-\u06D3]{2,})/gu;
+var TG_U = /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u061c\ufeff]/, TG_P = /[\ufb50-\ufdff\ufe70-\ufefe]/, TG_AR = /[\u064A\u0643]/, TG_PR = /[\u06CC\u06A9\u067E\u0686\u0698\u06AF]/,
+    TG_D = /(?<![\p{L}\u200c])(و|که|را|از|با|این|آن|در)\s+\1(?![\p{L}\u200c])/gu, TG_R = /([\u0621-\u064a\u066e-\u06d3])\1{3,}/, TG_H = /(?:^|[\s\u200c])[\u064B-\u0652]/;   /* r270: «به به» و «یا یا» عمداً نیستند (تعجب/تکرار بلاغی) */
 function svTxScan(){
-  var tg = { q: 0, c: 0, n: 0, a: 0, m: 0 }, pg = { q: [], c: [], n: [], a: [], m: [] }, sm = {}, i, t, k, qi, x, sig;
-  var hit = function(key, c, o){ tg[key] += c; if (pg[key].length < 20 && pg[key].indexOf(o.page) < 0) pg[key].push(o.page); if (!sm[key]) sm[key] = o.text.slice(0, 70); };
+  var tg = { q: 0, c: 0, n: 0, a: 0, m: 0, u: 0, p: 0, y: 0, d: 0, r: 0, k: 0, h: 0, e: 0 }, pg = { q: [], c: [], n: [], a: [], m: [], u: [], p: [], y: [], d: [], r: [], k: [], h: [], e: [] }, sm = {}, i, t, k, qi, x, sig, wd, w;
+  var hit = function(key, c, o, smp){ tg[key] += c; if (pg[key].length < 20 && pg[key].indexOf(o.page) < 0) pg[key].push(o.page); if (!sm[key]) sm[key] = smp || o.text.slice(0, 70); };
   var mw = {}, mws, mwm;   /* r258: واژهٔ پس از «می» و بافت واقعی تطابق (پیش‌تر نمونه فقط ۷۰ نویسهٔ آغاز جمله بود) */
   if (!svOn('svTx')) { SV.tg = null; return; }
   var qd = 0, qpg = 0;   /* r175: عمق گیومهٔ باز میان جمله‌های هم‌صفحه؛ «...»ِ چندجمله‌ای هشدار کاذب نمی‌دهد */
@@ -11201,8 +11293,19 @@ function svTxScan(){
     if (t.indexOf('»') >= 0) { qi = t.search(/[«»]/); if (t.charAt(qi) === '»' && qd <= 0) hit('q', 1, sents[i]); }
     if (t.indexOf('«') >= 0 || t.indexOf('»') >= 0) { qd += (t.match(/«/g) || []).length - (t.match(/»/g) || []).length; if (qd < 0) qd = 0; }
     if (TG_CT.test(t)) hit('c', 1, sents[i]);
+    if (TG_U.test(t)) hit('u', 1, sents[i]);   /* r270: نامرئی/جهت‌نمای بازمانده؛ استخراج آن‌ها را برمی‌دارد، پس بازمانده یعنی مسیر دور زده شده (ویرایش دستی/چسباندن) */
+    if (TG_P.test(t)) hit('p', 1, sents[i]);
+    if ((x = TG_R.exec(t))) hit('r', 1, sents[i], t.slice(Math.max(0, x.index - 12), x.index + x[0].length + 12));   /* r271: واژهٔ فارسی هرگز ۴ نویسهٔ یکسان پیاپی ندارد ← کشیدگی یا لکهٔ OCR */
+    if (TG_H.test(t)) hit('h', 1, sents[i]);   /* r271: اعرابِ سرِ واژه/پس از فاصله = پایهٔ حرف افتاده */
+    if (/[\u0660-\u0669]/.test(t) && /[0-9\u06F0-\u06F9]/.test(t) || /[\u06F0-\u06F9]/.test(t) && /[0-9]/.test(t)) { wd = t.match(/[0-9\u0660-\u0669\u06F0-\u06F9]+/g) || []; for (k = 0, w = 0; k < wd.length; k++) if ((/[0-9]/.test(wd[k]) ? 1 : 0) + (/[\u0660-\u0669]/.test(wd[k]) ? 1 : 0) + (/[\u06F0-\u06F9]/.test(wd[k]) ? 1 : 0) > 1) { if (!w) x = wd[k]; w++; } if (w) hit('k', w, sents[i], '«' + x + '» · ' + t.slice(0, 50)); }   /* r271: یک عدد با دو دستگاه رقم = کدگذاری مخلوط؛ نوعاً خطای OCR */
+    if (i && !sents[i].po && t.length >= 12 && t === sents[i - 1].text && sents[i].page === sents[i - 1].page) hit('e', 1, sents[i]);   /* r271: جملهٔ ≥۱۲نویسه‌ای عیناً پیاپی = سطر دوبار خوانده/استخراج‌شده */
     if (TG_N8.test(t)) hit('n', 1, sents[i]);
     if (t.indexOf('\u200cای') >= 0 && (x = t.match(TG_AMB))) hit('a', x.length, sents[i]);
+    if (TG_AR.test(t) && (wd = t.match(/[\u0621-\u06D3\u200c]+/g))) {   /* r270: ي/ك عربی و حرف فقط‌فارسی (ی ک پ چ ژ گ) در یک واژه = کدگذاری مخلوط؛ فرهنگ‌واژه و تلفظ آن واژه را نمی‌شناسد */
+      for (k = 0, w = 0; k < wd.length; k++) if (TG_AR.test(wd[k]) && TG_PR.test(wd[k])) { if (!w) x = wd[k]; w++; }
+      if (w) hit('y', w, sents[i], '«' + x + '» · ' + t.slice(0, 50));
+    }
+    if (!sents[i].po && t.length > 3) { TG_D.lastIndex = 0; if ((x = TG_D.exec(t))) { w = 1; while (TG_D.exec(t)) w++; hit('d', w, sents[i], t.slice(Math.max(0, x.index - 14), x.index + x[0].length + 14)); } }   /* r270: «و و»، «که که»… (اغلب دوبار خوانده‌شدن سطر در OCR/چسباندن سطر) */
     if (!sents[i].po && t.indexOf('می ') >= 0 && (x = t.match(TG_MF))) {   /* r261: مصراع/بیت (po) و «به/را/از…» پس از «می» شمرده نمی‌شود */
       hit('m', x.length, sents[i]);
       TG_MW.lastIndex = 0;
@@ -11224,7 +11327,7 @@ function svOcq(risky, N, uns){   /* ناظر کیفیت متن: سهم جمله�
   if (!N) return;
   SV.ocq = { r: risky | 0, n: N };
   try { if (uns && risky) { var tw = Object.keys(uns).sort(function(a, b){ return uns[b].n - uns[a].n; }).slice(0, 6).map(function(w){ return w + ' ×' + uns[w].n; }); if (tw.length) svLog('ocr-quality', 'واژه‌های ناشناس پرتکرار: ' + tw.join('، ')); } } catch (e) {}
-  if (N >= 20 && risky / N >= 0.25) elogR('ocr-quality', nf.format(Math.round(risky * 100 / N)) + '٪ جمله‌ها مشکوک‌اند (' + risky + ' از ' + N + ')؛ اسکن دوباره یا اصلاح دستی پیشنهاد می‌شود');
+  if (N >= 20 && risky / N >= 0.25) elogR('ocr-quality', nf.format(Math.round(risky * 100 / N)) + '٪ جمله‌ها مشکوک‌اند (' + risky + ' از ' + N + ')؛ اسکن مجدد یا اصلاح دستی پیشنهاد می‌شود');
 }
 function svLighten(){   /* سبک‌سازی مشترک: memo اصلاح‌گر، کش جمله‌های قدیمی، صفحه‌های دور از دید؛ شمار صفحه‌های آزادشده */
   var n = 0, vh;
@@ -11322,12 +11425,12 @@ function svLive(){
   z = HS.pzS;
   o.push('• ناظر مکث: ' + (!svOn('svPz') ? 'خاموش' : z.c ? nf.format(z.n) + ' مرز جمله نرمال شد؛ سکوت ذاتی مدل میانگین ' + nf.format(z.n ? Math.round(z.hid / z.n) : 0) + ' ms، میانگین حذف‌شده ' + nf.format(z.n ? Math.round(z.cut / z.n) : 0) + ' ms در هر مرز؛ ' + nf.format(z.ni) + ' سکوت داخلی بلند کوتاه شد؛ ' + nf.format(SV.pzT) + ' نشانهٔ مکثِ تکراری ادغام شد' + (Object.keys(SV.pzR).length ? '؛ مکث بافتی: ' + Object.keys(SV.pzR).map(function(r){ return nf.format(SV.pzR[r]) + ' ' + PZ_NM[r]; }).join('، ') : '') : 'هنوز تکه‌ای با چند جمله ساخته نشده') + '.');
   if (SV.prev) o.push('• خروج غیرمنتظره: ' + SV.prev + '.');
-  o.push('• نگهبان متن: ' + nf.format(SV.txN) + ' تکه بررسی شد؛ ' + nf.format(SV.txB) + ' مورد مشکوک (پس از اصلاح)؛ ' + nf.format(SV.txF) + ' بازمانده پیش از ساخت اصلاح شد' + (SV.txS ? ' (نمونه: …' + SV.txS + '…)' : '') + '.');
-  if (SV.tg) { p = svTgParts(); o.push('• نگهبان متن (ثبت‌فقط، باقی‌مانده در جمله‌ها): ' + (p.length ? p.join(' · ') : 'موردی نیست') + '.'); }
+  o.push('• نگهبان متن: ' + nf.format(SV.txN) + ' تکه بررسی شد؛ ' + nf.format(SV.txB) + ' مورد مشکوک (پس از اصلاح)' + (svTxParts().length ? ' [' + svTxParts().join('، ') + ']' : '') + '؛ ' + nf.format(SV.txF) + ' بازمانده پیش از ساخت اصلاح شد' + (svTxParts(1).length ? ' [' + svTxParts(1).join('، ') + ']' : '') + (SV.txS ? ' (نمونه: …' + SV.txS + '…)' : '') + '.');
+  if (SV.tg) { p = svTgParts(); o.push('• نگهبان متن (ساختار جمله‌ها؛ فقط ثبت): ' + (p.length ? p.join(' · ') : 'موردی نیست') + '.'); }
   o.push('• ناظر هم‌گامی هایلایت: ' + nf.format(SV.hlR) + ' تکه با مرز واقعی پلاگین، ' + nf.format(SV.hlE) + ' تکه تخمینی' + (SV.hlE ? ' (احتمال جلو/عقب‌ماندن هایلایت)' : '') + '.');
   if (SV.ownN) o.push('• مالکیت پارامترها: ' + nf.format(SV.ownN) + ' مقدار دستی قدیمی صدا/متن در این اجرا به مقدار ناظرها برگردانده شد.');
   try { o.push('• ' + HUB.line()); HUB.brief(function(x){ return nf.format(x); }).forEach(function(x){ o.push('   ◦ ' + x); }); } catch (e) {}   /* r245: ناظر واحد؛ r248: فشار/تشخیص */
-  if (q) { p = Math.round(q.r * 100 / q.n); o.push('• ناظر کیفیت متن: ' + nf.format(p) + '٪ جمله‌ها مشکوک‌اند (' + nf.format(q.r) + ' از ' + nf.format(q.n) + ')' + (p >= 25 ? ' ← اسکن دوباره یا اصلاح دستی پیشنهاد می‌شود' : '') + '.'); }
+  if (q) { p = Math.round(q.r * 100 / q.n); o.push('• ناظر کیفیت متن: ' + nf.format(p) + '٪ جمله‌ها مشکوک‌اند (' + nf.format(q.r) + ' از ' + nf.format(q.n) + ')' + (p >= 25 ? ' ← اسکن مجدد یا اصلاح دستی پیشنهاد می‌شود' : '') + '.'); }
   return o;
 }
 function svRender(){
@@ -12168,7 +12271,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     box.textContent = '';
     if (!q || q.page !== pvPage || !pvVp) return;
     pvPrep(pvPage); rs = pvRectsOf(idx); h = pvHit[idx];
-    if (!rs.length) msg = (ocrPages[pvPage] != null && !(ocrGeo[pvPage] && ocrGeo[pvPage].L)) ? 'این صفحه قبلاً بدون ذخیرهٔ مختصات OCR شده؛ برای هایلایت دقیق، از منو ‹ متن ‹ اسکن دستی همین صفحه را یک‌بار اسکن و ذخیره کنید.' : 'جایگاه این جمله روی تصویر صفحه مشخص نشد؛ خوانش ادامه دارد.';
+    if (!rs.length) msg = (ocrPages[pvPage] != null && !(ocrGeo[pvPage] && ocrGeo[pvPage].L)) ? 'این صفحه قبلاً بدون ذخیرهٔ مختصات OCR شده؛ برای هایلایت دقیق، از منو ‹ متن ‹ اسکن دستی، همین صفحه را یک‌بار اسکن و ذخیره کنید.' : 'جایگاه این جمله روی تصویر صفحه مشخص نشد؛ خوانش ادامه دارد.';
     else if (h && h.soft) msg = 'جایگاه این جمله تقریبی است (متن خوانش با متن صفحه کمی فرق دارد).';
     note.textContent = msg; note.hidden = !msg;
     for (k = 0; k < rs.length; k++) {
@@ -12643,7 +12746,7 @@ kaPzTrack(); document.documentElement.classList.toggle('ocr-run', scan || ((kaHo
     else if (a === 'stop') { if (playing) pause(); mnStop(); }
   }
   /* ---------- r133: ناظر نویز هوشمند — برای هر گوینده (و سبک/نویز/کیفیت جاری) سطح «حذف نویز» را از روی اندازه‌گیری واقعیِ خروجی انتخاب می‌کند ----------
-     هنگام بی‌کاری (پخش خاموش) ۳ جملهٔ ثابت با هر چهار سطح ساخته و از PCM سنجیده می‌شود: کف نویز در کم‌صداترین فریم‌های غیرسکوت، خش بالای ۵kHz در همان فریم‌ها،
+     هنگام بیکاری (پخش خاموش) ۳ جملهٔ ثابت با هر چهار سطح ساخته و از PCM سنجیده می‌شود: کف نویز در کم‌صداترین فریم‌های غیرسکوت، خش بالای ۵kHz در همان فریم‌ها،
      و آسیب به گفتار (افت پرده‌های بالای گفتار و تغییر تراز نسبت به سطح ۰). هزینهٔ هر سطح = جریمهٔ نویز + جریمهٔ آسیب + ۰٫۱۲×سطح (کمترین دخالت)؛
      اگر سطح ۲ (پیش‌فرض) کمتر از ۰٫۲۵ از بهترین بدتر باشد همان می‌ماند تا انتخاب با نوسان تصادفی ساخت بالا و پایین نشود. با شروع پخش اندازه‌گیری متوقف و بعداً ادامه می‌یابد. */
   var NS = {}, NSR = {}, nsBusy = false, nsTry = 0, nsHd = 0, nsTm = 0, NS_V = 'v5';
@@ -12716,7 +12819,7 @@ kaPzTrack(); document.documentElement.classList.toggle('ocr-run', scan || ((kaHo
     st.hidden = rw.hidden = !on;
     if (!on) return;
     v = currentVoice(); o = v ? nsGet(nsKey(v.id)) : null;
-    st.textContent = nsBusy ? 'ناظر نویز: در حال اندازه‌گیری صدای این گوینده…' : o ? 'ناظر نویز: برای این گوینده سطح ' + nf.format(o.lv) + ' انتخاب شد (کف نویز حدود ' + nf.format(o.fl) + ' dB؛ اطمینان ' + (o.cf === 'h' ? 'بالا' : o.cf === 'm' ? 'متوسط' : o.cf === 'l' ? 'کم — مرزی' : 'نامشخص') + '، ' + nf.format(o.n || 0) + ' جمله).' + (o.rows && o.rows.length === 4 ? ' کف نویز هر سطح (dB): ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.fl); }).join('، ') + ' ؛ جریمهٔ کل: ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.c); }).join('، ') + '.' : '') : 'ناظر نویز: هنوز اندازه‌گیری نشده؛ تا آن زمان سطح متعادل است. هنگام بی‌کاری خودکار انجام می‌شود.';
+    st.textContent = nsBusy ? 'ناظر نویز: در حال اندازه‌گیری صدای این گوینده…' : o ? 'ناظر نویز: برای این گوینده سطح ' + nf.format(o.lv) + ' انتخاب شد (کف نویز حدود ' + nf.format(o.fl) + ' dB؛ اطمینان ' + (o.cf === 'h' ? 'بالا' : o.cf === 'm' ? 'متوسط' : o.cf === 'l' ? 'کم — مرزی' : 'نامشخص') + '، ' + nf.format(o.n || 0) + ' جمله).' + (o.rows && o.rows.length === 4 ? ' کف نویز هر سطح (dB): ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.fl); }).join('، ') + ' ؛ جریمهٔ کل: ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.c); }).join('، ') + '.' : '') : 'ناظر نویز: هنوز اندازه‌گیری نشده؛ تا آن زمان سطح متعادل است. هنگام بیکاری خودکار انجام می‌شود.';
   }
   function nsLater(){ if (nsTry++ < 8) { clearTimeout(nsTm); nsTm = setTimeout(function(){ nsRun(false); }, 15000); } }
   function nsKick(){ clearTimeout(nsTm); nsTry = 0; nsHd = 0; nsTm = setTimeout(function(){ nsRun(false); }, 2500); }
@@ -12758,7 +12861,7 @@ kaPzTrack(); document.documentElement.classList.toggle('ocr-run', scan || ((kaHo
       if (!pk) pk = nsPick(R);
       o = { lv: pk.lv, fl: pk.rows[pk.lv].fl, np: pk.rows[pk.lv].np, rows: pk.rows, n: cp.i, mg: Math.round(pk.mg * 100) / 100, t: Date.now() };
       o.cf = pk.mg >= 0.6 ? 'h' : pk.mg >= 0.35 ? 'm' : 'l'; if (nsMid(v.id)) o.m = nsMid(v.id);
-      if (o.fl >= -32 && !o.np) svLog('noise', 'گوینده «' + v.id + '»: حتی در بهترین سطح (' + o.lv + ') کف نویز ' + nf.format(o.fl) + ' dB است (≥ ‎−۳۲)؛ نویز این مدل با حذف نویز کامل پاک نمی‌شود، سبک گفتار آرام‌تر یا گوینده‌ٔ دیگر را امتحان کنید');
+      if (o.fl >= -32 && !o.np) svLog('noise', 'گوینده «' + v.id + '»: حتی در بهترین سطح (' + o.lv + ') کف نویز ' + nf.format(o.fl) + ' dB است (≥ ‎−۳۲)؛ نویز این مدل با حذف نویز کامل پاک نمی‌شود، سبک گفتار آرام‌تر یا گویندهٔ دیگر را امتحان کنید');
       NS[key] = o; sset('nsv:' + key, JSON.stringify(o)); delete NSR[key];
       /* r166: داده‌ی تشخیصی نویز در «گزارش خطا» (fl کف نویز، hs کف بالای ۵kHz، np بدون سکوت مرجع، dz فریم مرده؛ هر کدام برای سطح ۰/۱/۲/۳) + وضعیت مدل عصبی؛ svLog به ۲۰۰ نویسه محدود است پس مستقیم ثبت می‌شود */
       try {
@@ -13616,7 +13719,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   function pcRefresh(){
     var el = $('#pcInfo'); if (!el) return;
     achUi();
-    if (!npOK || !NP || !NP.cacheInfo) { el.textContent = 'حافظهٔ نهان صدا: فقط در اپ اندروید با موتور بومی کار می‌کند.'; return; }
+    if (!npOK || !NP || !NP.cacheInfo) { el.textContent = 'حافظهٔ نهان صدا: فقط در برنامهٔ اندروید با موتور بومی کار می‌کند.'; return; }
     NP.cacheInfo().then(function(r){
       el.textContent = 'حافظهٔ نهان صدا: ' + pcFmt(r.bytes || 0) + ' از حداکثر ' + pcFmt(r.max || 0) + ' (' + nf.format(r.files || 0) + ' جمله). باز کردن دوبارهٔ همین کتاب با همین گوینده و تنظیمات، فوری می‌شود.';
       var mb = String(Math.round((r.max || 0) / 1048576)), o = $('#pcLimit'); if (o && o.querySelector('option[value="' + mb + '"]')) o.value = mb;
@@ -13696,7 +13799,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
       for (i = 0; i < a.length; i++) { s = (a[i].w + ' ' + a[i].v).toLowerCase(); if (s.indexOf(q) >= 0 || (qn && dxKey(s).indexOf(qn) >= 0)) f.push(a[i]); }
     }
     shown = f.slice(0, dx.lim); box.textContent = '';
-    if (!shown.length) { e = document.createElement('p'); e.className = 'hint'; e.textContent = q ? 'موردی پیدا نشد.' : 'هنوز واژه‌ای ثبت نشده؛ از کادر بالا اضافه کنید یا در متن، کلمه را دوبار لمس کنید.'; box.appendChild(e); }
+    if (!shown.length) { e = document.createElement('p'); e.className = 'hint'; e.textContent = q ? 'موردی پیدا نشد.' : 'هنوز واژه‌ای ثبت نشده؛ از کادر بالا اضافه کنید یا در متن، کلمه را دو بار لمس کنید.'; box.appendChild(e); }
     else shown.forEach(function(x){ box.appendChild(dxRow(x)); });
     mo = $('#dxMore'); mo.hidden = f.length <= shown.length; mo.textContent = 'نمایش بیشتر (' + nf.format(f.length - shown.length) + ' مورد)';
   }
@@ -13859,7 +13962,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   }
   function closeDq(){ $('#dqSheet').hidden = true; BK.drop('dq'); }
   $('#selAdd').onclick = function(){ openDq(selTxt, selSc); };
-  /* دوبار کلیک روی کلمه: به واژه‌نامهٔ تلفظ می‌رود و کلمه را همان‌جا اضافه می‌کند */
+  /* دو بار کلیک روی کلمه: به واژه‌نامهٔ تلفظ می‌رود و کلمه را همان‌جا اضافه می‌کند */
   function wordAt(e){
     var s = window.getSelection ? String(window.getSelection()) : '', r, t, a, b;
     if (!s.trim() && document.caretRangeFromPoint) {
@@ -13872,7 +13975,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     var w = wordAt(e); if (!w || /\s/.test(w) || w.indexOf('=') >= 0) return;
     try { window.getSelection().removeAllRanges(); } catch (x) {}
     $('#selBar').hidden = true;
-    var sp = dictScopeAt(e.target), sc = sp || dictScopeNow(), f = dictFind(w, sp || undefined), fo = f || (sp ? dictFind(w) : null), v = fo ? fo.v : (dqSuggest(w) || w);   /* pdict-v1: دوبار لمس کلمه در شعر ⇒ واژه‌نامهٔ شعرها */
+    var sp = dictScopeAt(e.target), sc = sp || dictScopeNow(), f = dictFind(w, sp || undefined), fo = f || (sp ? dictFind(w) : null), v = fo ? fo.v : (dqSuggest(w) || w);   /* pdict-v1: دو بار لمس کلمه در شعر ⇒ واژه‌نامهٔ شعرها */
     if (!f) dictAddLine(sc, w, v);
     status('«' + w + '» ' + (f ? 'از قبل در ' + (sp ? 'واژه‌نامهٔ شعرها' : 'واژه‌نامه') + ' بود.' : 'به ' + (sp ? 'واژه‌نامهٔ شعرها' : 'واژه‌نامهٔ تلفظ') + ' اضافه شد.'));
     openMenu('text');
@@ -14507,7 +14610,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     try { if (t === 'text' && dx.stale) dxSched(true); } catch (e) {}
     try { var ofx = $('#ocrFxBox'); if (t === 'text' && ofx && !ofx.closest('.solo-off')) setTimeout(orRender, 60); } catch (e) {}   /* r74 */
   }
-  /* سازگاری با فراخوانی‌های قدیمی (باز کردن فایل ← بازگشت به متن؛ دوبار لمس واژه ← واژه‌نامه) */
+  /* سازگاری با فراخوانی‌های قدیمی (باز کردن فایل ← بازگشت به متن؛ دو بار لمس واژه ← واژه‌نامه) */
   function openMenu(t){
     if (t === 'text') setAppTab('text', { only: '#dictBox', title: 'واژه‌نامهٔ تلفظ', sub: 'افزودن و ویرایش' });
     else setAppTab(t || 'lib');
@@ -14682,7 +14785,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     HUB.reg('svRender', { cat: 'B', name: 'تازه‌سازی گزارش زنده', every: 5000, grp: 'sv', gate: svGate, run: svRen, owns: 'UI' });
     /* r248 (hub-v4): پروب‌های فقط‌خوانندهٔ H.ctx/calm/defer؛ هر پروب با خطا ⇒ ۰ */
     HUB.probe({ play: function(){ return !!playing; }, ocr: function(){ return !!ocrBusy; }, busy: function(){ return !!((man && (man.busy || man.fx)) || (RC && RC.run)); }, hot: function(){ return svHot(); }, hid: function(){ return !!document.hidden; } });
-    [['wdTick', 'نگهبان پخش', 1500, 'بازیابی پخش'], ['kaSync', 'نگه‌داشتن بیدار (OCR/اسکن)', 4000, 'قفل بیدار‌ماندن'], ['hbT', 'ضربان OCR', 1000, 'دیده‌بان رندر OCR'], ['ktNative', 'ناظرهای بومی (AudioFocus، سرویس پیش‌زمینه، قفل بیدار، trim)', 0, 'فوکوس/سرویس/حافظه']].forEach(function(a){ HUB.reg(a[0], { cat: 'A', name: a[1], per: a[2], owns: a[3] }); });
+    [['wdTick', 'نگهبان پخش', 1500, 'بازیابی پخش'], ['kaSync', 'نگه‌داشتن بیدار (OCR/اسکن)', 4000, 'قفل بیدار ماندن'], ['hbT', 'ضربان OCR', 1000, 'دیده‌بان رندر OCR'], ['ktNative', 'ناظرهای بومی (AudioFocus، سرویس پیش‌زمینه، قفل بیدار، trim)', 0, 'فوکوس/سرویس/حافظه']].forEach(function(a){ HUB.reg(a[0], { cat: 'A', name: a[1], per: a[2], owns: a[3] }); });
     /* r248: خوانندهٔ وضعیت روشن/خاموش برای ردیف‌های فهرست‌فقط (فقط هنگام رندر گزارش خوانده می‌شود) */
     var sv1 = function(k){ return function(){ return svOn(k); }; }, sgOn = function(k){ return function(){ return sget(k, '1') !== '0'; }; }, sgOff = function(k){ return function(){ return sget(k, '0') === '1'; }; };
     [['svTx', 'نگهبان خروجی متن', 'ثبت', sv1('svTx'), 1], ['svPz', 'ناظر مکث و سکوت', 'gap', sv1('svPz'), 1], ['svLvl', 'تراز بلندی', 'db', sv1('svLvl'), 1], ['nzOn', 'ناظر نویز', 'ns/nw', sgOn('nzOn'), 1], ['hsOn', 'ناظر سلامت صدا', 'ns/nw (ساخت مجدد)', sgOn('hsOn'), 1], ['svThm', 'ناظر دمای پخش', 'به‌تعویق کارهای پس‌زمینه', sv1('svThm'), 1], ['poMt', 'ناظر وزن شعر', 'کسرهٔ اضافه', sgOff('poMt'), 0], ['poEj', 'نرم‌سازی مکث پیوستگی', 'gap', sgOff('poEj'), 0], ['poRest', 'استراحت پایان غزل/صفحه', 'gap, bgm', sgOn('poRest'), 1], ['emo', 'احساس و زیر و بم (proPD/emoSplit)', 'ls/pad/pt/db'], ['poRh', 'شکست قافیه/ردیف مصرع (poRhSplit)', 'gap/speed', sgOff('poRh'), 0], ['poEnd', 'پایان مصرع (poemEnd)', 'متن'], ['poAll', 'رفتار شعرخوان برای همهٔ صداهای اعراب‌خوان', 'پروفایل شعر', sgOff('poAll'), 0], ['poDs', 'فرهنگ تلفظ دیتاست', 'واژه‌نامه', sgOff('poDs'), 0], ['poRowForce', 'استخراج سطری اجباری', 'استخراج', sgOff('poRowForce'), 0], ['spGuardAll', 'محافظت کل متن از املا', 'املا', sgOff('spGuardAll'), 0]].forEach(function(a){ HUB.reg(a[0], { cat: 'B', name: a[1], owns: a[2], st: a[3] || null, dflt: a[4] }); });
@@ -14804,7 +14907,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   });
   setAppTab('read');
 
-  /* بازگشت به متن پس از جستجو یا رفتن به صفحه تا نتیجه دیده شود */
+  /* بازگشت به متن پس از جست‌وجو یا رفتن به صفحه تا نتیجه دیده شود */
   function afterNav(){ setTimeout(closeMenu, 150); }
   $('#pgBtn').addEventListener('click', function(){ if ($('#pgGo').value.trim()) afterNav(); });
   $('#qNext').addEventListener('click', function(){ if ($('#qBox').value.trim()) afterNav(); });
@@ -14834,7 +14937,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#dockHide').onclick = function(){ dockHidden = true; sset('dockHide', '1'); applyHide(); setTimeout(function(){ $('#peekShow').focus(); }, 40); };
   $('#peekShow').onclick = function(){ dockHidden = false; sset('dockHide', '0'); applyHide(); setTimeout(function(){ $('#dockHide').focus(); }, 40); };
   $('#peekPlay').onclick = function(){ $('#play').click(); };
-  var spP = $('#spdPop'), spSl = $('#spdSl'), spT = 0;   /* r119: تغییر سرعت در کادر پخش با نوار لغزنده (لمس دکمهٔ سرعت = نمایش/پنهان؛ ۴ ثانیه بی‌کاری = بسته) */
+  var spP = $('#spdPop'), spSl = $('#spdSl'), spT = 0;   /* r119: تغییر سرعت در کادر پخش با نوار لغزنده (لمس دکمهٔ سرعت = نمایش/پنهان؛ ۴ ثانیه بیکاری = بسته) */
   function spShow(on){ clearTimeout(spT); spP.hidden = !on; if (on) { syncSpd(); spT = setTimeout(function(){ spP.hidden = true; }, 4000); } }
   function spKeep(){ clearTimeout(spT); spT = setTimeout(function(){ spP.hidden = true; }, 4000); }
   $('#spdBtn').onclick = function(){ spShow(spP.hidden); };
@@ -14991,11 +15094,11 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   });
 
 
-  /* ---------- صفحهٔ اصلی: همه فایل‌ها / مورد علاقه / موارد اخیر ---------- */
+  /* ---------- صفحهٔ اصلی: همهٔ فایل‌ها / مورد علاقه / موارد اخیر ---------- */
   var hTab = sget('hTab', 'all'), hScan = [], hAccess = false, hLim = false, hDecl = true, hScanOK = false, hBusy = false, hLimit = 150, pathOf = {};
   var hFolder = '', hQ = '', hPendFold = '', hLay = sget('hLay', 'grid') === 'list' ? 'list' : 'grid';
   var HSORT0 = { all: { k: 'date', d: 'desc' }, fav: { k: 'date', d: 'desc' }, rec: { k: 'time', d: 'desc' } };
-  var HTITLE = { all: 'همه فایل‌ها', fav: 'مورد علاقه', rec: 'موارد اخیر' };
+  var HTITLE = { all: 'همهٔ فایل‌ها', fav: 'مورد علاقه', rec: 'موارد اخیر' };
   var SVG_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-9-9.2C1.6 7.4 3.7 4 7 4c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.3 0 5.4 3.4 4 6.8C19 15.4 12 20 12 20z"/></svg>';
   var SVG_MORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>';
   function hJ(k){ try { var a = JSON.parse(sget(k, '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
@@ -15410,12 +15513,12 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
       $('#homeAdd').hidden = hTab !== 'all';
       var hdn = hJ('hHidden').length, hrb = $('#homeRestore'); hrb.hidden = !(hdn && hTab === 'all' && !fo); hrb.textContent = 'نمایش دوبارهٔ ' + nf.format(hdn) + ' فایل حذف‌شده از فهرست';
       $('#homePerm').hidden = !(onNative && NP && NP.listPdfs && hTab === 'all' && hScanOK && (!hAccess || hLim));   /* r207: hLim = Android 10 بدون دسترسی legacy */
-      $('#homePermT').textContent = hLim ? 'در Android 10 سیستم اجازهٔ دیدن همهٔ PDFها را به برنامه نمی‌دهد و فهرست خودکار خالی است. با «افزودن فایل PDF» فایل‌ها را دستی اضافه کنید.' : hDecl ? 'برای نمایش خودکار همهٔ PDFهای دستگاه، دسترسی به فایل‌ها را فعال کنید.' : 'این نسخهٔ برنامه مجوز دسترسی به فایل‌های دستگاه را ندارد، برای همین فهرست خودکار کار نمی‌کند. با «افزودن فایل PDF» می‌توانید فایل‌ها را دستی اضافه کنید.';
+      $('#homePermT').textContent = hLim ? 'در Android 10 سیستم اجازهٔ دیدن همهٔ PDFها را به برنامه نمی‌دهد و فهرست خودکار خالی است. با «افزودن فایل PDF» فایل‌ها را دستی اضافه کنید.' : hDecl ? 'برای نمایش خودکار همهٔ PDFهای دستگاه، دسترسی به فایل‌ها را فعال کنید.' : 'این نسخهٔ برنامه مجوز دسترسی به فایل‌های دستگاه را ندارد؛ برای همین فهرست خودکار کار نمی‌کند. با «افزودن فایل PDF» می‌توانید فایل‌ها را دستی اضافه کنید.';
       $('#homePermB').hidden = !hDecl || hLim;
       box.classList.toggle('grid', hLay === 'grid');
       thReset(); box.textContent = ''; box.classList.remove('isempty');
-      if (fo) box.appendChild(hBtn('btn hback', '→ بازگشت به همه فایل‌ها', 'بازگشت به همه فایل‌ها', hFolderUp));
-      if (fo) BK.push('hf', hFolderUp); else BK.drop('hf');   /* r92: برگشت سیستم/کشیدن لبه داخل پوشه = همان دکمهٔ «بازگشت به همه فایل‌ها» */
+      if (fo) box.appendChild(hBtn('btn hback', '→ بازگشت به همهٔ فایل‌ها', 'بازگشت به همهٔ فایل‌ها', hFolderUp));
+      if (fo) BK.push('hf', hFolderUp); else BK.drop('hf');   /* r92: برگشت سیستم/کشیدن لبه داخل پوشه = همان دکمهٔ «بازگشت به همهٔ فایل‌ها» */
       if (!list.length && !folders.length) {
         var p = document.createElement('div'), msg, ic, parts, ti, su;
         p.className = 'empty hempty';
@@ -15574,7 +15677,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#rdSearch').onclick = function(){
     var g = $('#navGrp');
     if (!g || g.hidden) { setAppTab('read'); status('ابتدا یک PDF باز کنید.'); return; }
-    setAppTab('view', { only: '#navGrp', title: 'جستجو در متن', sub: 'و رفتن به صفحه', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4' });
+    setAppTab('view', { only: '#navGrp', title: 'جست‌وجو در متن', sub: 'و رفتن به صفحه', icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4' });
   };
   $('#rdMode').onclick = function(){ pvMode = pvOn() ? 'text' : 'page'; sset('rdMode', pvMode); pvApply(); if (pvOn()) pvRedo(); else { pvSuspend(); if (curEl) follow(curEl, 1); } };
   /* ---- نشانهٔ صفحه + یادداشت (IndexedDB: bm:<id>)؛ در ZIP پشتیبان هم می‌آید ---- */
