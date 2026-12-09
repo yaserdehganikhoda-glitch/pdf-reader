@@ -1811,14 +1811,14 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <p class="hint" id="hsSt" aria-live="polite" hidden></p>
 <div class="slist"><button class="btn sm" id="hsRep" type="button">گزارش ناظر سلامت صدا</button></div>
 <div id="hsRepBox" hidden><textarea id="hsRepText" readonly rows="9" style="width:100%;direction:ltr;font:11px monospace" aria-label="گزارش ناظر سلامت صدا"></textarea><div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn sm" id="hsRepCopy">کپی</button><button type="button" class="btn sm" id="hsDsp">اندازه‌گیری DSP</button></div></div>
-<div class="slist"><label class="chk"><input type="checkbox" id="svPz" checked><span class="st"><b>ناظر مکث و سکوت</b><small>ریتم و مکث انسانی (متناسب با طول و نوع جمله) را نگه می‌دارد؛ مکث بین جمله‌ها را دقیقاً برابر برنامهٔ مکث انسانی می‌کند (سکوت ذاتی مدل بریده می‌شود)، سکوت‌های داخلی بلندتر از ۹۰۰ میلی‌ثانیه را کوتاه و نشانه‌های مکثِ تکراری را ادغام می‌کند.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="svPz" checked><span class="st"><b>ناظر مکث و سکوت</b><small>ریتم و مکث انسانی (متناسب با طول و نوع جمله) را نگه می‌دارد؛ مکث بین جمله‌ها را دقیقاً برابر برنامهٔ مکث انسانی می‌کند (سکوت ذاتی مدل بریده می‌شود)، سکوت‌های داخلی بلندتر از ۹۰۰ میلی‌ثانیه را کوتاه و نشانه‌های مکثِ تکراری را ادغام می‌کند؛ مکثِ بی‌دلیلِ آغاز تکه، مکث پیش از نشانهٔ پایان («،.»)، نشانهٔ پایانیِ تکراری («؟؟») و قاب خالی («()») را هم پاک می‌کند.</small></span></label></div>
 <details class="sub" id="pzmBox"><summary>مکث و سکوت دستی (میلی‌ثانیه)</summary><div class="in"><label class="chk"><input type="checkbox" id="pzmOn"><span class="st"><b>فعال‌سازی مکث دستی</b><small>خانهٔ خالی = مقدار خودکار ناظر. عدد ۰ = بدون مکث. مقدارها برای سرعت ۱× است و با سرعت پخش متناسب می‌شود.</small></span></label><h4 class="svh">پایان جمله</h4><div class="pzg"><label><span>نقطه ( . )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="p"></label><label><span>پرسش ( ؟ )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="q"></label><label><span>تعجب ( ! )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="x"></label><label><span>سه‌نقطه ( … )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="el"></label><label><span>دونقطه / ؛ پایان جمله</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="s"></label><label><span>پایان پاراگراف یا مصرع</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="pe"></label><label><span>مرز صفحه</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="pg"></label></div><h4 class="svh">داخل جمله</h4><div class="pzg"><label><span>ویرگول ( ، )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="c"></label><label><span>نقطه‌ویرگول ( ؛ )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="sc"></label><label><span>دونقطه ( : )</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="co"></label><label><span>سه‌نقطه میان جمله</span><input type="text" inputmode="numeric" maxlength="4" placeholder="خودکار" data-pz="e2"></label></div><h4 class="svh">مکث پیش و پس از واژه‌ها</h4><textarea id="pzmW" class="pzw" rows="4" spellcheck="false" placeholder="هر سطر: واژه، «پیش» یا «پس»، میلی‌ثانیه&#10;اما پیش ۳۰۰&#10;بنابراین پس ۴۰۰&#10;سپس ۲۵۰"></textarea><p class="hint">بدون «پیش/پس» یعنی مکث پس از واژه. قاعدهٔ واژه بر مقدار ویرگول و علامت‌ها مقدم است. هر نقطهٔ مکث درون‌جمله، جمله را همان‌جا می‌شکند. مکث بین همهٔ واژه‌ها پشتیبانی نمی‌شود.</p><div class="btnrow"><button class="btn sm" id="pzmRst" type="button">بازنشانی مکث دستی</button></div></div></details>
 <div class="slist"><label class="chk"><input type="checkbox" id="svLvl" checked><span class="st"><b>تراز بلندی خودکار</b><small>تکه‌ای که بلندی‌اش ≥ ۲ دسی‌بل از میانهٔ اخیر همان گوینده فاصله دارد، تا ۴ دسی‌بل به آن نزدیک می‌شود (بدون بریدگی).</small></span></label></div>
 <h4 class="svh">متن و گفتار</h4>
-<p class="hint"><b>ناظر پاک‌سازی متن</b> همیشه فعال است و سرصفحه و پاصفحه (نام کتاب و فصل، شمارهٔ صفحه)، نقطه‌چین، یکدست‌سازی، فاصله‌گذاری، کلمه‌های چسبیده، فهرست، مکث، املای OCR و ویرگول‌گذاری را خودش نگه می‌دارد؛ اختصار لاتین رایج یا تکرارشده (مثل SVM) را متن بی‌معنا حساب نمی‌کند.</p>
+<p class="hint"><b>ناظر پاک‌سازی متن</b> همیشه فعال است و سرصفحه و پاصفحه (نام کتاب و فصل، شمارهٔ صفحه)، نقطه‌چین، یکدست‌سازی، فاصله‌گذاری، کلمه‌های چسبیده، فهرست، مکث، املای OCR و ویرگول‌گذاری را خودش نگه می‌دارد؛ اختصار لاتین رایج یا تکرارشده (مثل SVM) را متن بی‌معنا حساب نمی‌کند. سرصفحه/پاصفحه‌ای که OCR خرابش کرده (مثلاً «ایزان» به‌جای «ایران») هم با تطبیقِ فازیِ هم‌نقطه‌ای شناخته و حذف می‌شود؛ عنوان فصل‌های متفاوت (مثل «دوم» و «سوم») هرگز یکی حساب نمی‌شوند. شمارهٔ صفحهٔ آراسته («• ۱۲ •») هم برداشته می‌شود.</p>
 <p class="hint"><b>ناظر تصحیح گفتار</b> همیشه فعال است و عدد، تاریخ، اختصار، لاتین، تنوین، ارجاع درون‌متنی، مکث‌گذاری و واژه‌نامهٔ آوایی را پیش از خواندن اصلاح می‌کند؛ قرن/سده را ترتیبی می‌خواند («قرن ۲۱» ← بیست‌ویکم) و فهرست حروف «ب ج د» را به واژه نمی‌چسباند؛ مخفف‌های دانشگاهی و فارسی (et al.، Fig.، ن.ک، ک.پ)، یکاهای علمی (dB، nm، kV) را می‌خواند و شناسه‌های DOI/ISBN/arXiv را حذف می‌کند.</p>
 <p class="hint"><b>ناظر ساختار متن</b> سطربندی، تشخیص کدگذاری، طول تکه‌جمله، مرتب‌سازی سطرها بر اساس موقعیت (X/Y) و تشخیص ستون‌بندی (ستون راست ← چپ) را خودکار نگه می‌دارد؛ ستون واژه‌به‌واژه، سطر پایان‌یافته با حرف‌ربط، پسوند جداافتاده (مثل «ها» و «تر») و پرانتز/گیومهٔ نیمه‌باز را به هم می‌چسباند و شعر، فهرست و جدول را دست‌نخورده می‌گذارد؛ عرض شکست سطر را از سطرهای میان‌جمله برآورد می‌کند، سطر انگلیسیِ تمام‌عرض با حرف بزرگ بعدی و «در سال/صفحه» + عدد را به هم می‌چسباند. <span id="svStrSt"></span></p>
-<div class="slist"><label class="chk"><input type="checkbox" id="svTx" checked><span class="st"><b>نگهبان خروجی متن</b><small>پیش از ساخت صدا، مانده‌های لاتین (حتی آکسان‌دار)، رقم و اعشار، نماد، حرف یونانی، شکلک، نویسهٔ کنترلی/نامرئی و شکل نمایشی عربی را در متن گفتار می‌یابد و وقتی «تصحیح گفتار» روشن است اصلاح می‌کند. پیش از خواندن نویسه‌های سازگاری (لیگاتور، ㎏، ℃، تمام‌عرض، توان بالانویس) را هم یکدست می‌کند. پس از ساخت جمله‌ها، گیومهٔ وارونه، ي/ك عربی میان واژهٔ فارسی، واژهٔ ربطیِ تکراری و … را فقط ثبت می‌کند.</small></span></label></div>
+<div class="slist"><label class="chk"><input type="checkbox" id="svTx" checked><span class="st"><b>نگهبان خروجی متن</b><small>پیش از ساخت صدا، مانده‌های لاتین (حتی آکسان‌دار)، رقم و اعشار، نماد، حرف یونانی، شکلک، نویسهٔ کنترلی/نامرئی و شکل نمایشی عربی را در متن گفتار می‌یابد و وقتی «تصحیح گفتار» روشن است اصلاح می‌کند. پیش از خواندن نویسه‌های سازگاری (لیگاتور، ㎏، ℃، تمام‌عرض، توان بالانویس) را هم یکدست می‌کند. پس از ساخت جمله‌ها، گیومهٔ وارونه، ي/ك عربی میان واژهٔ فارسی، واژهٔ ربطیِ تکراری و … را فقط ثبت می‌کند. سرصفحه/پاصفحهٔ بازمانده (کوتاهِ تکراری در آغاز/پایان صفحه‌ها)، سرصفحه/پاصفحهٔ چسبیده به جملهٔ صفحه و صفحهٔ حرف‌به‌حرف تکراری را هم گزارش می‌کند (فقط ثبت).</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poMt"><span class="st"><b>ناظر وزن شعر (آزمایشی)</b><small id="poMtSt"></small><small>فقط با گویندهٔ ganji_adabi روی شعر: با تقطیع عروضی (۱۳ وزن پرکاربرد) کسرهٔ اضافه را فقط جایی می‌گذارد که وزن و رأی چند مصرع همسایه تأیید کند؛ اگر وزن برازش نشد یا مطمئن نبود، متن دست‌نخورده می‌ماند. اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poEj"><span class="st"><b>نرم‌سازی مکث در پیوستگی معنا (آزمایشی)</b><small>اگر مصرع با اضافه یا حرف ربط/اضافه (و، که، به، از، در…) تمام شود، مکث بین دو مصرع حدود ۴۰٪ کوتاه‌تر و فرود پایان بیت ملایم‌تر می‌شود. فقط روی شعر با گویندهٔ شعرخوان.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poAll"><span class="st"><b>رفتار شعرخوان برای gyro و ganji هم (آزمایشی)</b><small>مکث‌های بیت، پایان‌بندی مصرع و ناظر وزن که اکنون فقط با ganji_adabi کار می‌کنند، برای gyro و ganji هم فعال می‌شود. اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
@@ -6051,6 +6051,32 @@ function jbWrapW(ls, old){
     if (pg.length < 4) return pg.slice();                           /* سند کوتاه: تکرار معنایی ندارد؛ «۱۳۹۸» ابتدای متن یا عنوان «مقدمه» نباید حذف شود (T-16) */
     var nrm = function(l){ return l.replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g, '').replace(/\u064A/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/[ \t\u00a0]+/g, ' ').trim(); };   /* r-hf: کلید مقایسه بدون اعراب/کشیده/نیم‌فاصله و با ی/ک یکسان */
     var key = function(l){ return nrm(l).replace(/[\d۰-۹٠-٩]+/g, '#'); }, cnt = {};
+    /* r272 (ناظر پاک‌سازی، سرصفحهٔ فازی): نوع‌های خراب‌شدهٔ OCR از یک سرصفحه/پاصفحه («تاریخ ادبیات ایزان») هم شمرده و حذف می‌شوند. فاصلهٔ ویرایشی «OCR‌پسند»: درج/حذف یک نویسه = ۱؛ جابه‌جایی دو حرف هم‌نقطه‌ای (ب‌پ‌ت‌ث‌ن‌ی، ج‌چ‌ح‌خ، د‌ذ، ر‌ز‌ژ، س‌ش، ص‌ض، ط‌ظ، ع‌غ، ف‌ق، ا‌آ‌أ‌إ، ه‌ة، ک‌گ، و‌ؤ) = ۱؛ هر جابه‌جایی دیگر = ۳ ⇒ «دوم»↔«سوم» یا دو عنوان فصلِ متفاوت هرگز یکی نمی‌شوند. بودجهٔ خطا = ⌊طول/۱۰⌋ و کلید کوتاه‌تر از ۸ نویسه هرگز فازی نیست. */
+    var CFG = {};
+    ['\u0628\u067e\u062a\u062b\u0646\u06cc', '\u062c\u0686\u062d\u062e', '\u062f\u0630', '\u0631\u0632\u0698', '\u0633\u0634', '\u0635\u0636', '\u0637\u0638', '\u0639\u063a', '\u0641\u0642', '\u0627\u0622\u0623\u0625', '\u0647\u0629', '\u06a9\u06af', '\u0648\u0624'].forEach(function(g, gi){ g.split('').forEach(function(c){ CFG[c] = gi + 1; }); });
+    var lev = function(a, b, mx){   /* هزینه (مقیاس ×۲): جابه‌جایی هم‌نقطه‌ای ۲، درج/حذف ۳، جابه‌جایی دیگر ۶ (دو درج/حذف هم ۶)؛ بیش از mx ⇒ mx+1 */
+      var la = a.length, lb = b.length, i, j, p, c, d, t, mn, x, y, w;
+      if (Math.abs(la - lb) * 3 > mx) return mx + 1;
+      p = []; for (j = 0; j <= lb; j++) p[j] = j * 3;
+      for (i = 1; i <= la; i++) {
+        c = [i * 3]; mn = c[0]; x = a.charAt(i - 1);
+        for (j = 1; j <= lb; j++) {
+          y = b.charAt(j - 1); w = x === y ? 0 : (CFG[x] && CFG[x] === CFG[y] ? 2 : 6);
+          d = p[j - 1] + w; t = p[j] + 3; if (t < d) d = t; t = c[j - 1] + 3; if (t < d) d = t;
+          c[j] = d; if (d < mn) mn = d;
+        }
+        if (mn > mx) return mx + 1;
+        p = c;
+      }
+      return p[lb];
+    };
+    var nearD = function(a, b){   /* فاصلهٔ OCR‌پسند (≥۰) یا ۱- اگر نزدیک نیستند؛ فاصله‌ها نادیده (خطای فاصله/نیم‌فاصلهٔ OCR)؛ بودجه: <۸ نویسه ⇒ هرگز؛ ۸–۹: یک هم‌نقطه‌ای؛ ۱۰–۱۹: یک درج/حذف؛ ۲۰–۲۷: دو هم‌نقطه‌ای؛ ≥۲۸: هم‌نقطه‌ای + درج/حذف. جابه‌جایی «دوم»↔«سوم» (۶) هرگز */
+      var n, mx, d;
+      a = a.replace(/ /g, ''); b = b.replace(/ /g, ''); n = Math.min(a.length, b.length);
+      if (n < 8) return -1;
+      mx = n < 10 ? 2 : n < 20 ? 3 : n < 28 ? 4 : 5;
+      d = lev(a, b, mx); return d <= mx ? d : -1;
+    };
     var lkey = function(l){ var t = nrm(l), r = t.replace(/^[\s\-–—|•·()\[\]]*[\d۰-۹٠-٩]{1,4}(?![\d۰-۹٠-٩])[\s\-–—|•·()\[\]]*/, '').replace(/[\s\-–—|•·()\[\]]*[\d۰-۹٠-٩]{1,4}[\s\-–—|•·()\[\]]*$/, ''); return (r !== t && r.split(/\s+/).length >= 2) ? r : t; };   /* کلید سرصفحهٔ محلی: رقم کناری (شمارهٔ صفحه) فقط وقتی برداشته می‌شود که ≥۲ واژه بماند؛ «فصل ۲» با «فصل ۳» یکی نمی‌شود */
     var L = pg.map(function(t){ return t.split('\n').map(function(l){ return l.trim(); }); });
     var E = L.map(function(ls, p){
@@ -6062,7 +6088,19 @@ function jbWrapW(ls, old){
     });
     L.forEach(function(ls, p){ var seen = {}; ls.forEach(function(l, i){ var k = key(l); if (E[p][i] && l.length < 80 && !seen[k]) { seen[k] = 1; cnt[k] = (cnt[k] || 0) + 1; } }); });
     var th = pg.length < 8 ? Math.max(3, Math.ceil(pg.length * 0.5)) : Math.max(3, pg.length * 0.4);
-    var DR = L.map(function(){ return {}; }), PGL = /^(?:(?:صفحهٔ?|ص|page|p)\.?\s*)?[-–—\s]*[\d۰-۹٠-٩]{1,4}[-–—\s]*(?:(?:از|\/|of)\s*[\d۰-۹٠-٩]{1,4}[-–—\s]*)?$/i;
+    (function(){   /* r272: لنگر = کلیدِ ≥۳ صفحه؛ نوع = کلیدِ تک‌صفحه‌ای یا حداکثر یک‌سومِ شمارش لنگر که OCR‌پسند به آن نزدیک است. فقط وقتی مجموع به آستانه برسد حذف می‌شوند؛ عنوان‌های فصلِ متفاوت (فاصلهٔ >بودجه) جدا می‌مانند */
+      var ks = Object.keys(cnt).filter(function(k){ return k.length >= 8; }), an = ks.filter(function(k){ return cnt[k] >= 3; }), add = {}, fz = {}, i, j, b, bd, d, k;
+      if (!an.length || ks.length * an.length > 400000) return;
+      an.sort(function(x, y){ return cnt[y] - cnt[x]; });
+      for (i = 0; i < ks.length; i++) {
+        k = ks[i]; b = null; bd = 1e9;
+        for (j = 0; j < an.length; j++) { if (an[j] === k || !(cnt[k] === 1 || cnt[an[j]] >= 3 * cnt[k])) continue; d = nearD(k, an[j]); if (d >= 0 && d < bd) { bd = d; b = an[j]; } }
+        if (b) { fz[k] = b; add[b] = (add[b] || 0) + cnt[k]; }
+      }
+      Object.keys(add).forEach(function(a){ if (cnt[a] < th && cnt[a] + add[a] >= th) cnt[a] += add[a]; });
+      Object.keys(fz).forEach(function(v){ if (cnt[fz[v]] >= th && cnt[v] < th) cnt[v] = cnt[fz[v]]; });
+    })();
+    var DR = L.map(function(){ return {}; }), PGL = /^[\s|•·*]*(?:(?:صفحهٔ?|ص|page|p)\.?\s*)?[-–—\s]*[\d۰-۹٠-٩]{1,4}[-–—\s]*(?:(?:از|\/|of)\s*[\d۰-۹٠-٩]{1,4}[-–—\s]*)?[\s|•·*]*$/i;   /* r272: شمارهٔ صفحهٔ آراسته با • | * · («• ۱۲ •»، «| ۱۲ |»)؛ قاب پرانتز/گیومه عمداً نیست («(۱۳۹۸)» ارجاع سال است) */
     if (pg.length >= 10) {   /* r-hf: سرصفحه/پاصفحهٔ محلی (نام فصل/بخش) که فقط در بخشی از کتاب تکرار می‌شود و به آستانهٔ ۴۰٪ کل صفحه‌ها نمی‌رسد؛ اولین/آخرین خط غیرخالی، کوتاه، بی‌نقطهٔ پایانی، تکرارشده در ≥۳ صفحهٔ نزدیک (فاصلهٔ ≤۲ برای رویه‌های زوج/فرد) */
       var cand = {};
       L.forEach(function(ls, p){
@@ -6076,6 +6114,17 @@ function jbWrapW(ls, old){
           (cand[k] = cand[k] || []).push([p, i]);
         });
       });
+      (function(){   /* r272: نوع‌های OCR‌پسندِ هم‌سمت (t| یا b|) به لنگر (≥۳ رخداد) می‌پیوندند و به ترتیب صفحه می‌آیند؛ اجرای پیاپی همان منطق پیشین است */
+        var ks = Object.keys(cand).filter(function(k){ return k.length >= 10; }), an = ks.filter(function(k){ return cand[k].length >= 3; }), i, j, b, bd, d, k, mg = {};
+        if (!an.length || ks.length * an.length > 400000) return;
+        for (i = 0; i < ks.length; i++) {
+          k = ks[i]; b = null; bd = 1e9;
+          for (j = 0; j < an.length; j++) { if (an[j] === k || an[j].charAt(0) !== k.charAt(0) || !(cand[k].length === 1 || cand[an[j]].length >= 3 * cand[k].length)) continue; d = nearD(k.slice(2), an[j].slice(2)); if (d >= 0 && d < bd) { bd = d; b = an[j]; } }
+          if (b) { mg[k] = b; }
+        }
+        Object.keys(mg).forEach(function(v){ var a = mg[v]; if (!cand[v] || !cand[a]) return; cand[a] = cand[a].concat(cand[v]); delete cand[v]; });
+        Object.keys(mg).forEach(function(v){ var a = mg[v]; if (cand[a]) cand[a].sort(function(x, y){ return x[0] - y[0] || x[1] - y[1]; }); });
+      })();
       Object.keys(cand).forEach(function(k){
         var a = cand[k], run = [a[0]], foot = k.charAt(0) === 'b';
         var flush = function(){ if (run.length >= 3) run.forEach(function(o, j){ if (j || foot) DR[o[0]][o[1]] = 1; }); };   /* سرصفحه: نخستین رخداد (عنوان آغاز فصل) خوانده می‌شود؛ پاصفحه: همه حذف */
@@ -11016,7 +11065,7 @@ function hsWhy(c, b, vid){   /* دلیل مشکوک‌بودن طول؛ '' = س�
 }
 function hsRelease(b){ try { if (b && b.nh) NP.release({ handle: b.nh }).catch(function(){}); } catch (e) {} }
 /* ---- r137: ناظر هوشمند — ناظرهای تازه فقط اندازه‌گیری و ثبت می‌کنند؛ تنها دخالت: سبک‌سازی حافظه در حالت بحرانی و به‌تعویق‌انداختن کارهای پس‌زمینه در داغی ---- */
-var SV = { txN: 0, txB: 0, txS: '', mem: 0, memAt: 0, memH: 0, memL: 0, memN: 0, ses: false, lw: 0, lh: 0, lp: '', lv: -1, hlR: 0, hlE: 0, ocq: null, prev: '', rt: 0, trN: 0, trL: 0, trAt: 0, mdlB: 0, mdlD: {}, txF: 0, rpD: {}, pzT: 0, pzR: {}, pzE: {} };
+var SV = { txN: 0, txB: 0, txS: '', mem: 0, memAt: 0, memH: 0, memL: 0, memN: 0, ses: false, lw: 0, lh: 0, lp: '', lv: -1, hlR: 0, hlE: 0, ocq: null, prev: '', rt: 0, trN: 0, trL: 0, trAt: 0, mdlB: 0, mdlD: {}, txF: 0, rpD: {}, pzT: 0, pzX: 0, pzR: {}, pzE: {} };
 /*@@HUB*/
 /* r246 (P15/F2+F5) — «ناظر واحد» نسخهٔ ۲ (پایه؛ ارتقا: hub-v4 در r248، توضیح زیر): ثبت‌نام ناظرها (فهرست زندهٔ صفحهٔ «ناظر هوشمند»)، یک زمان‌بند مشترک برای ناظرهای دستهٔ B (ساعت یکنواخت performance.now؛ بیدارباش‌ها روی شبکهٔ ۱ثانیه‌ای هم‌تراز می‌شوند)، محافظ خطا (۵ خطای پیاپی ⇒ غیرفعال؛ تلاش مجدد پس از ۱۰ و ۲۰ دقیقه، سپس دائمی)، خودتنظیمی هزینه (۳ اجرای >۶۰ms ⇒ دوره ×۲ تا ×۴ و بازگشت پس از ۱۰ اجرای سریع؛ ناظر بحرانی crit هرگز کند نمی‌شود)، محافظ بازگشتی و لاگ حلقه‌ای ≤۶۰. hubOn=0 ⇒ همین HUB برای هر گروه یک setInterval مثل پیش می‌سازد (بازگشت فوری). دستهٔ A در جای خود می‌ماند و فقط فهرست می‌شود. step(now) با ساعت تزریقی H.clk آزمون‌پذیر است. */
 /* r248 (P15/hub-v4) — «تسلط عملگرا»: (۱) H.probe/ctx/calm/defer: مرجع واحد «پس‌زمینه الان مجاز است؟» (پخش/OCR/ویرایش‌دستی‌یاضبط/داغی/فشار CPU) با پروب‌های فقط‌خوانندهٔ صفحه؛ H.defer() در hubOn=0 همیشه false (رفتار پیشین)؛ (۲) فشار CPU = دیرکرد بیدارباشِ خودِ HUB (EMA؛ بدون تایمر یا پل تازه؛ صفحهٔ پنهان نادیده): هنگام پخش و فشار ≥۱ ناظر غیربحرانی کنار می‌کشد؛ (۳) شمارندهٔ خطای H.wrap به‌ازای تابع (نه شناسه) + ادغام ردیف لاگ تکراری + بازنشانی نردبان تلاش مجدد پس از ۳۰ دقیقهٔ سالم + reg روی شناسهٔ موجود شمارنده‌ها را نگه می‌دارد؛ (۴) H.health/state/brief: حکم تشخیصی و وضعیت ناظرهای فهرست‌فقط (st). فقط عمل خنثی/افزایشی (به‌تعویق، ثبت)؛ هیچ نوشتنی بر پارامتر صدا/متن و هیچ تنظیم دستی را لمس نمی‌کند. */
@@ -11237,11 +11286,20 @@ function svFixTx(s){   /* لایهٔ ②: بازماندهٔ پس از ttsText �
   if (o !== s) { SV.txF++; svLog('text-fix', 'بازمانده اصلاح شد' + (ch.length ? ' (' + ch.map(function(k){ return TXF_NM[k]; }).join('، ') + ')' : '') + ': «' + s.slice(0, 70) + '» ⇐ «' + o.slice(0, 70) + '»'); }
   return o;
 }
-function svPzTx(s){   /* r145 (ناظر مکث، متن): نشانهٔ مکثِ پیاپی (، ؛ , ;) ⇒ یک نشانه؛ دو مکث پشت‌هم در مدل سکوت دوبل می‌سازد */
-  var o;
+function svPzTx(s){   /* r145 (ناظر مکث، متن): نشانهٔ مکثِ پیاپی (، ؛ , ;) ⇒ یک نشانه؛ دو مکث پشت‌هم در مدل سکوت دوبل می‌سازد.
+     r272 (ارتقای تخصصی): مکثِ سرگردان هم پاک می‌شود — ① مکث آغازین تکه (سکوتِ بی‌دلیل پیش از نخستین واژه)، ② مکث درست پیش از نشانهٔ پایان («،.» ← «.»؛ «؛؟» ← «؟»)، ③ نشانهٔ پایانیِ تکراری و یکسان («؟؟»، «!!!» ← یکی؛ «؟!» و «…» دست‌نخورده)، ④ قاب خالی «()» «[]» ««»». مکثِ پایان تکه (پیش از $) عمداً دست‌نخورده است؛ addPauses برای تکه‌جمله‌های ادامه‌دار آن را می‌گذارد. اصلاح هرگز واژه‌ای را حذف نمی‌کند و نتیجهٔ بی‌حرف/رقم (تکهٔ تهی) برنمی‌گرداند. */
+  var o, q;
   if (typeof s !== 'string' || !svOn('svPz')) return s;
   o = s.replace(/([،؛,;])(?:\s*[،؛,;])+/g, '$1');
   if (o !== s) { SV.pzT++; elogR('pause', 'نشانهٔ مکثِ تکراری ادغام شد: «' + s.slice(0, 60) + '»'); }
+  if (!/[،؛,;!؟?(\[«]/.test(o)) return o;
+  q = o.replace(/^[\s،؛,;]+/, '').replace(/[،؛,;]+\s*(?=[.!؟?…])/g, '').replace(/([؟?!])\1+/g, '$1').replace(/[(\[«][\s\u200c]*[)\]»]/g, ' ');
+  if (q !== o) {
+    q = q.replace(/\s{2,}/g, ' ').replace(/\s+([،؛؟!.,;?])/g, '$1').trim();
+    if (q === o || !/[\p{L}\p{N}]/u.test(q)) return o;
+    SV.pzX = (SV.pzX | 0) + 1; elogR('pause', 'مکثِ سرگردان/نشانهٔ تکراری پاک شد: «' + o.slice(0, 50) + '» ⇐ «' + q.slice(0, 50) + '»');
+    return q;
+  }
   return o;
 }
 if (typeof HUB !== 'undefined') svPzTx = HUB.wrap('svPz', svPzTx);   /* r247: نگهبان خطا (رفتار خنثی در خطا) */
@@ -11275,14 +11333,60 @@ function svTxParts(fix){   /* فهرست «دسته شمار» برای گزار
   return o;
 }
 /* r166 (نگهبان متن، فقط ثبت): شمارندهٔ بازماندهٔ خطاهای شناخته‌شده در جمله‌های نهایی پس از process؛ هیچ متنی تغییر نمی‌کند. سقف ۲۰ شناسهٔ صفحه برای هر شمارنده؛ همان شمارش‌ها در گزارش زنده و «گزارش ناظر تصحیح گفتار» می‌آیند */
-var TG_NAMES = { q: 'گیومهٔ وارونه (اولین گیومه «»»)', c: 'نویسهٔ کنترلی', n: 'رشتهٔ ≥۸رقمی', a: '«ه‌ای» با ریشهٔ مبهم', m: '«می␠فعل» جدا', u: 'نویسهٔ نامرئی/جهت‌نما', p: 'شکل نمایشی عربی', y: '«ي/ك» عربی میان واژهٔ فارسی', d: 'واژهٔ ربطیِ تکراری', r: 'کشیدگی/تکرار نویسه (۴ بار یا بیشتر)', k: 'ارقام مخلوط در یک عدد (فارسی/عربی/لاتین)', h: 'اعرابِ بی‌پایه', e: 'جملهٔ تکراری پیاپی' },
+var TG_NAMES = { q: 'گیومهٔ وارونه (اولین گیومه «»»)', c: 'نویسهٔ کنترلی', n: 'رشتهٔ ≥۸رقمی', a: '«ه‌ای» با ریشهٔ مبهم', m: '«می␠فعل» جدا', u: 'نویسهٔ نامرئی/جهت‌نما', p: 'شکل نمایشی عربی', y: '«ي/ك» عربی میان واژهٔ فارسی', d: 'واژهٔ ربطیِ تکراری', r: 'کشیدگی/تکرار نویسه (۴ بار یا بیشتر)', k: 'ارقام مخلوط در یک عدد (فارسی/عربی/لاتین)', h: 'اعرابِ بی‌پایه', e: 'جملهٔ تکراری پیاپی', v: 'سرصفحه/پاصفحهٔ بازمانده (جملهٔ کوتاهِ تکراری در آغاز/پایان صفحه‌ها)', w: 'سرصفحه/پاصفحهٔ چسبیده به جملهٔ صفحه (آغاز/پایان یکسان در چند صفحه)', g: 'صفحهٔ تکراری (متن عیناً مثل صفحهٔ دیگر)' },
     TG_AMB = /(?<![\p{L}\u200c])(?:فرایند|کارکرد|تضاد|بعد|صد|صدا|امید|قضاوت|باید|روند|تهدید|بازخورد|رشد|عملکرد|مقصد|درد|کلید|ترک|برداشت)ه\u200cای(?![\p{L}\u200c])/gu,
     TG_CT = /[\u0000-\u0008\u000b\u000c\u000e-\u001e]/, TG_N8 = /[0-9\u06F0-\u06F9\u0660-\u0669]{8}/, TG_MF = /(?<![\p{L}\u200c])ن?می (?!(?:به|را|از|در|بر|با|که|تا|هم|نیز|هر|این|آن|بی|چو|چون)(?![\u0621-\u06D3]))(?=[\u0621-\u06D3]{2,})/gu,
     TG_MW = /(?<![\p{L}\u200c])(ن?می) (?!(?:به|را|از|در|بر|با|که|تا|هم|نیز|هر|این|آن|بی|چو|چون)(?![\u0621-\u06D3]))([\u0621-\u06D3]{2,})/gu;
 var TG_U = /[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2060-\u2069\u061c\ufeff]/, TG_P = /[\ufb50-\ufdf9\ufdfc\ufe70-\ufefe]/, TG_AR = /[\u064A\u0643]/, TG_PR = /[\u06CC\u06A9\u067E\u0686\u0698\u06AF]/,
     TG_D = /(?<![\p{L}\u200c])(و|که|را|از|با|این|آن|در)\s+\1(?![\p{L}\u200c])/gu, TG_R = /([\u0621-\u064a\u066e-\u06d3])\1{3,}/, TG_H = /(?:^|[\s\u200c])[\u064B-\u0652]/;   /* r270: «به به» و «یا یا» عمداً نیستند (تعجب/تکرار بلاغی) */
+/* r272 (ناظر ساختار/پاک‌سازی، ردیاب میان‌صفحه‌ای؛ فقط ثبت): آخرین خط دفاع پس از ساخت جمله‌ها. ① v: جملهٔ کوتاهِ بی‌نقطهٔ پایانی که در آغاز/پایان ≥۳ صفحه عیناً (با رقم‌ها یکی) برمی‌گردد ⇒ سرصفحه/پاصفحه‌ای که پاک نشده؛ ② w: سرصفحه/پاصفحه‌ای که به جملهٔ بدنه چسبیده (چهار واژهٔ آغاز/پایان جملهٔ اول/آخر صفحه در ≥۴ صفحه یکسان)؛ ③ g: صفحه‌ای که حرف‌به‌حرف تکرار صفحهٔ دیگر است (اسکن/استخراج دوبار). «بسم‌الله»، عنوان فقط‌شمارهٔ فصل و شعر مستثناست. */
+function svTxPg(hit, sm){
+  var fi = {}, la = {}, pgs, i, p, s, t, w, k, key, V = {}, W = {}, G = {}, sig, h1, h2, ln, cur = -1, q, c, np = 0, nzK, ends = /[.!؟?؛:…][\s"»”')\]]*$/, chap = /^(?:فصل|بخش|قسمت|درس|مقاله|گفتار|باب|chapter|part|section)\s*#?$/i, hd = (typeof O !== 'undefined' && O && O.hdr === false) ? ' [گزینهٔ «سرصفحه/پاصفحه» خاموش است]' : '';
+  nzK = function(x){ return x.replace(/[\u064B-\u065F\u0670\u0640\u200c\u200d]/g, '').replace(/\u064A/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/[0-9\u06F0-\u06F9\u0660-\u0669]+/g, '#').replace(/\s+/g, ' ').trim(); };
+  for (i = 0; i < sents.length; i++) { p = sents[i].page; if (fi[p] == null) { fi[p] = i; np++; } la[p] = i; }
+  if (np < 6) return;
+  pgs = Object.keys(fi);
+  var cand = function(x, side){   /* آیا جملهٔ کوتاه کاندیدای سرصفحه/پاصفحه است؟ ⇒ کلید یا '' */
+    var tx = x.text, kk, nw;
+    if (x.po || typeof tx !== 'string' || tx.length < 3 || tx.length > 70 || ends.test(tx) || /^بسم/.test(tx)) return '';
+    nw = tx.trim().split(/\s+/).length; if (nw > 9) return '';
+    kk = nzK(tx); if (!/[\p{L}]{2}/u.test(kk.replace(/#/g, ' ')) || chap.test(kk)) return '';
+    return side + '|' + kk;
+  };
+  var long_ = function(x, tail){   /* چهار واژهٔ آغاز/پایان جملهٔ بلندتر (غیر کاندیدای ①) */
+    var tx = x.text, ws, kk;
+    if (x.po || typeof tx !== 'string' || tx.length < 30 || /^بسم/.test(tx)) return '';
+    ws = nzK(tx).split(' '); if (ws.length < 6) return '';
+    kk = (tail ? ws.slice(-4) : ws.slice(0, 4)).join(' ');
+    return kk.length >= 14 ? (tail ? 'b|' : 't|') + kk : '';
+  };
+  for (i = 0; i < pgs.length; i++) {
+    p = pgs[i];
+    [[fi[p], 't'], [la[p], 'b']].forEach(function(e, ei){
+      var x = sents[e[0]], kk;
+      if (ei && e[0] === fi[p]) return;
+      kk = cand(x, e[1]);
+      if (kk) { (V[kk] = V[kk] || []).push(e[0]); return; }
+      kk = long_(x, ei);
+      if (kk) (W[kk] = W[kk] || []).push(e[0]);
+    });
+  }
+  for (k in V) if (V[k].length >= 3) V[k].forEach(function(ix, j){ hit('v', 1, sents[ix], '«' + sents[V[k][0]].text.slice(0, 50) + '» در ' + V[k].length + ' صفحه' + hd); });
+  for (k in W) if (W[k].length >= 4) W[k].forEach(function(ix){ hit('w', 1, sents[ix], '«' + (k.charAt(0) === 'b' ? '…' : '') + k.slice(2) + (k.charAt(0) === 't' ? '…' : '') + '» در ' + W[k].length + ' صفحه' + hd); });
+  /* ③ صفحهٔ تکراری: امضای دوهشِ حروف (رقم/اعراب/نشانه نادیده) از همهٔ جمله‌های صفحه؛ ≥۱۵۰ حرف */
+  var flush = function(pp){ if (pp < 0 || ln < 150) return; sig = ln + ':' + h1 + ':' + h2; if (G[sig] != null) hit('g', 1, sents[fi[pp]], 'صفحهٔ ' + pp + ' ≡ صفحهٔ ' + G[sig]); else G[sig] = pp; };
+  for (i = 0; i < sents.length; i++) {
+    s = sents[i]; t = s.text; if (typeof t !== 'string') continue;
+    if (s.page !== cur) { flush(cur); cur = s.page; h1 = 5381; h2 = 0; ln = 0; }
+    for (q = 0; q < t.length; q++) {
+      c = t.charCodeAt(q); if (c === 0x64A) c = 0x6CC; else if (c === 0x643) c = 0x6A9;
+      if ((c >= 0x621 && c <= 0x6D3 && !(c >= 0x64B && c <= 0x65F) && c !== 0x640) || (c >= 65 && c <= 122)) { h1 = ((h1 << 5) + h1 + c) | 0; h2 = (c + (h2 << 6) + (h2 << 16) - h2) | 0; ln++; }
+    }
+  }
+  flush(cur);
+}
 function svTxScan(){
-  var tg = { q: 0, c: 0, n: 0, a: 0, m: 0, u: 0, p: 0, y: 0, d: 0, r: 0, k: 0, h: 0, e: 0 }, pg = { q: [], c: [], n: [], a: [], m: [], u: [], p: [], y: [], d: [], r: [], k: [], h: [], e: [] }, sm = {}, i, t, k, qi, x, sig, wd, w;
+  var tg = { q: 0, c: 0, n: 0, a: 0, m: 0, u: 0, p: 0, y: 0, d: 0, r: 0, k: 0, h: 0, e: 0, v: 0, w: 0, g: 0 }, pg = { q: [], c: [], n: [], a: [], m: [], u: [], p: [], y: [], d: [], r: [], k: [], h: [], e: [], v: [], w: [], g: [] }, sm = {}, i, t, k, qi, x, sig, wd, w;
   var hit = function(key, c, o, smp){ tg[key] += c; if (pg[key].length < 20 && pg[key].indexOf(o.page) < 0) pg[key].push(o.page); if (!sm[key]) sm[key] = smp || o.text.slice(0, 70); };
   var mw = {}, mws, mwm;   /* r258: واژهٔ پس از «می» و بافت واقعی تطابق (پیش‌تر نمونه فقط ۷۰ نویسهٔ آغاز جمله بود) */
   if (!svOn('svTx')) { SV.tg = null; return; }
@@ -11312,6 +11416,7 @@ function svTxScan(){
       while ((mwm = TG_MW.exec(t))) { mws = mwm[1] + ' ' + mwm[2]; mw[mws] = (mw[mws] || 0) + 1; if (!sm.mc) sm.mc = t.slice(Math.max(0, mwm.index - 18), mwm.index + mwm[0].length + 18); }
     }
   }
+  try { svTxPg(hit, sm); } catch (e) {}   /* r272: ردیاب‌های میان‌صفحه‌ای (سرصفحه/پاصفحهٔ بازمانده، صفحهٔ تکراری)؛ فقط ثبت */
   if (tg.m) { mws = Object.keys(mw).sort(function(a, b){ return mw[b] - mw[a]; }).slice(0, 12).map(function(k){ return k + ' ×' + mw[k]; }).join('، '); sm.m = (sm.mc || sm.m) + '… · پس از «می»: ' + mws; }
   SV.tg = tg; sig = JSON.stringify(tg);
   if (sig === SV.tgSig) return;
@@ -11423,7 +11528,7 @@ function svLive(){
     o.push('• ناظر یکپارچگی مدل: ' + (!svOn('svMdl') ? 'خاموش' : !mr[0] ? (playing ? 'در انتظار توقف پخش (هش‌گیری فقط هنگام بیکاری)' : 'هنوز بررسی نشده') : mr[0] === 'err' ? 'بررسی ناموفق (پلاگین بومی پاسخ نداد)' : mr[0] === 'ok' ? 'سالم' : mr[0] === 'baseline' ? 'مرجع ثبت شد؛ بررسی بعدی مقایسه می‌کند' : mr[0] === 'bad' ? 'با مرجع نمی‌خواند ← حذف و نصب دوبارهٔ صدا پیشنهاد می‌شود' : mr[0] === 'broken' ? 'فایل‌های مدل ناقص‌اند ← نصب دوباره' : 'صدا نصب نیست') + (mr[0] ? (d ? '، ' + nf.format(d) + ' روز پیش' : '، امروز') : '') + '.');
   } catch (e) {}
   z = HS.pzS;
-  o.push('• ناظر مکث: ' + (!svOn('svPz') ? 'خاموش' : z.c ? nf.format(z.n) + ' مرز جمله نرمال شد؛ سکوت ذاتی مدل میانگین ' + nf.format(z.n ? Math.round(z.hid / z.n) : 0) + ' ms، میانگین حذف‌شده ' + nf.format(z.n ? Math.round(z.cut / z.n) : 0) + ' ms در هر مرز؛ ' + nf.format(z.ni) + ' سکوت داخلی بلند کوتاه شد؛ ' + nf.format(SV.pzT) + ' نشانهٔ مکثِ تکراری ادغام شد' + (Object.keys(SV.pzR).length ? '؛ مکث بافتی: ' + Object.keys(SV.pzR).map(function(r){ return nf.format(SV.pzR[r]) + ' ' + PZ_NM[r]; }).join('، ') : '') : 'هنوز تکه‌ای با چند جمله ساخته نشده') + '.');
+  o.push('• ناظر مکث: ' + (!svOn('svPz') ? 'خاموش' : z.c ? nf.format(z.n) + ' مرز جمله نرمال شد؛ سکوت ذاتی مدل میانگین ' + nf.format(z.n ? Math.round(z.hid / z.n) : 0) + ' ms، میانگین حذف‌شده ' + nf.format(z.n ? Math.round(z.cut / z.n) : 0) + ' ms در هر مرز؛ ' + nf.format(z.ni) + ' سکوت داخلی بلند کوتاه شد؛ ' + nf.format(SV.pzT) + ' نشانهٔ مکثِ تکراری ادغام شد' + (SV.pzX ? '؛ ' + nf.format(SV.pzX) + ' مکثِ سرگردان/نشانهٔ تکراری پاک شد' : '') + (Object.keys(SV.pzR).length ? '؛ مکث بافتی: ' + Object.keys(SV.pzR).map(function(r){ return nf.format(SV.pzR[r]) + ' ' + PZ_NM[r]; }).join('، ') : '') : 'هنوز تکه‌ای با چند جمله ساخته نشده') + '.');
   if (SV.prev) o.push('• خروج غیرمنتظره: ' + SV.prev + '.');
   o.push('• نگهبان متن: ' + nf.format(SV.txN) + ' تکه بررسی شد؛ ' + nf.format(SV.txB) + ' مورد مشکوک (پس از اصلاح)' + (svTxParts().length ? ' [' + svTxParts().join('، ') + ']' : '') + '؛ ' + nf.format(SV.txF) + ' بازمانده پیش از ساخت اصلاح شد' + (svTxParts(1).length ? ' [' + svTxParts(1).join('، ') + ']' : '') + (SV.txS ? ' (نمونه: …' + SV.txS + '…)' : '') + '.');
   if (SV.tg) { p = svTgParts(); o.push('• نگهبان متن (ساختار جمله‌ها؛ فقط ثبت): ' + (p.length ? p.join(' · ') : 'موردی نیست') + '.'); }
