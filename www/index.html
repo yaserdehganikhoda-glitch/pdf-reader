@@ -2453,7 +2453,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           </select>
 <select id="lnMode">
               <option value="auto" data-short="خودکار" data-desc="پایان بند به‌طور خودکار تشخیص داده می‌شود.">خودکار (تشخیص پایان بند)</option>
-              <option value="join" data-short="ادغام" data-desc="سطرها به هم می‌پیوندند؛ مناسب متن پیوسته و کتاب.">ادغام سطرها (متن پیوسته و کتاب)</option>
+              <option value="join" data-short="ادغام" data-desc="سطرها به هم می‌پیوندند؛ مناسب متن پیوسته و کتاب. عنوان‌های کوتاه میان‌صفحه (مثل «تعریف نهایی» یا «مرحلهٔ نخست: …») به بند بعد نمی‌چسبند.">ادغام سطرها (متن پیوسته و کتاب)</option>
               <option value="line" data-short="هر سطر جدا" data-desc="هر سطر جدا خوانده می‌شود؛ مناسب شعر، فهرست و جدول.">هر سطر جدا (شعر، فهرست، جدول)</option>
             </select>
 <select id="encMode">
@@ -2533,11 +2533,14 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 
   /* ================= مکث دستی ================= */
   var PK = ['p', 'q', 'x', 'el', 's', 'pe', 'pg', 'c', 'sc', 'co', 'e2'], pzRaw = null, pzCfg = null, PZ = { hook: null };
+  /* r275 (ممیزی خوانش «بینش» ص۱۲۷–۱۲۸): ویرگول و دونقطه بی‌مکث خوانده می‌شدند (فهرست چهارویرگولی و «مرحلهٔ نخست:» بدون هیچ مکثی). تا وقتی کاربر چیزی ذخیره نکرده، ویرگول ۲۰۰ و دونقطه ۴۰۰ms (برای سرعت ۱×)؛ بقیه خودکار می‌ماند، یعنی مکث پایان جمله و «؛» (مقدار مصوب gyro) دست‌نخورده است. شعر (po) از پیش‌فرض بیرون است. «بازنشانی» به همین پیش‌فرض برمی‌گردد؛ برای خاموشی کامل، تیک «فعال‌سازی مکث دستی» را بردارید. */
+  var PZ_DEF = '{"on":true,"v":{"c":200,"co":400},"w":""}';
   function pzGet(){
-    var raw = LS('pzMan', '');
+    var raw = LS('pzMan', ''), dflt = false;
+    if (raw === '') { raw = PZ_DEF; dflt = true; }
     if (raw === pzRaw && pzCfg) return pzCfg;
     var o = {}; try { o = JSON.parse(raw) || {}; } catch (e) { o = {}; }
-    var c = { on: !!o.on, v: {}, w: typeof o.w === 'string' ? o.w : '', rules: {}, nr: 0 };
+    var c = { on: !!o.on, v: {}, w: typeof o.w === 'string' ? o.w : '', rules: {}, nr: 0, d: dflt };
     PK.forEach(function(k){ c.v[k] = num(o.v && o.v[k], 0, 5000); });
     c.w.split(/\n+/).forEach(function(ln){
       var m = ln.trim().match(/^(\S+)\s+(?:(پیش|قبل|پس|بعد)\s+)?([0-9۰-۹٠-٩.٫]+)/), ms, nm, r;
@@ -2556,8 +2559,9 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
     return k && v[k] !== null ? v[k] : null;
   };
   /* شکستن جمله در نقطه‌های مکث درون‌جمله (ویرگول، ؛ ، : ، … و واژه‌های قاعده‌دار) ⇒ آرایهٔ part یا null؛ ساختار part همان emoSplit است */
-  PZ.inner = function(q, rb){
+  PZ.inner = function(q, rb, po){
     var c = pzGet(); if (!c.on || !q || !q.t) return null;
+    if (c.d && po) return null;   /* r275: پیش‌فرضِ ویرگول/دونقطه به ضرب‌آهنگ شعر (poRhSplit) دست نمی‌زند */
     var v = c.v, hasP = v.c !== null || v.sc !== null || v.co !== null || v.e2 !== null;
     if (!hasP && !c.nr) return null;
     var w = q.t.split(/\s+/).filter(Boolean); if (w.length < 2 || w.length > 500) return null;
@@ -5861,11 +5865,21 @@ function jbWrapW(ls, old){
       if (open && l.length < ref * 0.45 && k && !JB_ITEM.test(k) && !JB_HD.test(k) && !TBL.test(k) && (pv.length + 1 + l.length <= ref * 1.03 || (l.length + 1 + k.length <= ref * 1.03 && (wl <= 2 || (k.length >= ref * 0.45 && k.length < ref * 0.8))))) fr[i] = true;
     }
   }
+  /* r274 (ناظر ساختار): در حالت «ادغام سطرها» عنوانِ کوتاهِ میان‌صفحه («تعریف نهایی»، «مرحلهٔ نخست: دریافت اطلاعات») به جملهٔ بعد می‌چسبید و بی‌مکث خوانده می‌شد (ممیزی خوانش «بینش» ص۱۲۷–۱۲۸: پنج عنوان بی‌مکث). همان معیار حالت خودکار، فقط برای عنوان: سطرِ کوتاه (< ۴۵٪ عرض واقعی) بدون ویرگول/حرف‌ربط پایانی، یا سطر کوتاهِ دونقطه‌دار، یا «فصل/بخش + شماره». بدون عرض مرجع (ref<40، متن ناهم‌طول) فقط «فصل/بخش…» کار می‌کند؛ ستون واژه‌به‌واژه، آیتم فهرست، جدول و پرانتز/گیومهٔ باز دست‌نخورده‌اند. هر جملهٔ کامل با نقطه/؟/! همان‌طور پیوسته می‌ماند. */
+  function jbHdJoin(l, nx, ref, frag){
+    var t = l.trim(), n = t.length;
+    if (!t || !nx || frag || !/\p{L}/u.test(t) || JB_ITEM.test(t) || JB_ITEM.test(nx) || TBL.test(t) || TBL.test(nx)) return false;   /* بی‌حرف (شمارهٔ صفحه «۱۲۶»، «۳-۲») عنوان نیست */
+    if (JB_HD.test(t)) return n <= (ref >= 40 ? Math.max(40, ref * 0.6) : 40);   /* «فصل پنجم - بخش دوم:» */
+    if (ref < 40 || n >= ref * 0.45 || n < 3) return false;
+    if (/[،,]$/.test(t) || JB_CONN_END.test(t) || JB_NUM.test(t) || JB_SFX.test(nx) || JB_CONT.test(nx) || jbOpen(l, nx)) return false;
+    if (JB_END.test(t)) return /:[\"»”')\]]*$/.test(t);   /* پایان با «.؟!…؛» = جملهٔ کامل؛ فقط «:» عنوان‌واره است */
+    return true;
+  }
   function joinBrokenLines(t, mode){
     var pc = mode === 'join' ? null : poCols(poNumDrop(t.split('\n'))), ls = pc ? pc.ls : t.split('\n'), pf = mode === 'join' ? { b: [], m: [] } : poForce(poemFlags(ls), pc), ln = ls.map(function(l){ return l.length; }).filter(Boolean).sort(function(a, b){ return a - b; });
-    var ref = mode === 'line' || mode === 'join' ? 0 : jbWrapW(ls, ln.length ? ln[Math.floor(ln.length * 0.9)] : 0), out = '', fr = [];
+    var ref = mode === 'line' || mode === 'join' ? 0 : jbWrapW(ls, ln.length ? ln[Math.floor(ln.length * 0.9)] : 0), refJ = mode === 'join' ? jbWrapW(ls, ln.length ? ln[Math.floor(ln.length * 0.9)] : 0) : 0, out = '', fr = [];
     /* r152 (ناظر ساختار): ستون واژه‌به‌واژه — PDFهایی که هر واژه را سطر جدا می‌دهند، در حالت خودکار «عنوان کوتاه» حساب می‌شدند و هر واژه یک بند/جمله می‌شد (پخش تکه‌تکه). ≥۴ سطر پیاپی ≤۲ واژه و ≤۱۶ نویسه (بدون نقطهٔ پایان، آیتم، جدول) که دست‌کم یکی‌شان حرف‌ربط/اضافهٔ مستقل (NB_AFTER) یا ویرگول‌دار باشد = نثر پیوسته؛ سطرهای آن به هم می‌چسبند. شعر (poemFlags) و حالت «هر سطر جدا» پیش‌تر/جداگانه محافظت می‌شوند */
-    if (mode !== 'line' && mode !== 'join') {
+    if (mode !== 'line') {   /* r274: fr در حالت «ادغام» هم محاسبه می‌شود (فقط برای محافظت ستون واژه‌به‌واژه از قاعدهٔ عنوان) */
       var isF = function(l){ return !!l && l.length <= 16 && /\p{L}/u.test(l) && l.trim().split(/\s+/).length <= 2 && !JB_END.test(l) && !JB_ITEM.test(l) && !TBL.test(l); };
       for (var q0 = 0, q1, q2, fw; q0 < ls.length; ) {
         if (!isF(ls[q0])) { q0++; continue; }
@@ -5875,6 +5889,8 @@ function jbWrapW(ls, old){
         q0 = q1;
       }
     }
+    var hdF = [];   /* r274: سطرهای «عنوان» در حالت ادغام. شرط: آغاز متن/پس از سطر خالی، یا سطرِ پیشین جمله را بسته (. ؟ ! … : ؛)، یا خودش عنوان است (عنوانِ پیاپی)؛ سطر کوتاهِ میانِ جمله (مثلاً نقل‌قولِ تک‌سطری) عنوان حساب نمی‌شود */
+    if (mode === 'join') for (var h0 = 0; h0 < ls.length; h0++) hdF[h0] = (h0 === 0 || !ls[h0 - 1] || JB_END.test(ls[h0 - 1]) || hdF[h0 - 1]) && jbHdJoin(ls[h0], ls[h0 + 1], refJ, !!fr[h0]);
     if (mode !== 'line' && mode !== 'join') jbHeal(ls, ref, fr);                 /* r155: جملهٔ تکه‌تکه */
     ls.forEach(function(l, i){
       var nx = ls[i + 1], brk;
@@ -5891,7 +5907,7 @@ function jbWrapW(ls, old){
       if (pf.b[i + 1]) { out += l + '\n'; return; }   /* poem-v4 (P12): عنوان/نام شاعر پیش از شعر به نخستین مصرع نچسبد */
       if (mode !== 'line' && mode !== 'join' && ((JB_NUM.test(l) && /^[\d۰-۹٠-٩]/.test(nx) && !JB_ITEM.test(nx) && !JB_END.test(l)) || jbOpen(l, nx) || (!JB_END.test(l) && (JB_CONN_END.test(l) || JB_SFX.test(nx) || JB_CONT.test(nx))))) { out += l + (JB_SFX.test(nx) && /[\u0621-\u06D3]$/.test(l) ? '\u200c' : ' '); return; }   /* r153: ادامهٔ قطعی */
       if (mode !== 'join' && i > 0 && JB_ITEM.test(l) && JB_ITEM.test(ls[i - 1]) && !JB_ITEM.test(nx) && !(ref >= 40 && l.length >= ref * 0.85)) { out += l + '\n'; return; }   /* آیتم آخر فهرست به سطر بعدی نچسبد (T-19) */
-      brk = mode === 'line' || (mode !== 'join' && (JB_HD.test(l) || JB_HD.test(nx) || !joinable(l, nx, ref >= 40 && l.length < ref * 0.45 && !fr[i], ref >= 40 && l.length >= ref * 0.85)));
+      brk = mode === 'line' || (mode !== 'join' && (JB_HD.test(l) || JB_HD.test(nx) || !joinable(l, nx, ref >= 40 && l.length < ref * 0.45 && !fr[i], ref >= 40 && l.length >= ref * 0.85))) || (mode === 'join' && (hdF[i] || (hdF[i + 1] && JB_END.test(l))));   /* r274: شکست پس از عنوان، و پیش از آن اگر سطرِ پیشین جمله را بسته باشد */
       out += l + (brk ? '\n' : ' ');
     });
     return out.trim().replace(/\u001f+/g, '، ');
@@ -10572,13 +10588,13 @@ function chunkAt(i, lim){
       q = { t: t[j], s: paceSpeed(t[j]) * (sents[i + j].po && sents[i + j].hb === 2 && adRef() ? (poV2() && poLast(i + j) ? 0.92 : 0.95) : 1), g: (function(){ var v = pauseMs(i + j, true) / 1000 / Math.pow(rb, 0.6); return Math.max(0.08, Math.min(v > 1.5 && poRestAt(i + j) ? 8 : 1.5, v)); })() };   /* r240 (A05): استراحت شعر (poRestAt) تا ۸ث؛ بقیه همان سقف ۱٫۵ث */ ep = emoPar(i + j); pd = proPD(i + j); if (pd) { q.pt = pd[0]; q.db = pd[1]; }
       mo = window.PZM ? PZM.end(sents[i + j], sents[i + j + 1], sents[i + j].po && poV2() && adRef()) : null; if (mo !== null) { q.g = Math.max(0, Math.min(8, mo / 1000 / Math.pow(rb, 0.6))); ep = null; }   /* r150: مکث دستی؛ مقدار کاربر بر مکث احساسی مقدم است */
       if (ep) { if (ep.ns != null) q.n = ep.ns; if (ep.nw != null) q.w = ep.nw; if (ep.pad != null) q.g = Math.max(q.g, ep.pad); if (ep.ls != null && emoSpdOn()) q.s = Math.min(1.5, Math.round(q.s / ep.ls * 1000) / 1000); }   /* r212 (P10-F4B): ls = ضریب length_scale ⇒ سرعت = سرعت ÷ ls (غم ls>1 کندتر)؛ سقف ۱٫۵ مثل ساخت صدا؛ پیش از emoSplit تا همهٔ partها همین سرعت را بگیرند */
-      r = emoSplit(i + j, q) || (window.PZM ? PZM.inner(q, rb) : null) || poRhSplit(i + j, q);   /* r150: شکست در نقطه‌های مکث دستی درون‌جمله */
+      r = emoSplit(i + j, q) || (window.PZM ? PZM.inner(q, rb, sents[i + j].po) : null) || poRhSplit(i + j, q);   /* r150: شکست در نقطه‌های مکث دستی درون‌جمله */
       if (r) { sp = true; r.forEach(function(x){ if (pd && x.pt == null) { x.pt = pd[0]; x.db = pd[1]; } P.push(x); pm.push(j); }); } else { P.push(q); pm.push(j); }
     }
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r273 · 2026-12-12 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3 · hdrfz-v1 · txpg-v1 · pzx-v1 · ezp-v1', npBuild = '';
+  var APP_BUILD = 'html-r275 · 2026-12-12 · pzd-v1 · hdj-v2 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3 · hdrfz-v1 · txpg-v1 · pzx-v1 · ezp-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
