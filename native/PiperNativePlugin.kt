@@ -568,7 +568,7 @@ class PiperNativePlugin : Plugin() {
 
     @PluginMethod
     fun ping(call: PluginCall) {
-        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r43 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
+        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r44 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
     }
 
     @PluginMethod
@@ -2120,23 +2120,31 @@ class PiperNativePlugin : Plugin() {
                 } else if (now - hpAt > 3000 && t.playState == AudioTrack.PLAYSTATE_PLAYING) throw IllegalStateException("stall")
                 return true
             }
+            fun startPlay() {   // kt-r44: شروع/ازسرگیری پخش؛ underrunهای ثبت‌شده در حالت ایستاده (تخلیهٔ بافر) شمرده نمی‌شوند
+                if (android.os.Build.VERSION.SDK_INT >= 24) { try { lastU = t.underrunCount } catch (e: Throwable) {} }
+                try { t.play() } catch (e: Throwable) {}
+                needPlay = false; hpAt = android.os.SystemClock.elapsedRealtime()
+            }
             var step = Math.max(256, sr / 50)
             var zeros = ShortArray(step)
             var item = first
             while (true) {
                 cur = item
-                if (needPlay && item.gapMs > 0) { try { t.play() } catch (e: Throwable) {}; needPlay = false }   // سکوت مکث باید روی ترکِ در حال پخش نوشته شود
                 if (item.gapMs >= 2000) cks.addLast(Ck(written, -item.gapMs, 0.0))   // kt-r33 (P13): نقطهٔ بازرسی آغاز سکوت؛ رویداد playerGap وقتی سر پخش به آن برسد (نه هنگام نوشتن در بافر)
                 var g = item.gapMs.toLong() * sr / 1000L
+                val gPre = Math.min(g, (sr / 5).toLong())   // kt-r44: play() پس از پیش‌پرکردن ≈۲۰۰ms؛ شروع با بافر خالی underrun کاذب می‌ساخت
+                var gDone = 0L
                 while (g > 0) {   // سکوت میان تکه‌ها (مکث جمله/بند)
                     if (gen != plGen) return
+                    if (needPlay && gDone >= gPre) startPlay()   // سکوت مکث باید روی ترکِ در حال پخش نوشته شود
                     val n = Math.min(g, step.toLong()).toInt()
                     val w = t.write(zeros, 0, n)
                     if (w < 0) throw IllegalStateException("write $w")
                     if (w == 0) Thread.sleep(2)
-                    written += w; g -= w
+                    written += w; g -= w; gDone += w
                     pump(false)
                 }
+                if (needPlay && item.gapMs > 0) startPlay()
                 if (gen != plGen) return
                 val src = item.pcm.s
                 // r25 (P08-04/07): ضریب باقی‌مانده همراه آیتم می‌آید (مگر پس از صف‌شدن سرعت عوض شده باشد)؛ plRate هم هم‌گام می‌شود تا تعویض اشتباهِ «سرعت تکهٔ قبل» رخ ندهد
@@ -2149,7 +2157,7 @@ class PiperNativePlugin : Plugin() {
                 val tS = android.os.SystemClock.elapsedRealtime()
                 var out: ShortArray = preOut ?: Stretch.run(src, srcBase, rate, sr)
                 if (rate != 1f) { if (preOut != null) stPre++ else { stInline++; val dtS = android.os.SystemClock.elapsedRealtime() - tS; if (dtS > stMsMax) stMsMax = dtS } }
-                if (needPlay) { try { t.play() } catch (e: Throwable) {}; needPlay = false; hpAt = android.os.SystemClock.elapsedRealtime() }
+                val pre0 = Math.min(out.size, sr / 5)   // kt-r44: play() پس از نوشتن ≈۲۰۰ms (کمتر از ظرفیت فعال بافر ⇒ بی‌انسداد)
                 var pos = 0
                 hpAt = android.os.SystemClock.elapsedRealtime()   // r24: زمان محاسبهٔ WSOLA جزو «بی‌حرکتی» نیست
                 var lastMode = 0L
@@ -2200,6 +2208,7 @@ class PiperNativePlugin : Plugin() {
                             pend = stEx.submit(java.util.concurrent.Callable<ShortArray> { Stretch.run(src, ps, r2, sr) })
                         }
                     }
+                    if (needPlay && pos >= pre0) startPlay()
                     val n = Math.min(step, out.size - pos)
                     val w = t.write(out, pos, n)
                     if (w < 0) throw IllegalStateException("write $w")
@@ -2211,6 +2220,7 @@ class PiperNativePlugin : Plugin() {
                     }
                 }
                 pend?.cancel(true)
+                if (needPlay) startPlay()
                 if (android.os.Build.VERSION.SDK_INT >= 24) { val u = t.underrunCount; underruns += u - lastU; lastU = u }
                 var nx: PlItem? = takeNext()
                 var dHead = t.playbackHeadPosition
@@ -2231,6 +2241,8 @@ class PiperNativePlugin : Plugin() {
                     pump(true)   // r24: دُم آیتم (آخرین جمله) هم هایلایت شود پیش از playerEnd
                     // r166: بافر خالی شد ولی آیتم بعدی هنوز ساخته نشده: ترک را مکث می‌کنیم و جلسه را باز نگه می‌داریم (playerQueue همچنان queued=true می‌گیرد)
                     try { t.pause() } catch (e: Throwable) {}
+                    if (android.os.Build.VERSION.SDK_INT >= 24) lastU = t.underrunCount   // kt-r44: خالی‌شدن صف به‌دلیل کندیِ ساخت underrun پخش نیست؛ شمارش و رشد بافر نشود
+                    needPlay = true
                     val graceEnd = android.os.SystemClock.elapsedRealtime() + IDLE_GRACE_MS
                     while (nx == null && android.os.SystemClock.elapsedRealtime() < graceEnd) {
                         if (gen != plGen) return
@@ -2241,7 +2253,7 @@ class PiperNativePlugin : Plugin() {
                         if (closeIfIdle(gen)) { MediaBridge.svcLog(context, "pl-idle-end", null, "bg=" + uiBg + " u=" + underruns); emitPl("playerEnd", item.h); return }   // kt-r40
                         nx = takeNext()
                     }
-                    if (nx != null) { try { t.play() } catch (e: Throwable) {}; hpAt = android.os.SystemClock.elapsedRealtime() }
+                    if (nx != null) hpAt = android.os.SystemClock.elapsedRealtime()   // kt-r44: play() پس از پیش‌پر شدن بافر (بالا)
                 }
                 val nn = nx ?: return
                 if (nn.pcm.sr != sr) {   // P07-09: نرخ نمونه عوض شد (مثلاً HD) ⇒ پس از تخلیهٔ بافر، ترک تازه با نرخ جدید
@@ -2264,7 +2276,7 @@ class PiperNativePlugin : Plugin() {
                     try { oldT.pause(); oldT.flush(); oldT.release() } catch (e: Throwable) {}
                     if (afDuck) try { t.setVolume(0.3f) } catch (e: Throwable) {}
                     if (gen != plGen) return
-                    t.play()
+                    needPlay = true   // kt-r44: play() پس از پیش‌پر شدن بافر
                     base = t.playbackHeadPosition; written = 0L; lastU = 0; lastHp = -1L; hpAt = android.os.SystemClock.elapsedRealtime()
                     step = Math.max(256, sr / 50); zeros = ShortArray(step)
                 }
