@@ -3086,23 +3086,23 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       if (X && X.diag && typeof X.diag.nd === 'string') {   /* r17: وضعیت حذف‌نویز عصبی (idle = هنوز با سطح ۲/۳ ساخته نشده؛ بدون مورد) */
         var ndS = X.diag.nd;
         if (/^ok/.test(ndS)) add('o', B, 'حذف‌نویز عصبی (DPDFNet) فعال است', ndS);
-        else if (/^off:[^:]*: ?کند/.test(ndS)) add('i', B, 'حذف‌نویز عصبی برای سرعت این دستگاه کنار گذاشته شد', ndS.slice(4), 'مدل روی این گوشی کندتر از زمان واقعی است؛ فقط فیلتر کلاسیک اجرا می‌شود و نیازی به اقدام نیست.');
+        else if (/^off:[^:]*: ?کند/.test(ndS)) { var ndM = /(\d+)\s*ms[^\d]+(\d+)\s*ms/.exec(ndS), ndR = ndM && +ndM[2] > 0 ? +ndM[1] / +ndM[2] : 0, ndV = 0; try { ndV = +rtf() || 0; } catch (e) {} add('i', B, 'حذف‌نویز عصبی برای سرعت این دستگاه کنار گذاشته شد', ndS.slice(4), ndR > 0 && ndR < 1 ? 'مدل به‌تنهایی حدود ' + N(Math.round(ndR * 100) / 100) + '× زمان واقعی است (از پخش سریع‌تر)، اما کنار ساخت صدا' + (ndV ? ' (' + N(Math.round(ndV * 100) / 100) + '×)' : '') + ' ظرفیت پردازنده را تقریباً پر می‌کند؛ برای جلوگیری از گسست فقط فیلتر کلاسیک اجرا می‌شود و نیازی به اقدام نیست.' : 'مدل روی این گوشی کندتر از زمان واقعی است؛ فقط فیلتر کلاسیک اجرا می‌شود و نیازی به اقدام نیست.'); }
         else if (/^off/.test(ndS)) add('w', B, 'حذف‌نویز عصبی کار نکرد', ndS.slice(4), 'فقط فیلتر کلاسیک اجرا می‌شود؛ این متن را برای رفع خطا بفرستید.');
         else if (ndS === 'no-model') add('w', B, 'مدل حذف‌نویز عصبی داخل برنامه نیست', '', 'فایل assets/denoise/dpdfnet_baseline.onnx داخل APK نیست؛ بیلد را دوباره بگیرید. فعلاً فقط فیلتر کلاسیک اجرا می‌شود.');
       }
-      if (dbg && dbg.under) add('w', B, 'گسست پخش (مرورگر): ' + N(dbg.under) + ' بار');
+      if (dbg && dbg.under) { var ubg = dbg.underBg | 0, uep = dbg.ep | 0; add(uep >= 2 || ubg < dbg.under ? 'w' : 'i', B, 'گسست پخش (مرورگر): ' + N(dbg.under) + ' بار' + (uep ? ' در ' + N(uep) + ' رویداد' : '') + (ubg ? ' (' + N(ubg) + ' بار با صفحهٔ پنهان)' : ''), lastOf('tts-under'), 'پیش‌ساخت جمله‌ها هنگام فشار پردازنده/ساخت کند خودکار بیشتر می‌شود؛ تکرار زیاد یعنی پردازنده زیر فشار است: «کیفیت HD» را خاموش کنید یا گویندهٔ سبک‌تر را امتحان کنید.'); }
       if (HS.bad) add('w', B, 'ناظر سلامت صدا: ' + N(HS.bad) + ' تکهٔ مشکوک', N(HS.fixed) + ' اصلاح‌شده، ' + N(HS.kept) + ' بدون تغییر' + (HS.rp.length ? ' · آخرین: ' + hsFmt(HS.rp[HS.rp.length - 1]).slice(0, 160) : ''), 'جزئیات کامل زیر در «گزارش ناظر سلامت» است.');
       else if (HS.lN) add('o', B, 'ناظر سلامت صدا: تکهٔ مشکوکی نیست', N(HS.lN) + ' تکه بررسی شد');
       if (HS.lN >= 5 && HS.lO > 0) add(HS.lO * 4 >= HS.lN ? 'w' : 'i', B, 'بلندی ناهمگون: ' + N(HS.lO) + ' از ' + N(HS.lN) + ' تکه بیش از ۶ dB انحراف دارد', svOn('svLvl') ? N(HS.lG) + ' تکه تراز شد' : 'تراز بلندی خاموش است', svOn('svLvl') ? '' : 'در «ناظر هوشمند» تراز بلندی را روشن کنید.');
       if (SV.hlE) add('w', B, 'هم‌گامی هایلایت: ' + N(SV.hlE) + ' تکه تخمینی', N(SV.hlR) + ' تکه با مرز واقعی', 'هایلایت ممکن است کمی جلو/عقب بماند.');
       if (K['native-crash']) add('e', B, 'برنامه بار قبل ناگهان بسته شده (کرش بومی)', K['native-crash'].last, 'این گزارش را کپی و برای عیب‌یابی ارسال کنید.');
-      if (SV.prev) add(SV.prevI ? 'i' : 'w', B, SV.prevI ? 'بسته‌شدن برنامه در پس‌زمینهٔ بیکار' : 'خروج غیرمنتظره در اجرای قبل', SV.prev);
+      if (SV.prev) add(SV.prevI ? 'i' : 'w', B, SV.prevI ? (SV.prevT || 'بسته‌شدن برنامه در حالت بیکار') : 'خروج غیرمنتظره در اجرای قبل', SV.prev, SV.prevI ? 'کرش نیست؛ برنامه در حالت بیکار (بدون پخش و OCR) و با حافظهٔ سالم بسته شده، مثلاً با کشیدن از فهرست برنامه‌ها یا آزادسازی توسط اندروید.' : 'اگر تکرار شد، این گزارش را برای عیب‌یابی بفرستید.');
     });
     T(function(){
       if (SV.mem || SV.trN) add('w', B, 'فشار حافظه: ' + N(SV.mem || 0) + ' بار سبک‌سازی' + (SV.trN ? '، ' + N(SV.trN) + ' اعلان حافظهٔ سیستم' : ''), SV.memH ? 'حافظهٔ JS ≈ ' + N(SV.memH) + ' از ' + N(SV.memL) + ' مگابایت' : '', 'برنامه‌های پس‌زمینه را ببندید؛ سند را کوچک‌تر بخوانید.');
       if (X && X.cache) {
         var b = X.cache.bytes || 0, m = X.cache.max || 0, ht = +X.cache.hits || 0, tt = ht + (+X.cache.misses || 0);
-        add(m && b >= m * 0.9 ? 'w' : 'i', B, 'کش صوت: ' + pcFmt(b) + ' از ' + pcFmt(m), N(X.cache.files || 0) + ' جمله' + (tt ? ' · نرخ برخورد ' + N(Math.round(ht * 100 / tt)) + '٪' : '') + (X.cache.evicted ? ' · ' + N(X.cache.evicted) + ' جمله حذف شد' : ''), m && b >= m * 0.9 ? 'سقف کش را بالا ببرید یا پاک‌سازی کنید.' : '');
+        var cw = pcWarn(X.cache); add(cw.warn ? 'w' : 'i', B, 'کش صوت: ' + pcFmt(b) + ' از ' + pcFmt(m), N(X.cache.files || 0) + ' جمله' + (tt ? ' · نرخ برخورد ' + N(Math.round(ht * 100 / tt)) + '٪' : '') + (X.cache.evicted ? ' · ' + N(X.cache.evicted) + ' جمله حذف شد' : '') + (cw.near && !cw.warn ? ' · نزدیک سقف؛ با رسیدن به سقف حذف خودکار انجام می‌شود' : ''), cw.warn ? 'نرخ برخورد بالاست و جمله‌های مفید به‌دلیل سقف حذف می‌شوند؛ در «پیشرفته» سقف کش را بالا ببرید.' : '');
       }
     });
 
@@ -3110,10 +3110,12 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     T(function(){
       if (SV.txB) add('w', C, 'نگهبان متن: ' + N(SV.txB) + ' مورد مشکوک' + (svTxParts().length ? ' (' + svTxParts().join('، ') + ')' : ''), N(SV.txN) + ' تکه بررسی، ' + N(SV.txF) + ' بازمانده پیش از ساخت اصلاح شد' + (svTxParts(1).length ? ' (' + svTxParts(1).join('، ') + ')' : '') + (SV.txS ? ' · نمونه: …' + SV.txS + '…' : ''), 'متن آن بخش را در ویرایش اصلاح کنید.');
       else if (SV.txN) add('o', C, 'نگهبان متن: ' + N(SV.txN) + ' تکه بدون مشکل', SV.txF ? N(SV.txF) + ' بازمانده خودکار اصلاح شد' + (svTxParts(1).length ? ' (' + svTxParts(1).join('، ') + ')' : '') : '');
-      p = svTgParts();
+      p = svTgParts('w');
       if (p.length) add('w', C, 'باقی‌ماندهٔ مشکوک در جمله‌ها', p.join(' · '), 'نمونه‌ها و شمارهٔ صفحه‌ها در «ثبت‌های بخش متن» زیر است.');
+      p = svTgParts('i');
+      if (p.length) add('i', C, 'اعرابِ بی‌پایه در متن (پیش از گفتار حذف می‌شود)', p.join(' · '), 'نیازی به اقدام نیست؛ نمونه و کد نویسه در «ثبت‌های بخش متن» است.');
       n = K.numdrop && K.numdrop.n;
-      if (n) add('w', C, 'تکهٔ عددی/نمایه از گفتار حذف شد', K.numdrop.last, 'اگر آن عددها باید خوانده شوند، آن‌ها را با حروف بنویسید.');
+      if (n) add(+((/^\d+/.exec(K.numdrop.last) || [0])[0]) >= 40 ? 'w' : 'i', C, 'تکهٔ عددی/نمایه از گفتار حذف شد', K.numdrop.last, 'طبق طراحی است (رشتهٔ ≥۸رقمِ پیوسته مثل بارکد/شابک چسبیده خوانده نمی‌شود)؛ اگر عددی باید خوانده شود، آن را با حروف بنویسید.');
       if (SV.ocq) { q = Math.round(SV.ocq.r * 100 / SV.ocq.n); add(q >= 25 ? 'e' : q >= 10 ? 'w' : 'o', C, 'کیفیت متن: ' + N(q) + '٪ جمله‌ها مشکوک‌اند', N(SV.ocq.r) + ' از ' + N(SV.ocq.n), q >= 10 ? 'اسکن مجدد یا اصلاح دستی پیشنهاد می‌شود.' : ''); }
     });
     T(function(){
@@ -3636,12 +3638,12 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     dropped++; return false;
   }
   /* r166 (ناظر پاک‌سازی): تکهٔ نمایه/عددی (رشتهٔ ≥۸رقمیِ پیوسته و ≥۶۰٪ نویسه‌های غیرفاصله رقم/جداکننده) از متن قابل‌بازسازی نیست و گفتار را خراب می‌کند ← حذف؛ فقط شمارندهٔ ndrop (گزارش numdrop). تاریخ، ISBN، فهرست مطالب و عدد جدول (رقم‌های پیوستهٔ کوتاه) دست‌نخورده */
-  var ndrop = 0;
+  var ndrop = 0, ndSm = '', NDP = { o: null, p: {} };   /* r278 (pnd-v2): NDP = صفحه ← نمونهٔ تکهٔ عددیِ حذف‌شده (فقط برای گزارش) */
   function keepNum(o){
     var t = o.t; if (t.length < 8 || !/[0-9\u06F0-\u06F9\u0660-\u0669]{8}/.test(t)) return true;
     var z = t.replace(/\s/g, ''), d = (z.match(/[0-9\u06F0-\u06F9\u0660-\u0669.,\u060C\u066B\u066C\-\u2013\u2014\/:;\u061B()]/g) || []).length;
     if (d < z.length * 0.6) return true;
-    ndrop++; return false;
+    ndrop++; ndSm = t.slice(0, 40); return false;
   }
   function fsOf(it){ return Math.abs(it.transform[3]) || Math.hypot(it.transform[0], it.transform[1]) || 10; }
   function rowSort(a){
@@ -4440,7 +4442,7 @@ var ocrSpell = (function(){
       } else fqC = null;
       var pfG = pfGet(pg);
       if (lite) { sg = JSON.stringify(O) + '|' + String(dictP || '').length + '|' + String(dictG || '').length + '|' + ocrFx.length + '|' + (fqC ? fqC.id : 0); if (!pmemo || pmemo.sg !== sg) pmemo = { sg: sg, m: [] }; pm = pmemo.m; }
-      dropped = 0; ndrop = 0;
+      dropped = 0; ndrop = 0; if (!pm || NDP.o !== pm) NDP = { o: pm || null, p: {} };
       var pre = new Array(pg.length);
       pg.forEach(function(t, i){                                  /* حافظهٔ هر صفحه: فقط صفحهٔ تغییرکرده دوباره نرمال و جمله‌بندی می‌شود */
         if (!inR(i + 1)) { pre[i] = []; return; }
@@ -4457,8 +4459,9 @@ var ocrSpell = (function(){
         if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
         s = tidy(s);
         var vm0 = vgEff(O, i + 1); if (vm0) s = vgPage(s, vm0);   /* ویرگول‌گذاری فوق‌تخصصی (R1..R10/N1..N7) هنگام استخراج */
-        var d0 = dropped, n0 = ndrop, paras = [];
+        var d0 = dropped, n0 = ndrop, paras = []; delete NDP.p[i + 1];
         s.split(/\n+/).forEach(function(par){ var ss = splitSentences(par); if (O.script) ss = ss.filter(keepScript); if (O.numdrop !== false) ss = ss.filter(keepNum); if (ss.length) paras.push(ss); });
+        if (ndrop > n0) NDP.p[i + 1] = ndSm;
         if (pm) pm[i] = { k: ky, p: paras, d: dropped - d0, n: ndrop - n0 };
         pre[i] = paras;
       });
@@ -4486,7 +4489,7 @@ var ocrSpell = (function(){
     };
   }
   var txw = null, txwLast = '', txwOk = 0;
-  function ndLog(n){ if (!(n > 0)) return; var m = n + ' تکهٔ عددی/نمایه (≥۸ رقم پیوسته) از گفتار حذف شد'; if (m === ndLast) return; ndLast = m; try { if (window.__elog) window.__elog.add('numdrop', m); } catch (e) {} }   /* r166: ثبت شمارندهٔ حذف تکهٔ عددی (بی‌صدا؛ فقط گزارش خطا) */
+  function ndLog(n){ if (!(n > 0)) return; var m = n + ' تکهٔ عددی/نمایه (≥۸ رقم پیوسته) از گفتار حذف شد'; try { var np = Object.keys(NDP.p).slice(0, 20); if (np.length) m += ' · صفحه‌ها: ' + np.join('، ') + ' · نمونه: …' + NDP.p[np[0]] + '…'; } catch (e) {} if (m === ndLast) return; ndLast = m; try { if (window.__elog) window.__elog.add('numdrop', m); } catch (e) {} }   /* r166: ثبت شمارندهٔ حذف تکهٔ عددی (بی‌صدا؛ فقط گزارش خطا) */
   var ndLast = '';
   function txwLog(m){ if (m === txwLast) return; txwLast = m; try { if (window.__elog) window.__elog.add('txw', m); } catch (e) {} }
   function txwGet(){
@@ -10597,7 +10600,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r277 · 2026-12-13 · plead-v1 · plex-v1 · pzd-v1 · hdj-v2 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3 · hdrfz-v1 · txpg-v1 · pzx-v1 · ezp-v1', npBuild = '';
+  var APP_BUILD = 'html-r278 · 2026-12-13 · pbgl-v1 · pexi-v2 · pcch-v1 · pnd-v2 · ptg-v5 · plead-v1 · plex-v1 · pzd-v1 · hdj-v2 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3 · hdrfz-v1 · txpg-v1 · pzx-v1 · ezp-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -11446,14 +11449,14 @@ function svTxScan(){
   var qd = 0, qpg = 0;   /* r175: عمق گیومهٔ باز میان جمله‌های هم‌صفحه؛ «...»ِ چندجمله‌ای هشدار کاذب نمی‌دهد */
   for (i = 0; i < sents.length; i++) {
     t = sents[i].text; if (typeof t !== 'string') continue;
-    if (sents[i].page !== qpg) { qpg = sents[i].page; qd = 0; }
-    if (t.indexOf('»') >= 0) { qi = t.search(/[«»]/); if (t.charAt(qi) === '»' && qd <= 0) hit('q', 1, sents[i]); }
+    if (sents[i].page !== qpg) { if (!(qd > 0 && qd <= 2 && +sents[i].page === +qpg + 1)) qd = 0; qpg = sents[i].page; }   /* r278 (ptg-v5): نقل‌قولِ باز در پایان صفحه تا صفحهٔ بعد ادامه دارد ⇒ هشدار کاذب نشود؛ فقط صفحهٔ متوالی و عمق ≤۲ */
+    if (t.indexOf('»') >= 0) { qi = t.search(/[«»]/); if (t.charAt(qi) === '»' && qd <= 0) hit('q', 1, sents[i], t.slice(Math.max(0, qi - 24), qi + 40)); }
     if (t.indexOf('«') >= 0 || t.indexOf('»') >= 0) { qd += (t.match(/«/g) || []).length - (t.match(/»/g) || []).length; if (qd < 0) qd = 0; }
     if (TG_CT.test(t)) hit('c', 1, sents[i]);
     if (TG_U.test(t)) hit('u', 1, sents[i]);   /* r270: نامرئی/جهت‌نمای بازمانده؛ استخراج آن‌ها را برمی‌دارد، پس بازمانده یعنی مسیر دور زده شده (ویرایش دستی/چسباندن) */
     if (TG_P.test(t)) hit('p', 1, sents[i]);
     if ((x = TG_R.exec(t))) hit('r', 1, sents[i], t.slice(Math.max(0, x.index - 12), x.index + x[0].length + 12));   /* r271: واژهٔ فارسی هرگز ۴ نویسهٔ یکسان پیاپی ندارد ← کشیدگی یا لکهٔ OCR */
-    if (TG_H.test(t)) hit('h', 1, sents[i]);   /* r271: اعرابِ سرِ واژه/پس از فاصله = پایهٔ حرف افتاده */
+    if ((x = TG_H.exec(t))) hit('h', 1, sents[i], 'U+' + ('000' + t.charCodeAt(x.index + x[0].length - 1).toString(16).toUpperCase()).slice(-4) + ' · ' + t.slice(Math.max(0, x.index - 16), x.index + 24));   /* r278: نمونه حول خودِ مورد + کد نویسه */   /* r271: اعرابِ سرِ واژه/پس از فاصله = پایهٔ حرف افتاده */
     if (/[\u0660-\u0669]/.test(t) && /[0-9\u06F0-\u06F9]/.test(t) || /[\u06F0-\u06F9]/.test(t) && /[0-9]/.test(t)) { wd = t.match(/[0-9\u0660-\u0669\u06F0-\u06F9]+/g) || []; for (k = 0, w = 0; k < wd.length; k++) if ((/[0-9]/.test(wd[k]) ? 1 : 0) + (/[\u0660-\u0669]/.test(wd[k]) ? 1 : 0) + (/[\u06F0-\u06F9]/.test(wd[k]) ? 1 : 0) > 1) { if (!w) x = wd[k]; w++; } if (w) hit('k', w, sents[i], '«' + x + '» · ' + t.slice(0, 50)); }   /* r271: یک عدد با دو دستگاه رقم = کدگذاری مخلوط؛ نوعاً خطای OCR */
     if (i && !sents[i].po && t.length >= 12 && t === sents[i - 1].text && sents[i].page === sents[i - 1].page) hit('e', 1, sents[i]);   /* r271: جملهٔ ≥۱۲نویسه‌ای عیناً پیاپی = سطر دوبار خوانده/استخراج‌شده */
     if (TG_N8.test(t)) hit('n', 1, sents[i]);
@@ -11476,7 +11479,8 @@ function svTxScan(){
   SV.tgSig = sig;
   for (k in tg) if (tg[k]) { try { window.__elog.add('txguard', TG_NAMES[k] + ': ' + tg[k] + ' · صفحه‌ها: ' + pg[k].join('، ') + ' · نمونه: …' + sm[k] + '…'); } catch (e) {} }
 }
-function svTgParts(){ var o = [], k, tg = SV.tg; if (tg) for (k in tg) if (tg[k]) o.push(TG_NAMES[k] + ' ' + nf.format(tg[k])); return o; }
+var TG_INFO = { h: 1 };   /* r278 (ptg-v5): فقط اطلاع؛ stripHar پیش از ساخت صدا اعرابِ بی‌پایه را همیشه حذف می‌کند */
+function svTgParts(lv){ var o = [], k, tg = SV.tg; if (tg) for (k in tg) if (tg[k] && (!lv || (lv === 'i') === !!TG_INFO[k])) o.push(TG_NAMES[k] + ' ' + nf.format(tg[k])); return o; }
 function svHl(c, real, why){   /* ناظر هم‌گامی هایلایت (فقط شمارش): هر تکه یک‌بار؛ مرز واقعی بومی یا تخمین وزنی */
   if (c._svh != null) return;
   c._svh = real ? 1 : 0; if (real) SV.hlR++; else { SV.hlE++; svLog('hl-sync', 'تکهٔ ' + c.start + '–' + c.end + ' بدون مرز واقعی (' + (why || 'نامعلوم') + ')؛ تخمین وزنی با نرخ آموخته‌شده ' + (pCps ? nf.format(Math.round(pCps * 10) / 10) : 'نامعلوم') + ' نویسه بر ثانیه'); }
@@ -11554,13 +11558,20 @@ function svSes(){   /* ناظر خروج غیرمنتظره: ثبت مرحله/�
   var ph = playing ? 'play' : (ocrBusy ? 'ocr' : 'idle'), vis = document.hidden ? 0 : 1, now = Date.now(), h = SV.memH || 0;
   if (!svOn('svExit') || exiting) return;
   if (!SV.ses) { sset('svSes', '1'); SV.ses = true; }
-  if (ph !== SV.lp || vis !== SV.lv || Math.abs(h - SV.lh) >= 10 || now - SV.lw > 30000) { SV.lp = ph; SV.lv = vis; SV.lh = h; SV.lw = now; sset('svLast', ph + '|' + vis + '|' + h + '|' + now + '|' + idx); }
+  if (ph !== SV.lp || vis !== SV.lv || Math.abs(h - SV.lh) >= 10 || now - SV.lw > 30000) { SV.lp = ph; SV.lv = vis; SV.lh = h; SV.lw = now; sset('svLast', ph + '|' + vis + '|' + h + '|' + now + '|' + idx + '|' + (SV.memL || 0)); }
+}
+function svHide(){   /* r278 (pexi-v2): pagehide/freeze ⇒ وضعیت «پنهان» همان لحظه ثبت شود (کشیدن از فهرست برنامه‌ها تیک ۵ثانیه‌ای را منتظر نمی‌ماند) */
+  try {
+    if (!svOn('svExit') || exiting || !SV.ses) return;
+    sset('svLast', (playing ? 'play' : (ocrBusy ? 'ocr' : 'idle')) + '|0|' + (SV.memH || 0) + '|' + Date.now() + '|' + idx + '|' + (SV.memL || 0)); SV.lv = 0;
+  } catch (e) {}
 }
 function svBoot(){
-  var f = sget('svSes', ''), a = sget('svLast', '').split('|'), ph = a[0], w;
+  var f = sget('svSes', ''), a = sget('svLast', '').split('|'), ph = a[0], w, hl, hi;
   if (!svOn('svExit') || f !== '1' || a.length < 4) return;
   w = ph === 'play' ? 'پخش' : ph === 'ocr' ? 'OCR' : 'بیکار';
-  SV.prevI = ph === 'idle' && a[1] === '0'; SV.prev = 'جلسهٔ قبل بدون خروج عادی بسته شد (مرحله: ' + w + (a[1] === '0' ? '، در پس‌زمینه' : '') + '، حافظهٔ JS ≈ ' + nf.format(+a[2] || 0) + ' مگابایت، جملهٔ ' + nf.format(+a[4] || 0) + ')';
+  hl = +a[5] || SV.memL || 0; hi = hl > 0 && (+a[2] || 0) / hl >= 0.7;   /* r278 (pexi-v2): بیکار با حافظهٔ سالم = بستن عادی (کاربر/اندروید)، حتی اگر صفحه «دیده‌شده» ثبت شده باشد؛ حافظهٔ نزدیک سقف یا پخش/OCR نیمه‌کاره هشدار می‌ماند */
+  SV.prevI = ph === 'idle' && !hi; SV.prevT = SV.prevI ? 'بسته‌شدن برنامه در حالت بیکار' + (a[1] === '0' ? ' (پس‌زمینه)' : '') : ''; SV.prev = 'جلسهٔ قبل بدون خروج عادی بسته شد (مرحله: ' + w + (a[1] === '0' ? '، در پس‌زمینه' : '') + '، حافظهٔ JS ≈ ' + nf.format(+a[2] || 0) + ' مگابایت، جملهٔ ' + nf.format(+a[4] || 0) + ')';
   svLog('exit', SV.prev);   /* r180: بیکار+پس‌زمینه معمولاً بستن/آزادسازی توسط اندروید است، نه خرابی */
   if (ph === 'play' || ph === 'ocr') status('برنامه بار قبل هنگام ' + w + ' بدون خروج عادی بسته شد؛ جزئیات در «ناظر هوشمند» و گزارش خطا است.');
 }
@@ -11597,7 +11608,7 @@ function svRender(){
   base = svLive(); put = function(){ e.textContent = base.concat(ex).join('\n'); }; put();
   if (!npOK || !NP) return;
   try { if (NP.diag) NP.diag().then(function(r){ if (r && isFinite(r.underruns)) { ex.push('• لکنت پخش (underrun) بومی: ' + nf.format(r.underruns) + ' بار' + (isFinite(r.bufMs) ? '؛ بافر پخش ' + nf.format(r.bufMs) + ' میلی‌ثانیه' + (r.bufGrow ? ' (' + nf.format(r.bufGrow) + ' بار افزایش خودکار)' : '') : '') + '.'); put(); } if (r && isFinite(r.stPre) && (r.stPre + r.stInline) > 0) { ex.push('• کشش سرعت (WSOLA) در مرز تکه‌ها: ' + nf.format(r.stPre) + ' بار پیش‌محاسبه، ' + nf.format(r.stInline) + ' بار هم‌زمان با پخش (بیشینهٔ زمان ' + nf.format(r.stMsMax) + ' میلی‌ثانیه)؛ underrun هنگام شروع: ' + nf.format(r.underStart || 0) + '.'); put(); } if (r && typeof r.nd === 'string' && r.nd !== 'idle') { ex.push('• حذف‌نویز عصبی (DPDFNet): ' + r.nd); put(); } }).catch(function(){}); } catch (x) {}
-  try { if (NP.cacheInfo) NP.cacheInfo({ cached: true }).then(function(r){ var b = r.bytes || 0, m = r.max || 0; var ht = +r.hits || 0, tt = ht + (+r.misses || 0); ex.push('• ناظر کش صوت: ' + pcFmt(b) + ' از ' + pcFmt(m) + ' (' + nf.format(r.files || 0) + ' جمله)' + (tt ? '؛ نرخ برخورد ' + nf.format(Math.round(ht * 100 / tt)) + '٪ (' + nf.format(ht) + ' از ' + nf.format(tt) + ' جمله از شروع برنامه)' : '') + (r.evicted ? '؛ ' + nf.format(r.evicted) + ' جمله به‌دلیل سقف حذف شد' : '') + (m && b >= m * 0.9 ? ' ← نزدیک سقف؛ در «پیشرفته» سقف را بالا ببرید یا پاک‌سازی کنید' : '') + '.'); put(); }).catch(function(){}); } catch (x) {}
+  try { if (NP.cacheInfo) NP.cacheInfo({ cached: true }).then(function(r){ var b = r.bytes || 0, m = r.max || 0; var ht = +r.hits || 0, tt = ht + (+r.misses || 0); ex.push('• ناظر کش صوت: ' + pcFmt(b) + ' از ' + pcFmt(m) + ' (' + nf.format(r.files || 0) + ' جمله)' + (tt ? '؛ نرخ برخورد ' + nf.format(Math.round(ht * 100 / tt)) + '٪ (' + nf.format(ht) + ' از ' + nf.format(tt) + ' جمله از شروع برنامه)' : '') + (r.evicted ? '؛ ' + nf.format(r.evicted) + ' جمله به‌دلیل سقف حذف شد' : '') + (m && b >= m * 0.9 ? (pcWarn(r).warn ? ' ← نرخ برخورد بالاست و جمله‌ها حذف می‌شوند؛ در «پیشرفته» سقف را بالا ببرید' : ' ← نزدیک سقف؛ حذف خودکار انجام می‌شود و اقدامی لازم نیست') : '') + '.'); put(); }).catch(function(){}); } catch (x) {}
 }
 function hsRec(o){   /* r160: ثبت فشردهٔ رویداد برای «گزارش ناظر سلامت صدا»؛ سقف ۱۲، فقط مقدارهای ساده، فقط در حافظه */
   try { o.t = new Date().toTimeString().slice(0, 8); HS.rp.push(o); if (HS.rp.length > 12) HS.rp.shift(); } catch (e) {}
@@ -12047,7 +12058,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     if (ni >= sents.length || (sents[c.end].pe && !npPlay)) return;   /* بومی: مکث پاراگراف با gapMs در صف می‌آید؛ نیازی به توقف نیست */
     var nc = planChunk(ni, false, c.text.length), el = audio === audioA ? audioB : audioA, n = { c: nc, el: el, my: my, url: '', b: 1 };
     nxt = n;
-    prefetchPiper(nc.end + 1, rtf() > 0.7 ? 2 : 1, nc.text.length);
+    prefetchPiper(nc.end + 1, Math.min(4, (rtf() > 0.7 ? 2 : 1) + bgAhead()), nc.text.length);
     piperAudio(nc).then(function(a){
       if (nxt !== n || my !== token || !playing) return;
       if (isNp(a.url)) {   /* پخش بومی: تکهٔ بعدی در صف بومی می‌رود تا بی‌وقفه و حتی با صفحهٔ خاموش ادامه یابد */
@@ -12091,19 +12102,42 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     cn++; lastLen = n.c.text.length; idx = n.c.start; mark(true);
     playNp(n.c, n.url, n.my, true);
   }
+  function bgNow(){   /* با صفحهٔ خاموش «نبض» بومی document.hidden را هر ~۱٫۵ث جفت hidden↔visible می‌کند؛ پس «پنهان» یعنی hidden همین لحظه، یا hidden/پرش ساختگی در ۱۲ث اخیر (__vs) */
+    try { if (document.hidden) return true; var V = window.__vs; return !!(V && ((V.hid > 0 && Date.now() - V.hid < 12000) || (V.flap && V.flap()))); } catch (e) { return false; }
+  }
+  /* r278 (pbgl-v1): شمارش گسست‌ها به‌صورت «رویداد» (گسست‌های ≤۶۰ث یک رویداد) و زمان آخرین گسست؛ برای عمق پیش‌ساخت و درجهٔ هشدار */
+  function underMark(){
+    var t = Date.now();
+    dbg.under++; dbg.underAt = t;
+    if (t - (dbg.epAt || 0) > 60000) dbg.ep = (dbg.ep || 0) + 1;
+    dbg.epAt = t;
+    if (bgNow()) dbg.underBg = (dbg.underBg || 0) + 1;
+  }
+  /* r278 (pbgl-v1): عمق پیش‌ساخت تطبیقی. هنگام فشار پردازنده، صفحهٔ پنهان، ساخت کندتر از پخش یا گسست در ۳ دقیقهٔ اخیر، یک تکهٔ بیشتر جلوتر ساخته می‌شود (سقف +۲، و عمق کل پیش‌ساخت حداکثر ۴ تکه؛ هر تکه ≤۴۵۰ نویسه). روی گوشی کم‌حافظه (≤۳ گیگ) سقف +۱ */
+  function bgAhead(){
+    var x = 0;
+    try {
+      if (bgNow()) x++;
+      if (typeof HUB !== 'undefined' && HUB && HUB.press && HUB.press() >= 1) x++;
+      if (rtf() > 0.95) x++;
+      if (dbg.underAt && Date.now() - dbg.underAt < 180000) x++;
+      if ((navigator.deviceMemory || 4) <= 3) x = Math.min(x, 1);
+    } catch (e) {}
+    return Math.min(2, x);
+  }
   /* r203: ثبت دلیل هر «گسست پخش» بومی (صف بومی خالی ماند) تا معلوم شود ساخت کند بوده، تکهٔ آماده صف نشده، یا برنامه‌ریزی نشده */
   function underLog(c0, n, how){
-    try { dgLog('tts-under', how + ': جمله ' + c0.start + '–' + c0.end + ' (' + c0.text.length + ' نویسه، پخش ' + Math.round((Date.now() - wdAt) / 1000) + 'ث) · تکهٔ بعد: ' + (n ? (n.q ? 'در صف بومی' : (n.h ? 'آماده ولی صف‌نشده' : 'در حال ساخت')) : 'برنامه‌ریزی‌نشده') + ' · rtf ' + (+rtf()).toFixed(2) + (document.hidden ? ' · پس‌زمینه' : '')); } catch (e) {}
+    try { dgLog('tts-under', how + ': جمله ' + c0.start + '–' + c0.end + ' (' + c0.text.length + ' نویسه، پخش ' + Math.round((Date.now() - wdAt) / 1000) + 'ث) · تکهٔ بعد: ' + (n ? (n.q ? 'در صف بومی' : (n.h ? 'آماده ولی صف‌نشده' : 'در حال ساخت')) : 'برنامه‌ریزی‌نشده') + ' · rtf ' + (+rtf()).toFixed(2) + (bgNow() ? ' · پس‌زمینه' : '')); } catch (e) {}
   }
   function npEnded(h){
     if (h !== npCur || !npCurC || npMy !== token || !playing) return;
     var n = nxt, c0 = npCurC, my0 = npMy;
     if (n && n.q && n.my === my0 && n.c.start === c0.end + 1) {   /* تکهٔ بعد در صف بومی است: شروعش را صبر کن (از پخش دوباره جلوگیری می‌کند)؛ اگر نیامد، ادامه بده */
-      n.wf = 1; n.go = function(){ if (!n.wf) return; n.wf = 0; if (npCur === h && npMy === token && playing) { dbg.under++; underLog(c0, n, 'شروع تکهٔ صف‌شده نیامد'); idx = c0.end; gap(my0); } };
+      n.wf = 1; n.go = function(){ if (!n.wf) return; n.wf = 0; if (npCur === h && npMy === token && playing) { underMark(); underLog(c0, n, 'شروع تکهٔ صف‌شده نیامد'); idx = c0.end; gap(my0); } };
       setTimeout(n.go, pauseMs(c0.end) + 1500);
       return;
     }
-    dbg.under++; underLog(npCurC, n, 'صف بومی خالی شد');
+    underMark(); underLog(npCurC, n, 'صف بومی خالی شد');
     idx = npCurC.end;
     gap(npMy);
   }
@@ -12160,7 +12194,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     var firstOne = cn === 1;
     status('در حال آماده‌سازی صدا…');
     var t0 = Date.now(), tk = setInterval(function(){ if (my !== token || !playing) clearInterval(tk); else status('در حال آماده‌سازی صدا (' + nf.format(c.text.length) + ' نویسه)… ' + nf.format(Math.round((Date.now() - t0) / 1000)) + ' ثانیه'); }, 1000);
-    ensurePiper().then(function(){ var pf = piperAudio(c); prefetchPiper(c.end + 1, rtf() > 0.7 ? 3 : 2, c.text.length); return pf; }).then(function(a){
+    ensurePiper().then(function(){ var pf = piperAudio(c); prefetchPiper(c.end + 1, Math.min(4, (rtf() > 0.7 ? 3 : 2) + bgAhead()), c.text.length); return pf; }).then(function(a){
       /* اگر ساخت صدا کندتر از پخش است، قبل از شروع یک تکهٔ بعدی هم آماده می‌شود تا وسط خواندن کم‌تر مکث پیش بیاید */
       if (c.end + 1 < sents.length && !sents[c.end].pe && my === token && playing && ((firstOne && rtf() > 0.9) || gateNeed(c))) {
         return Promise.race([piperAudio(planChunk(c.end + 1, false, c.text.length)), new Promise(function(r){ setTimeout(r, 15000); })]).then(function(){ return a; }, function(){ return a; });
@@ -13873,6 +13907,11 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#phLex').checked = sget('phLex', '1') !== '0';
   $('#phLex').onchange = function(){ sset('phLex', this.checked ? '1' : '0'); changed(); analyze(); warmPiper(); };
   /* حافظهٔ نهان صدای بومی: نمایش حجم، سقف و پاک‌کردن */
+  /* r278 (pcch-v1): نزدیکِ سقف‌بودنِ کش حالت عادی است (با رسیدن به سقف حذف خودکار انجام می‌شود)؛ فقط وقتی حذف رخ می‌دهد و نرخ برخورد بالاست (کشِ مفید از دست می‌رود) هشدار است. نرخ برخورد پایین ⇒ بالا بردن سقف فایده‌ای ندارد */
+  function pcWarn(c){
+    var b = +c.bytes || 0, m = +c.max || 0, ht = +c.hits || 0, tt = ht + (+c.misses || 0), near = !!(m && b >= m * 0.9);
+    return { near: near, warn: near && (+c.evicted || 0) > 0 && tt >= 50 && ht / tt >= 0.25 };
+  }
   function pcFmt(b){ return b >= 1048576 ? nf.format(Math.round(b / 104857.6) / 10) + ' مگابایت' : nf.format(Math.max(0, Math.round(b / 1024))) + ' کیلوبایت'; }
   function pcRefresh(){
     var el = $('#pcInfo'); if (!el) return;
@@ -14926,6 +14965,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     })();
     var r = $('#svRef'); if (r) r.onclick = svRender;
     document.addEventListener('visibilitychange', svSes);
+    try { window.addEventListener('pagehide', svHide); document.addEventListener('freeze', svHide); } catch (e) {}   /* r278 (pexi-v2) */
     try {   /* onTrimMemory بومی: OcrNative.trim {level, freed} */
       var OP = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative;
       if (OP && OP.addListener) Promise.resolve(OP.addListener('trim', function(e){ svTrim(e && isFinite(e.level) ? +e.level : 0, !!(e && e.freed)); })).catch(function(){});
