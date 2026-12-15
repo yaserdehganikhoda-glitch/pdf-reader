@@ -1824,6 +1824,16 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="slist"><label class="chk"><input type="checkbox" id="poAll"><span class="st"><b>رفتار شعرخوان برای gyro و ganji هم (آزمایشی)</b><small>مکث‌های بیت، پایان‌بندی مصرع و ناظر وزن که اکنون فقط با ganji_adabi کار می‌کنند، برای gyro و ganji هم فعال می‌شود. اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="poDs"><span class="st"><b>فرهنگ تلفظ دیتاست ۲٫۱ (آزمایشی)</b><small>حدود ۳۵۰ واژهٔ حافظ و مولانا با اعراب یکسان در همهٔ رخدادهای دیتاست؛ فقط با گوینده‌های اعراب‌خوان و روی شعر، و نیازمند روشن بودن «واژه‌نامهٔ پایهٔ شعر». اگر خوانش بدتر شد تیک را بردارید.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="spGuardAll"><span class="st"><b>محافظت کل متن از اصلاح خودکار املا</b><small>برای سندی که شعر یا متن عربی/دعاست ولی خودکار تشخیص داده نمی‌شود: هیچ جایگزینی املا (غلط قطعی OCR، چسباندن/جداکردن واژه، املای OCR) روی هیچ سطری اعمال نمی‌شود؛ فهرست بازبینی «اصلاح / درست است» همچنان پیشنهاد می‌دهد. شعر و عربیِ تشخیص‌داده‌شده همیشه محافظت می‌شوند. ویرایشگر دستی (انتخاب صریح شما) از این تیک مستثناست.</small></span></label></div>
+<h4 class="svh">خوانش آرام و شمرده</h4>
+<div class="field">
+          <span class="flab">خوانش آرام و شمرده</span>
+          <select id="calmLvl" data-seg aria-label="خوانش آرام و شمرده">
+            <option value="0" data-short="خاموش" data-desc="سرعت و مکث جمله‌ها همان مقدار انتخابی خودتان است و هیچ کندی یا مکث اضافه‌ای افزوده نمی‌شود.">خاموش</option>
+            <option value="1" data-short="آرام" data-desc="همهٔ جمله‌های نثر حدود ۸٪ شمرده‌تر خوانده می‌شوند و مکث پایان جمله و ویرگول حدود ۱۲٪ بلندتر می‌شود (پیش‌فرض). سرعت انتخابی شما همچنان مبنا می‌ماند و مکث دستی «ناظر مکث» مقدم است. شعر دست‌نخورده می‌ماند.">آرام</option>
+            <option value="2" data-short="آرام‌تر" data-desc="حدود ۲۰٪ شمرده‌تر و مکث پایان جمله و ویرگول حدود ۳۰٪ بلندتر؛ مناسب گوش‌دادن در آرامش یا متن سنگین. شعر دست‌نخورده می‌ماند.">آرام‌تر</option>
+          </select>
+        </div>
+<div class="slist"><label class="chk"><input type="checkbox" id="calmFin" checked><span class="st"><b>محافظ واژهٔ پایان جمله</b><small>واژه‌های تک‌هجایی پایان جمله (بود، است، کرد، شد، رفت، داد …) در مدل صدا تند و گاهی نیمه‌خورده ساخته می‌شوند (اندازه‌گیری روی گویندهٔ gyro: حدود نیمِ همان واژه در وسط جمله). با این تیک واژهٔ آخر جدا و کمی کندتر ساخته می‌شود؛ پیش از آن مکثی بسیار کوتاه (حدود ۰٫۱ ثانیه) می‌افتد. فقط وقتی «خوانش آرام و شمرده» روشن است اثر دارد؛ اگر طبیعی نبود تیک را بردارید.</small></span></label></div>
 <h4 class="svh">پایداری و منابع</h4>
 <div class="slist"><label class="chk"><input type="checkbox" id="svMem" checked><span class="st"><b>ناظر حافظهٔ فعال</b><small>اگر حافظهٔ JS از ۷۰٪ سقف گذشت، حافظه‌های موقت و صفحه‌های دورِ رندرشده را آزاد می‌کند؛ به اعلان فشار حافظهٔ اندروید هم پاسخ می‌دهد.</small></span></label></div>
 <div class="slist"><label class="chk"><input type="checkbox" id="svMdl" checked><span class="st"><b>ناظر یکپارچگی مدل صدا</b><small>هش SHA-256 مدل صدای فعال را (حداکثر هر ۳ روز، هنگام بیکاری) با مرجع اولین بررسی می‌سنجد و در صورت خرابی فقط هشدار می‌دهد.</small></span></label></div>
@@ -10593,6 +10603,47 @@ function emoPartW(c, j, cps, more){   /* وزن جملهٔ j (نسبی به آغ
 window.emoVoiceK = function(id, v){ var o; try { o = JSON.parse(sget('emoVK', '{}')) || {}; } catch (e) { o = {}; } if (v > 0) o[id] = v; else delete o[id]; sset('emoVK', JSON.stringify(o)); changed(); return o; };
 window.emoAB = function(i, on){ if (i === undefined) { emoForce = null; changed(); return 'emoForce=null'; } emoForce = on ? 2 : 0; clearCache(); emoSeen = {}; start(i); return on ? 'بیانی' : 'بدون احساس'; };   /* A/B همان جمله: emoAB(i,0) سپس emoAB(i,1)؛ emoAB() بازنشانی */
 window.emoStat = function(){ var c = {}, t0 = performance.now(), i, e; for (i = 0; i < sents.length; i++) { e = emoTag(sents[i].text).e; c[e] = (c[e] || 0) + 1; } return { n: sents.length, counts: c, msPerSentence: sents.length ? +((performance.now() - t0) / sents.length).toFixed(3) : 0, cache: EMO_N, lvl: emoLvl(), voiceK: emoVK() }; };
+/* r280 (pcalm-v1): «خوانش آرام و شمرده» (درخواست کاربر) + «محافظ واژهٔ پایان جمله»؛ هر دو فقط در «ناظر هوشمند» تنظیم می‌شوند.
+   ① calmQ: سرعت جمله‌های غیرشعر ×۰٫۸۲ (آرام) یا ×۰٫۷۲ (آرام‌تر) و مکث پایان جمله ×۱٫۱۲ / ×۱٫۳۰ (سقف همان ۱٫۵ث). اندازه‌گیری روی مدل gyro (۲۰ جمله): ضریب ۰٫۹۰ فقط ۲٫۴٪ طولانی‌تر می‌کند (گرد شدن فریم‌ها)، ۰٫۸۲ حدود ۸٪ و ۰٫۷۲ حدود ۲۰٪. مبنا همان سرعت انتخابی کاربر است (زیر ۰٫۵۵ نمی‌رود)؛ مکث دستی PZM بعدتر همچنان مقدم است؛ شعر دست‌نخورده.
+   ② calmFin: واژهٔ تک‌هجایی پایان جمله (بود، است، کرد، شد، رفت…) در مدل gyro-medium حدود ۵۰–۶۰٪ کوتاه‌تر از همان واژه وسط جمله ساخته می‌شود و گاهی نیمه‌خورده است؛ اندازه‌گیری روی ۶۰ واژه (۳ پیشوند): ۱۹ واژه < ۰٫۱۸ث (بود ۰٫۰۵، است ۰٫۰۶؛ میانهٔ همهٔ واژه‌های پایانی ۰٫۲۲ث). این واژه‌ها با سازوکار parts (بدون تماس پل تازه) جدا و کمی کندتر (×۰٫۹۳ نسبت به سرعت جمله؛ در سطح «آرام» ≈۰٫۷۶) ساخته می‌شوند؛ تکهٔ «بود.» و «است.» در کش بومی بازاستفاده می‌شود. با emoSplit/PZM.inner/poRhSplit هم‌زمان نمی‌شود. */
+function calmLvl(){ var v = sget('calmLvl', '1'); return v === '2' ? 2 : v === '0' ? 0 : 1; }
+function calmFinOn(){ return calmLvl() > 0 && sget('calmFin', '1') !== '0'; }
+var CALM = { q: 0, f: 0, w: {} }, CALM_FIN = new Set('بود است برد او روز خورد آن شد من شب دوست کرد داد رفت زد کند دارد ما شود هست'.split(' ')),
+    CALM_RX = /^([\s\S]*?\S)\s+([\p{L}\u0640\u064B-\u0652\u200c]+)([.!؟?]+[\s»”"')\]]*)$/u;
+function calmQ(j, q){
+  var s = sents[j], lv = calmLvl(), f, m, v;
+  if (!lv || !s || s.po || (rsm && rsm.i === j)) return null;
+  f = lv === 2 ? 0.72 : 0.82; m = lv === 2 ? 1.3 : 1.12;
+  v = Math.round(q.s * f * 100) / 100; if (v < 0.55) v = Math.min(q.s, 0.55);
+  q.s = v; if (q.g < 1.5) q.g = Math.min(1.5, Math.round(q.g * m * 1000) / 1000);
+  CALM.q++; return null;
+}
+function calmSplit(q){   /* q = {t,s,g[,n,w]} ⇒ [پیش | واژهٔ پایانی] یا null */
+  var m = CALM_RX.exec(String(q.t)), c, a, mk;
+  if (!m) return null;
+  c = m[2].replace(/[\u0640\u064B-\u0652\u200c]/g, ''); if (!CALM_FIN.has(c)) return null;
+  a = m[1]; if ((a.match(/\p{L}+/gu) || []).length < 2) return null;
+  mk = function(t, sp, g){ var o = { t: t, s: sp, g: g }; if (q.n != null) o.n = q.n; if (q.w != null) o.w = q.w; return o; };
+  CALM.f++; CALM.w[c] = (CALM.w[c] || 0) + 1;
+  return [mk(a, q.s, 0), mk(m[2] + m[3], Math.max(0.4, Math.round(q.s * 0.93 * 100) / 100), q.g)];
+}
+function calmFin(j, q){
+  var s = sents[j];
+  if (!calmFinOn() || !s || s.po || s.cont || (rsm && rsm.i === j)) return null;
+  return calmSplit(q);
+}
+function calmInner(r, j){   /* پس از ساخت partها: ① مکث درون‌جمله (ویرگول) به همان نسبت شمرده‌تر (مگر مکث دستی کاربر)؛ ② واژهٔ پایانی partِ آخر هم محافظت می‌شود (جمله‌های ویرگول‌دار هم پایانِ تندِ «بود/است» دارند) */
+  var s = sents[j], lv = calmLvl(), m, k, c = window.PZM && PZM.get ? PZM.get() : null, x, L;
+  if (!lv || !s || s.po || !r || r.length < 1 || (rsm && rsm.i === j)) return r;
+  if (r.length > 1 && !(c && !c.d)) {   /* c.d = پیکربندی پیش‌فرض ناظر مکث؛ مقدار دستی کاربر قید سخت است */
+    m = lv === 2 ? 1.3 : 1.12;
+    for (k = 0; k < r.length - 1; k++) if (r[k].g > 0.05) r[k].g = Math.min(1.5, Math.round(r[k].g * m * 1000) / 1000);
+  }
+  if (calmFinOn() && !s.cont) { L = r[r.length - 1]; x = calmSplit(L); if (x) { r.pop(); r.push(x[0], x[1]); } }
+  return r;
+}
+if (typeof HUB !== 'undefined') { calmQ = HUB.wrap('calm', calmQ, null); calmFin = HUB.wrap('calm', calmFin, null); calmInner = HUB.wrap('calm', calmInner); }   /* نگهبان خطا (رفتار خنثی در خطا) */
+window.calmStat = function(){ return { lvl: calmLvl(), fin: calmFinOn(), slowed: CALM.q, finSplit: CALM.f, words: CALM.w }; };
 function chunkAt(i, lim){
     var rb = mRate(), e = i, len = sents[i].text.length;
     while (lim > 1 && !sents[e].pe && e + 1 < sents.length && sents[e + 1].page === sents[i].page && len + 1 + sents[e + 1].text.length <= lim) { e++; len += 1 + sents[e].text.length; }
@@ -10601,16 +10652,16 @@ function chunkAt(i, lim){
     if (rsm && rsm.i === i && t.length) { var rw = String(t[0]).split(/\s+/), rk = Math.floor(rsm.f * rw.length); if (rk > 0 && rk < rw.length - 1) t[0] = rw.slice(rk).join(' '); }   /* ادامه از واژهٔ ذخیره‌شده (فقط نخستین تکه) */
     var P = [], pm = [], sp = false, j, q, ep, r, mo, pd;
     for (j = 0; j < t.length; j++) {
-      q = { t: t[j], s: paceSpeed(t[j]) * (sents[i + j].po && sents[i + j].hb === 2 && adRef() ? (poV2() && poLast(i + j) ? 0.92 : 0.95) : 1), g: (function(){ var v = pauseMs(i + j, true) / 1000 / Math.pow(rb, 0.6); return Math.max(0.08, Math.min(v > 1.5 && poRestAt(i + j) ? 8 : 1.5, v)); })() };   /* r240 (A05): استراحت شعر (poRestAt) تا ۸ث؛ بقیه همان سقف ۱٫۵ث */ ep = emoPar(i + j); pd = proPD(i + j); if (pd) { q.pt = pd[0]; q.db = pd[1]; }
+      q = { t: t[j], s: paceSpeed(t[j]) * (sents[i + j].po && sents[i + j].hb === 2 && adRef() ? (poV2() && poLast(i + j) ? 0.92 : 0.95) : 1), g: (function(){ var v = pauseMs(i + j, true) / 1000 / Math.pow(rb, 0.6); return Math.max(0.08, Math.min(v > 1.5 && poRestAt(i + j) ? 8 : 1.5, v)); })() };   /* r240 (A05): استراحت شعر (poRestAt) تا ۸ث؛ بقیه همان سقف ۱٫۵ث */ calmQ(i + j, q); ep = emoPar(i + j); pd = proPD(i + j); if (pd) { q.pt = pd[0]; q.db = pd[1]; }
       mo = window.PZM ? PZM.end(sents[i + j], sents[i + j + 1], sents[i + j].po && poV2() && adRef()) : null; if (mo !== null) { q.g = Math.max(0, Math.min(8, mo / 1000 / Math.pow(rb, 0.6))); ep = null; }   /* r150: مکث دستی؛ مقدار کاربر بر مکث احساسی مقدم است */
       if (ep) { if (ep.ns != null) q.n = ep.ns; if (ep.nw != null) q.w = ep.nw; if (ep.pad != null) q.g = Math.max(q.g, ep.pad); if (ep.ls != null && emoSpdOn()) q.s = Math.min(1.5, Math.round(q.s / ep.ls * 1000) / 1000); }   /* r212 (P10-F4B): ls = ضریب length_scale ⇒ سرعت = سرعت ÷ ls (غم ls>1 کندتر)؛ سقف ۱٫۵ مثل ساخت صدا؛ پیش از emoSplit تا همهٔ partها همین سرعت را بگیرند */
-      r = emoSplit(i + j, q) || (window.PZM ? PZM.inner(q, rb, sents[i + j].po) : null) || poRhSplit(i + j, q);   /* r150: شکست در نقطه‌های مکث دستی درون‌جمله */
+      r = emoSplit(i + j, q) || (window.PZM ? PZM.inner(q, rb, sents[i + j].po) : null) || poRhSplit(i + j, q) || calmFin(i + j, q); r = calmInner(r, i + j);   /* r150: شکست در نقطه‌های مکث دستی درون‌جمله */   /* r280 (pcalm-v1): محافظ واژهٔ پایان جمله */
       if (r) { sp = true; r.forEach(function(x){ if (pd && x.pt == null) { x.pt = pd[0]; x.db = pd[1]; } P.push(x); pm.push(j); }); } else { P.push(q); pm.push(j); }
     }
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r279 · 2026-12-13 · pbgl-v1 · pexi-v2 · pcch-v1 · pnd-v2 · ptg-v5 · plead-v1 · plex-v1 · pzd-v1 · hdj-v2 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3 · hdrfz-v1 · txpg-v1 · pzx-v1 · ezp-v1 · rdq-v1', npBuild = '';
+  var APP_BUILD = 'html-r280 · 2026-12-14 · pbgl-v1 · pexi-v2 · pcch-v1 · pnd-v2 · ptg-v5 · plead-v1 · plex-v1 · pzd-v1 · hdj-v2 · hub-v5 · pguard-v4 · pdbg-v1 · pmeter-v8 · pds-v1 · penj-v1 · pall-v1 · prhy-v1 · pgap-v1 · pbase-v4 · pvar-v1 · spell-v6 · errbox-v1 · hsfb-v1 · bnd-v1 · poem-v4 · pcol-v3 · prest-v2 · pdict-v1 · p16fix-v1 · psmart-v1 · pgs-v1 · psci-v1 · pdun-v1 · palh-v1 · whb-v1 · pnat-v1 · pgrd-v1 · pthm-v1 · pdpk-v1 · plock-v1 · plock-v2 · plock-v3 · pvs-v2 · pfix-v2 · txg-v3 · hdrfz-v1 · txpg-v1 · pzx-v1 · ezp-v1 · rdq-v1 · pcalm-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13862,6 +13913,8 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#emoLvl').onchange = function(){ sset('emoLvl', this.value); changed(); };
   $('#emoSpd').checked = sget('emoSpd', '1') !== '0';
   $('#emoSpd').onchange = function(){ sset('emoSpd', this.checked ? '1' : '0'); changed(); };
+  $('#calmLvl').value = ['0', '1', '2'].indexOf(sget('calmLvl', '1')) >= 0 ? sget('calmLvl', '1') : '1'; $('#calmLvl').onchange = function(){ sset('calmLvl', this.value); changed(); };   /* r280 (pcalm-v1) */
+  $('#calmFin').checked = sget('calmFin', '1') !== '0'; $('#calmFin').onchange = function(){ sset('calmFin', this.checked ? '1' : '0'); changed(); };
   $('#proLvl').value = ['0', '1', '2'].indexOf(sget('proLvl', '1')) >= 0 ? sget('proLvl', '1') : '1'; $('#proLvl').onchange = function(){ sset('proLvl', this.value); changed(); };   /* r230 */
   $('#poRh').checked = sget('poRh', '0') === '1'; $('#poRh').onchange = function(){ sset('poRh', this.checked ? '1' : '0'); changed(); };
   $('#poMt').checked = sget('poMt', '0') === '1'; $('#poMt').onchange = function(){ window.poMtOff = 0; window.poMtSlow = 0; sset('poMt', this.checked ? '1' : '0'); changed(); };
@@ -14996,7 +15049,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     [['wdTick', 'نگهبان پخش', 1500, 'بازیابی پخش'], ['kaSync', 'نگه‌داشتن بیدار (OCR/اسکن)', 4000, 'قفل بیدار ماندن'], ['hbT', 'ضربان OCR', 1000, 'دیده‌بان رندر OCR'], ['ktNative', 'ناظرهای بومی (AudioFocus، سرویس پیش‌زمینه، قفل بیدار، trim)', 0, 'فوکوس/سرویس/حافظه']].forEach(function(a){ HUB.reg(a[0], { cat: 'A', name: a[1], per: a[2], owns: a[3] }); });
     /* r248: خوانندهٔ وضعیت روشن/خاموش برای ردیف‌های فهرست‌فقط (فقط هنگام رندر گزارش خوانده می‌شود) */
     var sv1 = function(k){ return function(){ return svOn(k); }; }, sgOn = function(k){ return function(){ return sget(k, '1') !== '0'; }; }, sgOff = function(k){ return function(){ return sget(k, '0') === '1'; }; };
-    [['svTx', 'نگهبان خروجی متن', 'ثبت', sv1('svTx'), 1], ['svPz', 'ناظر مکث و سکوت', 'gap', sv1('svPz'), 1], ['svLvl', 'تراز بلندی', 'db', sv1('svLvl'), 1], ['nzOn', 'ناظر نویز', 'ns/nw', sgOn('nzOn'), 1], ['hsOn', 'ناظر سلامت صدا', 'ns/nw (ساخت مجدد)', sgOn('hsOn'), 1], ['svThm', 'ناظر دمای پخش', 'به‌تعویق کارهای پس‌زمینه', sv1('svThm'), 1], ['poMt', 'ناظر وزن شعر', 'کسرهٔ اضافه', sgOff('poMt'), 0], ['poEj', 'نرم‌سازی مکث پیوستگی', 'gap', sgOff('poEj'), 0], ['poRest', 'استراحت پایان غزل/صفحه', 'gap, bgm', sgOn('poRest'), 1], ['emo', 'احساس و زیر و بم (proPD/emoSplit)', 'ls/pad/pt/db'], ['poRh', 'شکست قافیه/ردیف مصرع (poRhSplit)', 'gap/speed', sgOff('poRh'), 0], ['poEnd', 'پایان مصرع (poemEnd)', 'متن'], ['poAll', 'رفتار شعرخوان برای همهٔ صداهای اعراب‌خوان', 'پروفایل شعر', sgOff('poAll'), 0], ['poDs', 'فرهنگ تلفظ دیتاست', 'واژه‌نامه', sgOff('poDs'), 0], ['poRowForce', 'استخراج سطری اجباری', 'استخراج', sgOff('poRowForce'), 0], ['spGuardAll', 'محافظت کل متن از املا', 'املا', sgOff('spGuardAll'), 0]].forEach(function(a){ HUB.reg(a[0], { cat: 'B', name: a[1], owns: a[2], st: a[3] || null, dflt: a[4] }); });
+    [['svTx', 'نگهبان خروجی متن', 'ثبت', sv1('svTx'), 1], ['svPz', 'ناظر مکث و سکوت', 'gap', sv1('svPz'), 1], ['svLvl', 'تراز بلندی', 'db', sv1('svLvl'), 1], ['nzOn', 'ناظر نویز', 'ns/nw', sgOn('nzOn'), 1], ['hsOn', 'ناظر سلامت صدا', 'ns/nw (ساخت مجدد)', sgOn('hsOn'), 1], ['svThm', 'ناظر دمای پخش', 'به‌تعویق کارهای پس‌زمینه', sv1('svThm'), 1], ['poMt', 'ناظر وزن شعر', 'کسرهٔ اضافه', sgOff('poMt'), 0], ['poEj', 'نرم‌سازی مکث پیوستگی', 'gap', sgOff('poEj'), 0], ['poRest', 'استراحت پایان غزل/صفحه', 'gap, bgm', sgOn('poRest'), 1], ['emo', 'احساس و زیر و بم (proPD/emoSplit)', 'ls/pad/pt/db'], ['calm', 'خوانش آرام و شمرده (سرعت، مکث، واژهٔ پایان جمله)', 'speed/gap/part', function(){ return calmLvl() > 0; }, 1], ['poRh', 'شکست قافیه/ردیف مصرع (poRhSplit)', 'gap/speed', sgOff('poRh'), 0], ['poEnd', 'پایان مصرع (poemEnd)', 'متن'], ['poAll', 'رفتار شعرخوان برای همهٔ صداهای اعراب‌خوان', 'پروفایل شعر', sgOff('poAll'), 0], ['poDs', 'فرهنگ تلفظ دیتاست', 'واژه‌نامه', sgOff('poDs'), 0], ['poRowForce', 'استخراج سطری اجباری', 'استخراج', sgOff('poRowForce'), 0], ['spGuardAll', 'محافظت کل متن از املا', 'املا', sgOff('spGuardAll'), 0]].forEach(function(a){ HUB.reg(a[0], { cat: 'B', name: a[1], owns: a[2], st: a[3] || null, dflt: a[4] }); });
     HUB.reg('manSync700', { cat: 'C', name: 'همگام‌سازی تمام‌صفحهٔ ویرایش دستی (۷۰۰ms فقط تمام‌صفحه؛ کاندید حذف)', per: 700, owns: 'UI' });
     var hb = $('#hubOn'); if (hb) { hb.checked = sget('hubOn', '1') !== '0'; hb.onchange = function(){ sset('hubOn', this.checked ? '1' : '0'); HUB.mode(this.checked); svRender(); }; }
     if (window.__perf) window.__perf.hub = HUB;
