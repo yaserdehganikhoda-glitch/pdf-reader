@@ -2444,6 +2444,8 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <input type="checkbox" id="oPause" checked>
 <input type="checkbox" id="oSpell" checked>
 <input type="checkbox" id="oSpellTL">
+<input type="checkbox" id="oVerb" checked>
+<input type="checkbox" id="oVerbB">
 <input type="checkbox" id="oSmart" checked>
 <input type="checkbox" id="fixHi" checked>
 <input type="checkbox" id="fixPro" checked>
@@ -3385,7 +3387,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
   /* ---------- text settings / OCR ---------- */
 /*@@TXW:A*/
   var O = { ln: 'auto', maxl: 260, script: true, ocr: 'auto' }, pdfDoc = null, rawItems = [], ocrPages = {}, ocrGeo = {}, ocrKey = '', need = [], ocrAll = false, dropped = 0, ocrBusy = false, ocrStop = false, ocrDirty = false, rawImg = [];
-  function opts(){ var g = function(i){ return $('#' + i); }; return { ln: g('lnMode').value, dots: g('oDots').checked, hdr: g('oHdr').checked, norm: g('oNorm').checked, script: g('oScript').checked, numdrop: g('oNumDrop') ? g('oNumDrop').checked : true, latin: g('oLatin').checked, pos: g('oPos').checked, cols: g('oCols').checked && g('oPos').checked, fix: g('oFix').checked, glue: g('oGlue').checked, spell: g('oSpell').checked, spellTL: g('oSpellTL').checked, smart: g('oSmart') ? g('oSmart').checked : false, pre: g('oPre') ? g('oPre').checked : true, smMn: smartSkip(), pause: g('oPause').checked, toc: g('oToc').checked, from: Math.max(0, +g('pgFrom').value || 0), to: Math.max(0, +g('pgTo').value || 0), maxl: +g('maxL').value, ocr: g('ocrMode').value, enc: g('encMode').value, vgA: g('oVg').checked ? g('oVgMode').value : '', vgAll: vgDoc.all || '', vgPg: vgDoc.pg || {}, spok: spOkSync() }; }
+  function opts(){ var g = function(i){ return $('#' + i); }; return { ln: g('lnMode').value, dots: g('oDots').checked, hdr: g('oHdr').checked, norm: g('oNorm').checked, script: g('oScript').checked, numdrop: g('oNumDrop') ? g('oNumDrop').checked : true, latin: g('oLatin').checked, pos: g('oPos').checked, cols: g('oCols').checked && g('oPos').checked, fix: g('oFix').checked, glue: g('oGlue').checked, spell: g('oSpell').checked, spellTL: g('oSpellTL').checked, verb: g('oVerb') ? g('oVerb').checked : true, verbB: g('oVerbB') ? g('oVerbB').checked : false, smart: g('oSmart') ? g('oSmart').checked : false, pre: g('oPre') ? g('oPre').checked : true, smMn: smartSkip(), pause: g('oPause').checked, toc: g('oToc').checked, from: Math.max(0, +g('pgFrom').value || 0), to: Math.max(0, +g('pgTo').value || 0), maxl: +g('maxL').value, ocr: g('ocrMode').value, enc: g('encMode').value, vgA: g('oVg').checked ? g('oVgMode').value : '', vgAll: vgDoc.all || '', vgPg: vgDoc.pg || {}, spok: spOkSync() }; }
   function optsFix(o){ if (o.from && o.to && o.from > o.to) { var x = o.from; o.from = o.to; o.to = x; } return o; }
   var CW = new Set('و در به از که این را با است برای آن یک تا هم بر یا هر شد می'.split(' '));
   function bad(t){
@@ -4354,9 +4356,9 @@ var ocrSpell = (function(){
         var hp = har[i + 1], ky = lite ? (ocrPages[i + 1] != null ? 1 : 0) + '|' + (hp ? JSON.stringify(hp) : '') + '|' + t : '', h = pm && pm[i];
         if (h && h.k === ky) { pre[i] = h.p; dropped += h.d; ndrop += h.n || 0; return; }
         t = smartPg(t, i, hp, fq, pfG);   /* r167 */
-        var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), hp);
-        if (O.norm && !hp) s = ocrKnownFix(s);   /* r166 (ناظر پاک‌سازی) */
-        if (O.glue && !hp) s = glueFix(s);
+        var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), hp || tlV(i + 1));   /* r210 */
+        if (O.norm && !hp && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
+        if (O.glue && !hp && !tlV(i + 1)) s = glueFix(s);   /* r209 */
         if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !hp) s = ocrSpell(s, fq);
         if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
         s = tidy(s);
@@ -4442,22 +4444,24 @@ var ocrSpell = (function(){
     O = optsFix(opts()); stopAll(); clearCache(); var har = ocrHarMap(), ed = ocrEdMap();
     var pg = pgPrep(n, function(p){ return ed[p]; });
     var fq = O.spell ? ocrSpell.freq(pg.filter(function(t, i){ return ocrPages[i + 1] != null || !!O.spellTL; })) : null;
-    var pgI = pg, q0, pfG = pfGet(pgI); pg = new Array(pgI.length);
+    var pgI = pg, q0, pfG = pfGet(pgI), vA = { n: 0, x: [] }; pg = new Array(pgI.length);
     for (q0 = 0; q0 < pgI.length; q0++) {
       if (q0 % 8 === 7) { status('پردازش متن: ' + nf.format(q0) + ' از ' + nf.format(pgI.length)); await new Promise(function(r){ setTimeout(r, 0); }); if (my !== procRun) return; }
       pg[q0] = (function(t, i){
       if (!inR(i + 1)) return '';
+      var t0 = t;
       t = smartPg(t, i, har[i + 1], fq, pfG);   /* r167 */
-      var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), har[i + 1]);
-      if (O.norm && !har[i + 1]) s = ocrKnownFix(s);   /* r166 (ناظر پاک‌سازی) */
-      if (O.glue && !har[i + 1]) s = glueFix(s);
+      var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), har[i + 1] || tlV(i + 1));   /* r210: اعرابِ لایهٔ متنی (آیه/دعا) حفظ می‌شود */
+      if (O.norm && !har[i + 1] && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
+      if (O.glue && !har[i + 1] && !tlV(i + 1)) s = glueFix(s);   /* r209 */
       if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !har[i + 1]) s = ocrSpell(s, fq);
         if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
       s = tidy(s);
+      if (O.verb && ocrPages[i + 1] == null) { var vd = verbDiff(t0, s); if (vd.length) { vA.n += vd.length; if (vA.x.length < 8) vA.x.push((i + 1) + ': ' + vd.slice(0, 3).join('، ')); } }   /* r209 */
       var vm1 = vgEff(O, i + 1); return vm1 ? vgPage(s, vm1) : s;
       })(pgI[q0], q0);
     }
-    ndrop = 0; build(pg); ndLog(ndrop); warmPiper(); if (lite) analyzeSkip(); else analyze(); ocrInfo();
+    ndrop = 0; build(pg); ndLog(ndrop); if (O.verb && vA.n) { try { if (window.__elog) window.__elog.add('verb', 'ممیز واژه‌ای: ' + vA.n + ' واژهٔ لایهٔ متنی با خروجی تفاوت دارد ← ' + vA.x.join(' | ')); } catch (e) {} }   /* r209 */ warmPiper(); if (lite) analyzeSkip(); else analyze(); ocrInfo();
     if (kp) { for (var i = 0; i < sents.length; i++) if (sents[i].page >= kp) { idx = i; break; } mark(true); }
   }
   var probeBad = [], padLoc = null, PADF = ['ocr/ort/ort.min.js', 'ocr/ort/ort-wasm-simd.wasm', 'ocr/paddle/PP-OCRv5_mobile_det.onnx', 'ocr/paddle/arabic_PP-OCRv5_mobile_rec.onnx', 'ocr/paddle/arabic_PP-OCRv5_mobile_rec_dict.txt'];
@@ -5912,18 +5916,27 @@ function jbWrapW(ls, old){
   /* متن یک صفحه دقیقاً مثل خط‌لولهٔ process (تا پیش از مرحلهٔ ویرگول)؛ برای اسکن */
   /* r167: «ویرایش هوشمند» هنگام استخراج (نه فقط با دکمه): همان مراحل manPolish روی دادهٔ خامِ هر صفحه، پیش از خط‌لولهٔ پاک‌سازی؛ از خام + تنظیمات مشتق می‌شود (ایدمپوتنت) و دادهٔ ذخیره‌شده را تغییر نمی‌دهد. صفحهٔ اعراب‌دار و دست‌ویرایش‌شده رد می‌شود؛ املا و ویرگول را خودِ خط‌لوله اعمال می‌کند (دوباره‌کاری نمی‌شود). */
   function pfGet(pg){ var L = null; return function(){ if (L === null) L = (O.smart && O.pre) ? pfCount(pg) : false; return L || null; }; }
+  /* r209: «وفاداری به متن» — روی صفحهٔ لایهٔ متنی فقط ردهٔ A/B؛ ردهٔ C (ocrKnownFix، glueFix، چسباندن پیشوندی) اجرا نمی‌شود؛ oVerbB: ردهٔ B (smartPg) هم خاموش = کاملاً verbatim */
+  function tlV(p){ return !!(O.verb && ocrPages[p] == null); }
+  function verbDiff(a, b){   /* r209: ممیز واژه‌ای (چندمجموعه‌ای)؛ ZWNJ/اعراب/کشیده/نشانه‌گذاری و ي/ك نادیده */
+    var k = function(t){ var m = new Map(); String(t).replace(/[\u200b-\u200d\u064B-\u0652\u0640]/g, '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').split(/[\s\u060C,.\u061B:!?\u061F\u2026\u00AB\u00BB()\[\]"'\-\u2013\u2014]+/).forEach(function(w){ if (w) m.set(w, (m.get(w) || 0) + 1); }); return m; };
+    var A = k(a), B = k(b), o = [];
+    A.forEach(function(n, w){ if (n > (B.get(w) || 0)) o.push(w); });
+    return o;
+  }
   function smartPg(t, i, hp, fq, pfG){
     if (!O.smart || hp || !t || (O.smMn && O.smMn[i + 1]) || (t.match(/[\u064E-\u0652]/g) || []).length >= 3) return t;
+    if (tlV(i + 1) && O.verbB) return t;   /* r209 */
     try {
-      var pf = O.pre && pfG ? pfG() : null;
+      var pf = O.pre && pfG && !tlV(i + 1) ? pfG() : null;   /* r209: پیشوندی ردهٔ C است */
       return manPolish(t, { norm: true, sp: true, spell: false, pun: true, com: false, dot: true, join: O.ln !== 'line', ts: true, har: 'none', pre: !!pf, pf: pf });
     } catch (e) { return t; }
   }
   function vgPgText(t, i, hp, fq, pfG){
     t = smartPg(t, i, hp, fq, pfG);
-    var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), hp);
-    if (O.norm && !hp) s = ocrKnownFix(s);   /* r166 (ناظر پاک‌سازی) */
-    if (O.glue && !hp) s = glueFix(s);
+    var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), hp || tlV(i + 1));   /* r210 */
+    if (O.norm && !hp && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
+    if (O.glue && !hp && !tlV(i + 1)) s = glueFix(s);   /* r209 */
     if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !hp) s = ocrSpell(s, fq);
     if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
     return tidy(s);
@@ -12918,7 +12931,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   } catch (e) {} }
 
   if (sget('maxLV', '') !== '2') { sset('o_maxL', '200'); sset('maxLV', '2'); }   /* سقف جمله ۲۰۰ (یک‌بار): جمله کمتر تکه می‌شود */
-  var TXH = { n: 0, p: 0 }, TXT_IDS = ['lnMode','oDots','oHdr','oNorm','oFix','oScript','oNumDrop','oPre','oLatin','oPos','oCols','maxL','pgFrom','pgTo','ocrMode','ocrQ','encMode','oGlue','oSpell','oSpellTL','oSmart','oPause','oToc','oVg','oVgMode'], TXT_DEF = {};
+  var TXH = { n: 0, p: 0 }, TXT_IDS = ['lnMode','oDots','oHdr','oNorm','oFix','oScript','oNumDrop','oPre','oLatin','oPos','oCols','maxL','pgFrom','pgTo','ocrMode','ocrQ','encMode','oGlue','oSpell','oSpellTL','oVerb','oVerbB','oSmart','oPause','oToc','oVg','oVgMode'], TXT_DEF = {};
   TXT_IDS.forEach(function(id){
     var e = $('#' + id), c = e.type === 'checkbox'; TXT_DEF[id] = c ? e.checked : e.value;
     var v = sget('o_' + id, null);
@@ -13565,7 +13578,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   Array.prototype.forEach.call(toolsEl.querySelectorAll('.tile,.tbanner'), function(b){ b.addEventListener('click', function(){ toolRun(b); }); });
 
   /* ---- نشانگر «تغییریافته» و بازنشانی هر بخش ---- */
-  var CFG_DEF = {"hsOn":true,"svMem":true,"svMdl":true,"svLvl":true,"svPz":true,"svExit":true,"svTx":true,"svThm":true,"vstyle":"natural","emoLvl":"0","nzNat":"2","vclean":"a","nzOn":true,"nzFix":"2","nzMdl":"baseline","vclarity":"2","gvOn":true,"nzMode":"auto","nzNs":"0.55","nzNw":"0.01","enh":true,"humPace":true,"smartPace":false,"phLex":true,"rate":"1","bgmOn":true,"bgmLvl":"60","allLangs":false,"pcLimit":"200","lnMode":"auto","maxL":"200","oPos":true,"oCols":true,"encMode":"auto","oDots":true,"oHdr":true,"oNorm":true,"oFix":true,"oScript":true,"oNumDrop":true,"oPre":true,"oLatin":true,"oGlue":true,"oToc":true,"oPause":true,"oSpell":true,"oSpellTL":false,"oSmart":true,"oVg":true,"oVgMode":"safe","ocrMode":"auto","ocrQ":"1","ocrGpu":true,"ocrDsk":true,"ocrLex":true,"ocrDn":false,"fixOn":true,"fixHi":true,"fixPro":true,"fixCite":true,"dictScope":"all","rFont":"vazir","rLh":"2.15","rAlign":"start","rFollow":"out","rFlPos":"center","rSmooth":"1","hlCol":"#f5b932","hlK":"m","hlS":"fill","hlG":"pulse"}, CFG_SEC = '.panel[data-panel="voice"] .grp, .panel[data-panel="voice"] details.acc, .panel[data-panel="text"] .grp, .panel[data-panel="text"] details.acc, .panel[data-panel="view"] .grp', chgQ = 0, cfgN = 0;
+  var CFG_DEF = {"hsOn":true,"svMem":true,"svMdl":true,"svLvl":true,"svPz":true,"svExit":true,"svTx":true,"svThm":true,"vstyle":"natural","emoLvl":"0","nzNat":"2","vclean":"a","nzOn":true,"nzFix":"2","nzMdl":"baseline","vclarity":"2","gvOn":true,"nzMode":"auto","nzNs":"0.55","nzNw":"0.01","enh":true,"humPace":true,"smartPace":false,"phLex":true,"rate":"1","bgmOn":true,"bgmLvl":"60","allLangs":false,"pcLimit":"200","lnMode":"auto","maxL":"200","oPos":true,"oCols":true,"encMode":"auto","oDots":true,"oHdr":true,"oNorm":true,"oFix":true,"oScript":true,"oNumDrop":true,"oPre":true,"oLatin":true,"oGlue":true,"oToc":true,"oPause":true,"oSpell":true,"oSpellTL":false,"oVerb":true,"oVerbB":false,"oSmart":true,"oVg":true,"oVgMode":"safe","ocrMode":"auto","ocrQ":"1","ocrGpu":true,"ocrDsk":true,"ocrLex":true,"ocrDn":false,"fixOn":true,"fixHi":true,"fixPro":true,"fixCite":true,"dictScope":"all","rFont":"vazir","rLh":"2.15","rAlign":"start","rFollow":"out","rFlPos":"center","rSmooth":"1","hlCol":"#f5b932","hlK":"m","hlS":"fill","hlG":"pulse"}, CFG_SEC = '.panel[data-panel="voice"] .grp, .panel[data-panel="voice"] details.acc, .panel[data-panel="text"] .grp, .panel[data-panel="text"] details.acc, .panel[data-panel="view"] .grp', chgQ = 0, cfgN = 0;
   Array.prototype.forEach.call(document.querySelectorAll(CFG_SEC), function(s){
     var h = s.tagName === 'DETAILS' ? s.querySelector('summary .stt b') : s.querySelector('h3'), pn = s.closest('.panel');
     if (!s.id) s.id = 'cs-' + (++cfgN);
@@ -13619,7 +13632,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
       if (after) after();
     }
     /* r147: مالکیت پارامترها — تنظیم‌های دستی صدا و متن از رابط حذف شدند؛ هر پارامتر به ناظر مربوطه سپرده شده و در هر اجرا روی مقدار ناظر (CFG_DEF) نگه داشته می‌شود. ناظر کیفیت: نویز، شفافیت، بهبود، نویز دقیق؛ ناظر مکث: ریتم انسانی؛ ناظر پاک‌سازی: گزینه‌های o؛ ناظر تصحیح گفتار: گزینه‌های fix و phLex؛ ناظر ساختار متن: سطربندی، کدگذاری، طول، ترتیب سطر */
-    var OWN = ['vclean', 'vclarity', 'enh', 'humPace', 'smartPace', 'oDots', 'oHdr', 'oNorm', 'oFix', 'oScript', 'oNumDrop', 'oPre', 'oLatin', 'oGlue', 'oToc', 'oPause', 'oSpell', 'oSpellTL', 'oSmart', 'oVg', 'oVgMode', 'fixOn', 'fixHi', 'fixPro', 'fixCite', 'phLex', 'lnMode', 'maxL', 'oPos', 'oCols', 'encMode'], ownN = 0;
+    var OWN = ['vclean', 'vclarity', 'enh', 'humPace', 'smartPace', 'oDots', 'oHdr', 'oNorm', 'oFix', 'oScript', 'oNumDrop', 'oPre', 'oLatin', 'oGlue', 'oToc', 'oPause', 'oSpell', 'oSpellTL', 'oVerb', 'oVerbB', 'oSmart', 'oVg', 'oVgMode', 'fixOn', 'fixHi', 'fixPro', 'fixCite', 'phLex', 'lnMode', 'maxL', 'oPos', 'oCols', 'encMode'], ownN = 0;
     function same(e, d){ if (e.type === 'checkbox') return e.checked === !!d; var a = String(e.value), b = String(d), x = parseFloat(a), y = parseFloat(b); return isFinite(x) && isFinite(y) && a.trim() !== '' ? Math.abs(x - y) < 1e-6 : a === b; }
     hold(function(){
       OWN.forEach(function(k){
