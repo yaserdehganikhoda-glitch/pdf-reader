@@ -64,6 +64,15 @@ async function run(path, cs){
   }
   console.log((bad2 ? 'FAIL' : 'OK') + ' دفتر اصلاحات: ' + tot + ' اجرا، ' + hunks + ' مورد ثبت‌شده، ' + bad2 + ' خطا');
 
+
+  /* رده‌بندی: فرم‌های نمایشی عربی، ي/ك، کشیده و اعراب «خودکار» می‌مانند؛ تغییر رقم یا بازنویسی نامشابه «پرخطر» */
+  { const { mainScript, fnSrc } = require('./txw-harness.js'), lines = mainScript(require('fs').readFileSync(NEW, 'utf8')).split('\n'), sb = {};
+    vm_run(lines.find(l => l.trim().startsWith('var LG_BASE =')) + '\n' + ['lgDig', 'lgSim', 'lgCan', 'lgTier'].map(n => fnSrc(lines, n)).join('\n') + '\nthis.lgTier=lgTier;', sb);
+    const C = [['sm', 'بينش', 'بینش', 'hi'], ['sm', 'صــﺮﻓا', 'صرفاً', 'hi'], ['sm', 'ﻣسيﺮ', 'مسیر', 'hi'], ['sm', 'طاهﺮی', 'طاهری', 'hi'], ['sm', 'تﻼشـــی', 'تلاشی', 'hi'], ['sm', 'اسﺖ.', 'است.', 'hi'],
+      ['sm', '١٣٩٨', '۱۳۹۸', 'hi'], ['sm', '۱۳۹۸', '۱۳۹۹', 'lo'], ['sm', 'سلام', 'خداحافظ', 'lo'], ['gl', 'در یافت', 'دریافت', 'mid'], ['cl', 'جمله‌ی', '', 'mid']];
+    let bt = 0; C.forEach(([st, f, o, want]) => { const got = sb.lgTier(st, f ? f.split(' ') : [], o ? o.split(' ') : [], ''); if (got !== want) { bt++; console.log('FAIL رده', st, f, '←', o, 'got', got, 'want', want); } });
+    console.log((bt ? 'FAIL' : 'OK') + ' رده‌بندی lgTier: ' + C.length + ' مورد، ' + bt + ' خطا'); if (bt) process.exit(1);
+  }
   /* فازینگ lgDiff: بازسازی دقیق b و کمینه‌بودن تعداد ویرایش (در برابر LCS با برنامه‌ریزی پویا) */
   { const { mainScript, fnSrc } = require('./txw-harness.js'), lines = mainScript(require('fs').readFileSync(NEW, 'utf8')).split('\n');
     const sb = {}; vm_run(['lgGreedy', 'lgMyers', 'lgDiff'].map(n => fnSrc(lines, n)).join('\n') + '\nthis.lgDiff=lgDiff;this.lgGreedy=lgGreedy;', sb);
