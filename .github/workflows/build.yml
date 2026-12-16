@@ -117,6 +117,16 @@ jobs:
         run: |
           sed -i "s#^\([[:space:]]*\)google()#\1google()\n\1maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }#" android/build.gradle
           grep -n "google()\|mavenCentral\|storage-download\|google-services" android/build.gradle || true
+      - name: Add Maven mirror to ALL Gradle projects (init script؛ classpath پلاگین capacitor-android را هم پوشش می‌دهد)
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          M="https://maven-central.storage-download.googleapis.com/maven2/"
+          printf '%s\n' \
+            "allprojects {" \
+            "  buildscript { repositories { maven { url '$M' } } }" \
+            "  repositories { maven { url '$M' } }" \
+            "}" > "$HOME/.gradle/init.d/mirror.gradle"
+          cat "$HOME/.gradle/init.d/mirror.gradle"
       - name: Check Maven access
         continue-on-error: true
         run: |
