@@ -2475,6 +2475,18 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           <p class="hint">«اسکن» فقط گزارش می‌دهد. «اسکن و اعمال» ویرگول‌ها را برای دامنهٔ انتخابی ثبت می‌کند (حتی اگر اعمال خودکار خاموش باشد)؛ «واگرد / خاموش» آخرین اعمال را برمی‌گرداند و اگر چیزی نبود، ویرگول‌گذاری آن دامنه را خاموش می‌کند. شعر، فهرست، نشانی و اعداد دست نمی‌خورند.</p>
         </div>
       </details>
+      <details class="acc" id="lgBox">
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></i><span class="stt"><b>دفتر اصلاحات صفحه</b><small>متن اصلی ← خروجی، با رده‌بندی اطمینان؛ فقط گزارش</small></span></summary>
+        <div class="in">
+          <div class="btnrow">
+            <button class="btn sm" id="lgGo" type="button">اصلاحات صفحهٔ جاری</button>
+            <button class="btn sm" id="lgOrig" type="button">متن اصلی صفحه</button>
+            <button class="btn sm" id="lgCopy" type="button">کپی</button>
+          </div>
+          <textarea id="lgOut" readonly rows="9" dir="auto" style="width:100%;margin-top:6px" aria-label="دفتر اصلاحات صفحه"></textarea>
+          <p class="hint">هر تغییر با مرحله‌اش ثبت می‌شود: «خودکار» = قطعی/یکنواخت‌سازی، «پیشنهادی» = حدس واژگانی یا حذف واژه، «پرخطر» = تغییر ارقام یا بازنویسی نامشابه. «متن اصلی صفحه» ورودی زنجیرهٔ اصلاح (پس از ترتیب‌دهی و حذف سرصفحه) است. این بخش هیچ متنی را تغییر نمی‌دهد.</p>
+        </div>
+      </details>
 </div>
 
 <script src="lib/pdf.min.js"></script>
@@ -3701,7 +3713,7 @@ window.ocrNatQuick = async function(){   /* r82: تنظیم خودکار سبک 
   for (i = 0; i < cs.length; i++) {
     if (thermal() >= 2 || headroom() >= 0.88) break;
     a = { tw: 768, b: 3, n: 3 }; for (k in cs[i]) a[k] = cs[i][k];
-    try { r = await P.bench(a); if (r && r.pxs) out.push({ cfg: cs[i], pxs: r.pxs, ep: r.ep }); } catch (e) { var em3 = String((e && e.message) || e); window.__elogR && window.__elogR('c723', 'r  await P.bench(a) if (r  r.pxs) : ' + em3.slice(0, 200)); if (/dlopen|OrtGetApiBase|UnsatisfiedLink|OrtEnvironment|NoClassDefFound/.test(em3)) { try { sset('ocrNatBad', APP_BUILD + '|' + em3.slice(0, 200) + '|' + Date.now()); } catch (x) {} break; } }
+    try { r = await P.bench(a); if (r && r.pxs) out.push({ cfg: cs[i], pxs: r.pxs, ep: r.ep }); } catch (e) { var em3 = String((e && e.message) || e); window.__elogR && window.__elogR('c723', 'r  await P.bench(a) if (r  r.pxs) : ' + em3.slice(0, 80)); if (/dlopen|OrtGetApiBase|UnsatisfiedLink|OrtEnvironment|NoClassDefFound/.test(em3)) { try { sset('ocrNatBad', APP_BUILD + '|' + em3.slice(0, 60) + '|' + Date.now()); } catch (x) {} break; } }
   }
   if (!out.length) return null;
   best = out.slice().sort(function(x, y){ return y.pxs - x.pxs; })[0];
@@ -3813,8 +3825,7 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
     };
   })();
   /* دیکشنری تکمیلی واژه‌های پرکاربرد (ADDW) و ترکیب‌های پیشوندی که OCR با فاصله می‌شکند: «در یافت» ← دریافت، «بر رسی» ← بررسی (CMPL) */
-  var ADDW = 'انتزاع انتظار انتقال انتقاد انتخاب انجام اندازه اندیشه انرژی انسانی انسجام انعطاف انگیزه اهمیت اهداف ایده ایجاد آرامش آزادی آگاهی آموزش آینده آفرینش ابعاد ابهام ابزار اتفاق اثبات اجتماع اجتماعی احتمال احساس احساسات احترام اخلاق ادبیات ادراک ارائه ارتباط ارزش ارزیابی ازدواج استدلال استعداد استقلال اساس اسطوره اشتیاق اصالت اصطلاح اصلاح اضطراب اطلاعات اعتماد اعتقاد اعتراض افزایش افسردگی اقدام اقتصاد اقتصادی امید امکان امنیت انقلاب بازتاب بازگشت بازخورد بازیابی بازسازی بازنگری بحران برابری برنامه برداشت برخورد برخوردار بررسی بنیاد بنیادین بنیان بهبود بهداشت بینش بیماری پاسخ پایان پایداری پدیده پذیرش پرسش پرداخت پژوهش پژوهشگر پشتیبانی پنهان پیام پیامد پیچیدگی پیدایش پیرامون پیشرفت پیشنهاد پیشینه پیشگیری پیوند پیوستگی تأثیر تأمل تأیید تبدیل تجربه تجزیه تحقیق تحلیل تحول تخیل تداوم ترجمه ترس ترکیب تصمیم تصویر تضاد تعادل تعالی تعامل تعریف تعلق تعهد تغییر تفاوت تفسیر تفکر تقابل تقلید تلاش تمرکز تمایل تمدن تناقض توازن توانایی توجه توسعه توضیح تولید تکامل تکرار ثبات ثروت جامعه جایگاه جدایی جریان جستجو جسم جهان جهت جوهر چالش چارچوب چگونگی حادثه حافظه حاشیه حالت حضور حقیقت حقوق حکایت حکمت حیات خاطره خاستگاه خردمندی خشم خلاقیت خودآگاهی خودشناسی خویشتن دانش درد درک درمان درون دریافت دریافتن دستاورد دشواری دغدغه دگرگونی دلیل دلهره دوران دوگانگی دیدگاه ذات ذهن ذهنی رابطه رشد رضایت رفتار رنج روان روانشناسی روایت روبرو روند رویا رویداد رویکرد رهایی زخم زمان زمینه زندگی زیست زیبایی سازگاری سازمان ساختار سرچشمه سرنوشت سطح سفر سکوت سلامت سنت سوگ سؤال شادی شباهت شجاعت شخصیت شرایط شعور شفا شفافیت شکاف شکست شناخت شهود صداقت صلح صمیمیت ضرورت ضعف طبیعت طبیعی عاطفه عاطفی عدالت عشق عقل علت علم عمق عمل عمومی عنصر عواطف غرور غریزه غم فاجعه فرایند فردیت فرهنگ فرصت فقدان فلسفه فهم قدرت قضاوت قلمرو کاستی کشمکش کمال کنش کنجکاوی کودکی کیفیت گذار گذشته گرایش گسست گفتگو گوهر لحظه لذت مبانی مبارزه متن مجموعه محیط مخاطب مداخله مرز مرگ مسئولیت مسیر مشارکت مشکل مطالعه معنا معنوی مفهوم مقاومت مقایسه مکان ملاحظه منبع منطق موجودیت موقعیت مواجهه موضوع مهارت میل نابرابری ناخودآگاه نشانه نظام نظریه نگرش نگرانی نیاز نیرو نتیجه هدف هراس هستی هنر هویت همدلی همبستگی واقعیت وابستگی واکنش وجدان وجود وحدت وضعیت ویژگی یادآوری یادگیری یگانگی فردی واحد اساسی عمیق متفاوت مشترک ضروری جمعی درونی بیرونی واقعی عینی منفی مثبت پیچیده ساده کامل مداوم موقت دائمی بسزایی سازماندهی فازی عبارتند متخاصم محروم رنجش پنجگانه غیرارادی آشکارند ناسازگارند';
-  var ADDZ = 'شناخته\u200cشده خود\u200cبه\u200cخود دست\u200cپاچگی';   /* r209: شکل نیم‌فاصله‌دار (addFw)؛ OCR بدون نیم‌فاصله می‌خواند و zwFix بازمی‌گرداند */
+  var ADDW = 'انتزاع انتظار انتقال انتقاد انتخاب انجام اندازه اندیشه انرژی انسانی انسجام انعطاف انگیزه اهمیت اهداف ایده ایجاد آرامش آزادی آگاهی آموزش آینده آفرینش ابعاد ابهام ابزار اتفاق اثبات اجتماع اجتماعی احتمال احساس احساسات احترام اخلاق ادبیات ادراک ارائه ارتباط ارزش ارزیابی ازدواج استدلال استعداد استقلال اساس اسطوره اشتیاق اصالت اصطلاح اصلاح اضطراب اطلاعات اعتماد اعتقاد اعتراض افزایش افسردگی اقدام اقتصاد اقتصادی امید امکان امنیت انقلاب بازتاب بازگشت بازخورد بازیابی بازسازی بازنگری بحران برابری برنامه برداشت برخورد برخوردار بررسی بنیاد بنیادین بنیان بهبود بهداشت بینش بیماری پاسخ پایان پایداری پدیده پذیرش پرسش پرداخت پژوهش پژوهشگر پشتیبانی پنهان پیام پیامد پیچیدگی پیدایش پیرامون پیشرفت پیشنهاد پیشینه پیشگیری پیوند پیوستگی تأثیر تأمل تأیید تبدیل تجربه تجزیه تحقیق تحلیل تحول تخیل تداوم ترجمه ترس ترکیب تصمیم تصویر تضاد تعادل تعالی تعامل تعریف تعلق تعهد تغییر تفاوت تفسیر تفکر تقابل تقلید تلاش تمرکز تمایل تمدن تناقض توازن توانایی توجه توسعه توضیح تولید تکامل تکرار ثبات ثروت جامعه جایگاه جدایی جریان جستجو جسم جهان جهت جوهر چالش چارچوب چگونگی حادثه حافظه حاشیه حالت حضور حقیقت حقوق حکایت حکمت حیات خاطره خاستگاه خردمندی خشم خلاقیت خودآگاهی خودشناسی خویشتن دانش درد درک درمان درون دریافت دریافتن دستاورد دشواری دغدغه دگرگونی دلیل دلهره دوران دوگانگی دیدگاه ذات ذهن ذهنی رابطه رشد رضایت رفتار رنج روان روانشناسی روایت روبرو روند رویا رویداد رویکرد رهایی زخم زمان زمینه زندگی زیست زیبایی سازگاری سازمان ساختار سرچشمه سرنوشت سطح سفر سکوت سلامت سنت سوگ سؤال شادی شباهت شجاعت شخصیت شرایط شعور شفا شفافیت شکاف شکست شناخت شهود صداقت صلح صمیمیت ضرورت ضعف طبیعت طبیعی عاطفه عاطفی عدالت عشق عقل علت علم عمق عمل عمومی عنصر عواطف غرور غریزه غم فاجعه فرایند فردیت فرهنگ فرصت فقدان فلسفه فهم قدرت قضاوت قلمرو کاستی کشمکش کمال کنش کنجکاوی کودکی کیفیت گذار گذشته گرایش گسست گفتگو گوهر لحظه لذت مبانی مبارزه متن مجموعه محیط مخاطب مداخله مرز مرگ مسئولیت مسیر مشارکت مشکل مطالعه معنا معنوی مفهوم مقاومت مقایسه مکان ملاحظه منبع منطق موجودیت موقعیت مواجهه موضوع مهارت میل نابرابری ناخودآگاه نشانه نظام نظریه نگرش نگرانی نیاز نیرو نتیجه هدف هراس هستی هنر هویت همدلی همبستگی واقعیت وابستگی واکنش وجدان وجود وحدت وضعیت ویژگی یادآوری یادگیری یگانگی فردی واحد اساسی عمیق متفاوت مشترک ضروری جمعی درونی بیرونی واقعی عینی منفی مثبت پیچیده ساده کامل مداوم موقت دائمی بسزایی';
   var CMPL = 'دریافت دریافتن درخواست درباره درجه درمان برخورد برخوردار بررسی برداشت برگشت برنامه برآورد بازگشت بازگو بازیابی بازخورد بازدید بازنویسی بازسازی بازنگری بازتاب فرایند فراگیر فراهم فراموش فراتر فروپاشی واکنش وابسته پیشنهاد پیشگیری پیشینه', CMPS = new Set(CMPL.split(' '));
   function cmpOK(w){ if (CMPS.has(w)) return true; var sf = ['ی', 'م', 'ید', 'ند', 'یم'], i; for (i = 0; i < sf.length; i++) if (w.length - sf[i].length >= 4 && w.endsWith(sf[i]) && CMPS.has(w.slice(0, -sf[i].length))) return true; return false; }
   /* r166 (ناظر پاک‌سازی): غلط‌های قطعی و تکرارشوندهٔ OCR (ممیزی «بینش»)؛ همه غیرواژه‌اند، مرز واژه دارند و به فرهنگ‌واژه نیاز ندارند. st اختیاری: شمارندهٔ st.known (گزارش «اصلاح کامل متن») */
@@ -3876,7 +3887,7 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
     var REST = 'این|آن|آنها|اینها|همه|هر|هم|همین|همان|یک|دو|سه|چند|چه|کدام|هیچ|خود|او|ما|شما|من|تو|ایشان|جای|طور|طوری|صورت|صورتی|حالی|حال|دلیل|علت|منظور|وسیله|طریق|بین|میان|سوی|سمت|پایان|عنوان|کنون|نظر|آنجا|اینجا';
     var REST2 = REST + '|مورد|اثر|طول|خصوص|نتیجه|واقع|عین|برابر|حین|مقابل|کنار|داخل|مسیر|ضمن|جریان|مدت|رابطه|قبال|جمله|قبیل|لحاظ|جهت|خاطر|جانب|سبب|دنبال|اساس|مبنای|خارج|راستای|حدود|علاوه', TAIL = 'این|آن|آنها|اینها|همین|همان|هم';
     var R1 = new RegExp(NB + '(برای|در|به|از|با|بر|تا|که)(' + REST2 + ')(?:(' + TAIL + '))?' + NE, 'gu');
-    var BM = { 'بخاطر': 'به خاطر', 'بعنوان': 'به عنوان', 'بجای': 'به جای', 'بنظر': 'به نظر', 'بعلاوه': 'به علاوه', 'بطور': 'به طور', 'بدلیل': 'به دلیل', 'بوسیله': 'به وسیله', 'بخصوص': 'به خصوص', 'بدنبال': 'به دنبال', 'بسبب': 'به سبب', 'بعلت': 'به علت', 'بسمت': 'به سمت', 'بسوی': 'به سوی', 'بوجود': 'به وجود', 'بمنظور': 'به منظور', 'بمحض': 'به محض' };
+    var BM = { 'بخاطر': 'به خاطر', 'بعنوان': 'به عنوان', 'بجای': 'به جای', 'بنظر': 'به نظر', 'بعلاوه': 'به علاوه', 'بطور': 'به طور', 'بدلیل': 'به دلیل', 'بوسیله': 'به وسیله', 'بخصوص': 'به خصوص', 'بدنبال': 'به دنبال', 'بسبب': 'به سبب', 'بعلت': 'به علت', 'بسمت': 'به سمت', 'بمنظور': 'به منظور', 'بمحض': 'به محض' };
     var RB = new RegExp(NB + '(و?)(' + Object.keys(BM).join('|') + ')' + NE, 'gu'),
         RK = new RegExp(NB + '(که)(در|از|به|با|برای|او|ما|اگر|چون|وقتی|نیز)' + NE, 'gu'),
         RV = new RegExp(NB + 'و(به|در|از|برای|این|آن|آنها|اینها|اگر|که|همه|همین|همان)' + NE, 'gu'),
@@ -3997,7 +4008,6 @@ var ocrSpell = (function(){
     BASE.split(' ').forEach(add); ADDW.split(' ').forEach(add); CMPL.split(' ').forEach(add);
     var fw = faText(), s0 = D.size; ST = { d0: s0, tok: 0, bad: 0, add: 0 };   /* r70: شمارندهٔ ساخت: tok=واژه‌های فایل، bad=ردشده با فیلتر نویسه، add=رشد خالص فرهنگ‌واژه */
     if (fw) fw.split(/[\s,;|،؛]+/).forEach(function(w){ var c = w.replace(/\u200c/g, ''); if (!c) return; ST.tok++; if (PLW.test(c)) addFw(w); else ST.bad++; });
-    ADDZ.split(' ').forEach(addFw);
     ST.add = D.size - s0;
     BRAND.split(' ').forEach(add);
     UW.forEach(function(w){ D.add(w); });
@@ -4335,6 +4345,13 @@ var ocrSpell = (function(){
       pg.forEach(function(t, q){ var p = q + 1, rp = []; if (d.pages && !d.pages[p]) return; vgPage(vgPgText(t, q, har[p], fq, pfG), d.mode, rp); if (rp.length) res[p] = vgSum(rp); });
       return res;
     };
+    H.ledger = function(d){                                     /* r212: دفتر اصلاحات یک صفحه؛ فقط گزارش */
+      var i, n = d.n;
+      if (d.dictP != null) { dictP = d.dictP; dictG = d.dictG || ''; parseDict(); }
+      for (i = 0; i < n; i++) if (!rawItems[i]) rawItems[i] = [];
+      O = d.O; ocrPages = d.ocr || {}; ocrEd = d.ed || {};
+      return lgPage(d.p, n, d.har || {}, ocrEd);
+    };
     H.items = function(d){ rawItems[d.p - 1] = d.its; if (d.img) rawImg[d.p] = true; };
     H.process = function(d){
       var i, n = d.n;
@@ -4358,13 +4375,7 @@ var ocrSpell = (function(){
         if (!inR(i + 1)) { pre[i] = []; return; }
         var hp = har[i + 1], ky = lite ? (ocrPages[i + 1] != null ? 1 : 0) + '|' + (hp ? JSON.stringify(hp) : '') + '|' + t : '', h = pm && pm[i];
         if (h && h.k === ky) { pre[i] = h.p; dropped += h.d; ndrop += h.n || 0; return; }
-        t = smartPg(t, i, hp, fq, pfG);   /* r167 */
-        var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : (tlV(i + 1) ? t : tocFx(t)), tlV(i + 1)), O.ln, tlV(i + 1) && O.verbB), hp || (tlV(i + 1) ? (O.verbB ? 2 : 1) : 0));   /* r210 */
-        if (O.norm && !hp && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
-        if (O.glue && !hp && !(tlV(i + 1) && O.verbB)) s = glueFix(s, tlV(i + 1));   /* r211 */
-        if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !hp) s = ocrSpell(s, fq);
-        if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
-        s = tidy(s);
+        var s = vgPgText(t, i, hp, fq, pfG);   /* r212: زنجیرهٔ واحد (پیش‌تر سه نسخهٔ جدا) */
         var vm0 = vgEff(O, i + 1); if (vm0) s = vgPage(s, vm0);   /* ویرگول‌گذاری فوق‌تخصصی (R1..R10/N1..N7) هنگام استخراج */
         var d0 = dropped, n0 = ndrop, paras = [];
         s.split(/\n+/).forEach(function(par){ var ss = splitSentences(par); if (O.script) ss = ss.filter(keepScript); if (O.numdrop !== false) ss = ss.filter(keepNum); if (ss.length) paras.push(ss); });
@@ -4453,13 +4464,7 @@ var ocrSpell = (function(){
       pg[q0] = (function(t, i){
       if (!inR(i + 1)) return '';
       var t0 = t;
-      t = smartPg(t, i, har[i + 1], fq, pfG);   /* r167 */
-      var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : (tlV(i + 1) ? t : tocFx(t)), tlV(i + 1)), O.ln, tlV(i + 1) && O.verbB), har[i + 1] || (tlV(i + 1) ? (O.verbB ? 2 : 1) : 0));   /* r210: اعرابِ لایهٔ متنی (آیه/دعا) حفظ می‌شود */
-      if (O.norm && !har[i + 1] && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
-      if (O.glue && !har[i + 1] && !(tlV(i + 1) && O.verbB)) s = glueFix(s, tlV(i + 1));   /* r211 */
-      if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !har[i + 1]) s = ocrSpell(s, fq);
-        if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
-      s = tidy(s);
+      var s = vgPgText(t, i, har[i + 1], fq, pfG);   /* r212 */
       if (O.verb && ocrPages[i + 1] == null) { var vd = verbDiff(t0, s); if (vd.length) { vA.n += vd.length; if (vA.x.length < 8) vA.x.push((i + 1) + ': ' + vd.slice(0, 3).join('، ')); } }   /* r209 */
       var vm1 = vgEff(O, i + 1); return vm1 ? vgPage(s, vm1) : s;
       })(pgI[q0], q0);
@@ -5935,17 +5940,117 @@ function jbWrapW(ls, old){
       return manPolish(t, { norm: true, sp: true, spell: false, pun: true, com: false, dot: true, join: O.ln !== 'line', ts: true, har: 'none', pre: !!pf, pf: pf, tl: tlV(i + 1) });   /* r211: tl = لایهٔ متنی در حالت وفاداری */
     } catch (e) { return t; }
   }
-  function vgPgText(t, i, hp, fq, pfG){
-    t = smartPg(t, i, hp, fq, pfG);
+  function vgPgText(t, i, hp, fq, pfG, snap){   /* r212: زنجیرهٔ واحد پاک‌سازی صفحه (Worker، processSync، اسکن ویرگول، دفتر اصلاحات)؛ snap فقط برای دفتر اصلاحات و بدون اثر بر خروجی */
+    t = smartPg(t, i, hp, fq, pfG); if (snap) snap('sm', t);
     var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : (tlV(i + 1) ? t : tocFx(t)), tlV(i + 1)), O.ln, tlV(i + 1) && O.verbB), hp || (tlV(i + 1) ? (O.verbB ? 2 : 1) : 0));   /* r210 */
+    if (snap) snap('cl', s);
     if (O.norm && !hp && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
+    if (snap) snap('kf', s);
     if (O.glue && !hp && !(tlV(i + 1) && O.verbB)) s = glueFix(s, tlV(i + 1));   /* r211 */
+    if (snap) snap('gl', s);
     if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !hp) s = ocrSpell(s, fq);
+    if (snap) snap('sp', s);
     if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
-    return tidy(s);
+    if (snap) snap('fx', s);
+    s = tidy(s); if (snap) snap('td', s);
+    return s;
   }
   function vgSum(rep){ var o = { a: 0, r: 0, ru: {}, ex: [] }; rep.forEach(function(x){ if (x.a) o.a++; else o.r++; o.ru[x.r] = (o.ru[x.r] || 0) + 1; if (o.ex.length < 3) o.ex.push(x.x); }); return o; }
 
+  /* ===== r212: دفتر اصلاحات (ledger) — ردیابی «ورودی ← خروجی» هر مرحله با رده‌بندی اطمینان؛ فقط گزارش، متنی تغییر نمی‌کند =====
+     hi = خودکار (قطعی/یکنواخت‌سازی)، mid = پیشنهادی (حدس واژگانی/حذف)، lo = پرخطر (عدد یا بازنویسی بزرگ) ← سیاست: حفظ متن اصلی. */
+  var LG_ST = { sm: 'ویرایش هوشمند', cl: 'پاک‌سازی و نویسه', kf: 'غلط قطعی OCR', gl: 'چسبیده/جدا', sp: 'املا', fx: 'اصلاح تأییدشده', td: 'یکدست‌سازی', vg: 'ویرگول' };
+  var LG_BASE = { sm: 'hi', cl: 'hi', kf: 'hi', gl: 'mid', sp: 'mid', fx: 'hi', td: 'hi', vg: 'hi' };
+  function lgTok(t){ return String(t).replace(/[\u001e\u001f]/g, ' ').split(/\s+/).filter(Boolean); }
+  function lgGreedy(a, b){   /* پشتیبان وقتی تعداد تفاوت‌ها از سقف Myers بیشتر شود: بازهمگام‌سازی حریصانه با پنجرهٔ K */
+    var h = [], i = 0, j = 0, n = a.length, m = b.length, K = 8, d, x, y, fx, fy;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { i++; j++; continue; }
+      fx = -1; fy = -1;
+      for (d = 1; d <= 2 * K && fx < 0; d++) for (x = 0; x <= d; x++) {
+        y = d - x;
+        if (x > K || y > K || i + x >= n || j + y >= m) continue;
+        if (a[i + x] === b[j + y] && (i + x + 1 >= n || j + y + 1 >= m || a[i + x + 1] === b[j + y + 1])) { fx = x; fy = y; break; }
+      }
+      if (fx < 0) { fx = Math.min(K, n - i); fy = Math.min(K, m - j); }
+      h.push({ i: i, f: a.slice(i, i + fx), t: b.slice(j, j + fy) }); i += fx; j += fy;
+    }
+    if (i < n || j < m) h.push({ i: i, f: a.slice(i), t: b.slice(j) });
+    return h;
+  }
+  function lgMyers(a, b, cap){   /* کمینهٔ ویرایش (Myers O(ND)) با سقف D؛ null اگر از سقف بگذرد */
+    var n = a.length, m = b.length, mx = Math.min(n + m, cap), V = new Int32Array(2 * mx + 3), off = mx + 1, tr = [], d, k, x, y, D = -1, ops = [], px, py, pk, v, h = [], i, j, cur;
+    for (d = 0; d <= mx && D < 0; d++) {
+      tr.push(V.slice());
+      for (k = -d; k <= d; k += 2) {
+        if (k === -d || (k !== d && V[off + k - 1] < V[off + k + 1])) x = V[off + k + 1]; else x = V[off + k - 1] + 1;
+        y = x - k;
+        while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+        V[off + k] = x;
+        if (x >= n && y >= m) { D = d; break; }
+      }
+    }
+    if (D < 0) return null;
+    x = n; y = m;
+    for (d = D; d >= 0; d--) {
+      v = tr[d]; k = x - y;
+      pk = (k === -d || (k !== d && v[off + k - 1] < v[off + k + 1])) ? k + 1 : k - 1;
+      px = v[off + pk]; py = px - pk;
+      while (x > px && y > py) { x--; y--; }
+      if (d > 0) { if (x === px) { ops.push('+' + (py)); } else { ops.push('-' + (px)); } }
+      x = px; y = py;
+    }
+    ops.reverse(); i = 0; j = 0; cur = null;
+    ops.forEach(function(o){
+      var q = +o.slice(1);
+      if (o.charAt(0) === '-') { while (i < q) { i++; j++; if (cur) { h.push(cur); cur = null; } } if (!cur) cur = { i: i, f: [], t: [] }; cur.f.push(a[i]); i++; }
+      else { while (j < q) { i++; j++; if (cur) { h.push(cur); cur = null; } } if (!cur) cur = { i: i, f: [], t: [] }; cur.t.push(b[j]); j++; }
+    });
+    if (cur) h.push(cur);
+    return h;
+  }
+  function lgDiff(a, b){   /* هانک‌های تفاوت دو آرایهٔ واژه؛ بخش‌های برابر + هانک‌ها همیشه b را بازمی‌سازند */
+    var n = a.length, m = b.length, p = 0, e = 0, r;
+    while (p < n && p < m && a[p] === b[p]) p++;
+    while (e < n - p && e < m - p && a[n - 1 - e] === b[m - 1 - e]) e++;
+    var A = a.slice(p, n - e), B = b.slice(p, m - e);
+    if (!A.length && !B.length) return [];
+    r = lgMyers(A, B, 700) || lgGreedy(A, B);
+    r.forEach(function(h){ h.i += p; });
+    return r;
+  }
+  function lgCan(t){ return String(t).replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/[\s\u200c\u200d\u064B-\u0652\u0640]/g, ''); }
+  function lgDig(t){ return String(t).replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/[^0-9]/g, ''); }
+  function lgSim(x, y){   /* شباهت ۰..۱ (لونشتاین)؛ واژه‌های بلند = ۱ تا هزینه‌ای نیاورد */
+    var m = x.length, n = y.length, p, q, i, j, c, t;
+    if (!m || !n) return 0; if (m > 48 || n > 48) return 1;
+    p = new Array(n + 1); q = new Array(n + 1); for (j = 0; j <= n; j++) p[j] = j;
+    for (i = 1; i <= m; i++) { q[0] = i; for (j = 1; j <= n; j++) { c = x.charCodeAt(i - 1) === y.charCodeAt(j - 1) ? 0 : 1; q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + c); } t = p; p = q; q = t; }
+    return 1 - p[n] / Math.max(m, n);
+  }
+  function lgTier(st, f, t, vm){
+    var base = LG_BASE[st] || 'mid', F = f.join(' '), T = t.join(' ');
+    if (st === 'vg' && vm === 'aggr') base = 'mid';
+    if (lgDig(F) !== lgDig(T)) return 'lo';                             /* هر تغییر در ارقام = پرخطر */
+    if (!t.length) { if (/\p{L}/u.test(F)) return f.length >= 3 ? 'lo' : 'mid'; return base; }   /* حذف واژه: حداقل پیشنهادی */
+    if (lgCan(F) === lgCan(T)) return base;                              /* فقط فاصله/نیم‌فاصله/اعراب/کشیده/شکل نویسه یا رقم */
+    if (f.length === 1 && t.length === 1 && lgSim(F, T) < 0.5) return 'lo';                      /* جایگزینیِ نامشابه */
+    return base;
+  }
+  function lgPage(p, n, har, ed){   /* دفتر اصلاحات یک صفحه؛ O/ocrPages/rawItems از حالت جاری (Worker: از پیام) */
+    var i = p - 1, pg = pgPrep(n, function(q){ return ed[q]; }), t = pg[i], fq = null, pfG, S = [['in', t]], vm, fin, k, a, b, hs, c = { hi: 0, mid: 0, lo: 0 }, st = {}, it = [], tot = 0;
+    if (t == null) return null;
+    if (O.spell) fq = ocrSpell.freq(pg.filter(function(x, q){ return ocrPages[q + 1] != null || !!O.spellTL; }));
+    pfG = pfGet(pg);
+    fin = vgPgText(t, i, har[p], fq, pfG, function(id, s){ S.push([id, s]); });
+    vm = vgEff(O, p); if (vm) { fin = vgPage(fin, vm); S.push(['vg', fin]); }
+    for (k = 1; k < S.length; k++) {
+      if (S[k][1] === S[k - 1][1]) continue;
+      a = lgTok(S[k - 1][1]); b = lgTok(S[k][1]); hs = lgDiff(a, b);
+      hs.forEach(function(h){ var tr = lgTier(S[k][0], h.f, h.t, vm); c[tr]++; st[S[k][0]] = (st[S[k][0]] || 0) + 1; tot++; if (it.length < 400) it.push({ s: S[k][0], t: tr, f: h.f.join(' '), o: h.t.join(' '), at: h.i }); });
+    }
+    return { p: p, orig: t, fin: fin, n: [lgTok(t).length, lgTok(fin).length], ln: [t.split('\n').length, fin.split('\n').length], c: c, st: st, it: it, more: tot - it.length, vm: vm || '' };
+  }
 /*@@TXW:/A*/
   /* r101: خارج از بستهٔ Worker متن (فقط رابط/OCR/صدا؛ توابع hoist می‌شوند و ترتیب اجرا تغییری نمی‌کند) */
   function numHeavy(t){ var s = String(t).replace(/\s/g, ''); return s.length > 0 && (s.match(/[0-9\u0660-\u0669\u06F0-\u06F9]/g) || []).length / s.length > 0.2; }
@@ -6015,7 +6120,7 @@ function jbWrapW(ls, old){
     (o.qa || (o.qa = [])).push(rr.q || 0); (o.q10 || (o.q10 = [])).push(rr.q10 || 0); o.ldN = (o.ldN || 0) + (rr.ld || 0); o.lw = (o.lw || 0) + (m.lexW || 0); o.lf = (o.lf || 0) + (m.lexF || 0); o.lu = (o.lu || 0) + (m.lexU || 0);   /* r65: شاخص‌های دقت */
   }
   function ocrPerfJson(){
-    var o = ocrPerf, n = o.n || 1, r = { ver: APP_BUILD, dict: (function(){ try { return window.dictStatus(); } catch (e) { return { on: false, err: String((e && e.message) || e).slice(0, 60) }; } })(), ep: o.ep, q: ($('#ocrQ') || {}).value || '', pages: o.n, ppm: o.n > 1 && o.t1 > o.t0 ? +(((o.n - 1) * 60000) / (o.t1 - o.t0)).toFixed(2) : null, pctOrient: Math.round(100 * o.c.orient / n), pctTile: Math.round(100 * o.c.tile / n), pctBeamLines: o.c.lines ? Math.round(100 * o.c.beam / o.c.lines) : 0, ms: {}, note: 'recDecode شامل beam؛ orient شامل det/rec عبورهای اضافه؛ hp = MB heap جاوااسکریپت Worker (در WebView ممکن نیست)؛ hpMain = heap ترد اصلی؛ rwait = انتظار مسیر برای رندر؛ renderTop = ۳ رندر کندتر؛ th = وضعیت حرارتی (۲+ = تروتل)؛ natChk = اعتبارسنجی WASM بومی (داخل total)؛ iv = فاصلهٔ پایان صفحهٔ قبل تا شروع صفحهٔ بعد در یک مسیر؛ post = پس‌پردازش ترد اصلی؛ pinit = ms راه‌اندازی Worker؛ timeouts[]: hid = ms پنهان، vis، th/hr = دما/headroom، hp = heap، st/lt = شمار استال/longtask، ln = مسیرها، pl = پخش؛ lanesPk = بیشینهٔ مسیرهای هم‌زمان OCR' };
+    var o = ocrPerf, n = o.n || 1, r = { ver: APP_BUILD, dict: (function(){ try { return window.dictStatus(); } catch (e) { return { on: false, err: String((e && e.message) || e).slice(0, 60) }; } })(), ep: o.ep, q: ($('#ocrQ') || {}).value || '', pages: o.n, ppm: o.n > 1 && o.t1 > o.t0 ? +(((o.n - 1) * 60000) / (o.t1 - o.t0)).toFixed(2) : null, pctOrient: Math.round(100 * o.c.orient / n), pctTile: Math.round(100 * o.c.tile / n), pctBeamLines: o.c.lines ? Math.round(100 * o.c.beam / o.c.lines) : 0, ms: {}, note: 'recDecode شامل beam؛ orient شامل det/rec عبورهای اضافه؛ hp = MB heap جاوااسکریپت Worker (در WebView ممکن نیست)؛ hpMain = heap ترد اصلی؛ rwait = انتظار مسیر برای رندر؛ renderTop = ۳ رندر کندتر؛ th = وضعیت حرارتی (۲+ = تروتل)؛ natChk = اعتبارسنجی WASM بومی (داخل total)؛ iv = فاصلهٔ پایان صفحهٔ قبل تا شروع صفحهٔ بعد در یک مسیر؛ post = پس‌پردازش ترد اصلی؛ pinit = ms راه‌اندازی Worker؛ timeouts[]: hid = ms پنهان، vis، th/hr = دما/headroom، hp = heap، st/lt = شمار استال/longtask، ln = مسیرها، pl = پخش' };
     Object.keys(o.k).forEach(function(x){ var a = o.k[x].slice().sort(function(p, q){ return p - q; }), c = a.length, sm = 0; a.forEach(function(v){ sm += v; }); r.ms[x] = { n: c, p50: a[c >> 1], p95: a[Math.min(c - 1, Math.floor(c * 0.95))], avg: Math.round(sm / c * 10) / 10, avgT: c >= 5 ? Math.round((sm - a[c - 1]) / (c - 1) * 10) / 10 : undefined }; });   /* avgT: میانگین بدون بزرگ‌ترین مقدار */
     r.timeouts = o.to || []; r.pinit = o.pi || [];
     try { var qa = o.qa || [], q1 = o.q10 || [], sm = function(a){ var t = 0; a.forEach(function(v){ t += v; }); return a.length ? t / a.length : 0; }; r.acc = { qAvg: +sm(qa).toFixed(1), qMin: qa.length ? Math.min.apply(null, qa) : 0, q10Avg: +sm(q1).toFixed(1), lowLines: o.ldN || 0, lowPct: o.c.lines ? +(100 * (o.ldN || 0) / o.c.lines).toFixed(1) : 0, lexWords: o.lw || 0, lexFixedPct: o.lw ? +(100 * (o.lf || 0) / o.lw).toFixed(1) : 0, lexUnknownPct: o.lw ? +(100 * (o.lu || 0) / o.lw).toFixed(1) : 0, p2n: o.p2n || 0, p2w: o.p2w || 0, binN: o.bn || 0, binW: o.bw || 0, lm: (sget('ocrLmP', '') || '1.0') + '/' + (sget('ocrLmN', '') || '-0.7'), orP: o.orP || 0, unk: Object.keys(o.us || {}).sort(function(a, b){ return o.us[b] - o.us[a]; }).slice(0, 40).map(function(k){ return k + ':' + o.us[k]; }) }; } catch (e) {}
@@ -6028,7 +6133,7 @@ function jbWrapW(ls, old){
       r.ppmClean = o.n > 1 && o.t1 > o.t0 && (o.t1 - o.t0) > ex2 + 1000 ? +(((o.n - 1) * 60000) / (o.t1 - o.t0 - ex2)).toFixed(2) : r.ppm;
     } catch (e) {}
     r.dev = { hc: navigator.hardwareConcurrency, dm: navigator.deviceMemory, ua: (navigator.userAgent || '').slice(0, 120) };
-    r.cool = o.cool || 0; r.tuned = sget('ocrNatTuned', ''); r.stalls = o.stalls || []; r.vis = o.vis || []; r.recH = +sget('ocrRecH', '48') || 48; r.gov = o.gov || []; r.dx = o.dx || null; r.i8 = { on: i8on() ? 1 : 0, have: i8Have, nrm: o.nrm || '', nrmw: o.nrmw || '', nc: o.nc | 0 }; r.gpuWhy = sget('ocrGpuWhy', ''); r.lanesEnd = (ocrLanes || []).filter(function(x){ return !x.dead; }).length; r.lanesPk = o.lp || 0; r.hpMain = mainHeap(); r.renderTop = o.rtop || []; r.thermNow = thermal(); r.thermMax = o.thMax; r.nat = { on: sget('ocrNat', '') !== '0' && !natBadNow() && !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative), req: sget('ocrNat', '') !== '0', calls: o.nc || 0, msAvg: o.nc ? Math.round(o.nms / o.nc) : 0, detCalls: o.ndc || 0, detMsAvg: o.ndc ? Math.round(o.ndms / o.ndc) : 0, infAvg: o.nc ? Math.round((o.nin || 0) / o.nc) : 0, detInfAvg: o.ndc ? Math.round((o.ndin || 0) / o.ndc) : 0, cfg: natCfg(), ov: { rEnc: o.nc ? Math.round((o.rEnc || 0) / o.nc) : 0, rDec: o.nc ? Math.round((o.rDec || 0) / o.nc) : 0, rBr: o.nc ? Math.round((o.nms - (o.nin || 0) - (o.rEnc || 0) - (o.rDec || 0)) / o.nc) : 0, dEnc: o.ndc ? Math.round((o.dEnc || 0) / o.ndc) : 0, dDec: o.ndc ? Math.round((o.dDec || 0) / o.ndc) : 0, dBr: o.ndc ? Math.round((o.ndms - (o.ndin || 0) - (o.dEnc || 0) - (o.dDec || 0)) / o.ndc) : 0 }, bad: sget('ocrNatBad', '') }; r.epEff = (r.nat.on && r.nat.calls) ? 'native:' + ((r.nat.cfg && r.nat.cfg.ep) || 'default') : r.ep; r.ort = !!(o.dx && Object.keys(o.dx).some(function(k){ return o.dx[k] && o.dx[k].ort; })); r.hrNow = headroom(); r.hrMax = o.hrMax; r.bigCores = bigCores(); r.lt = o.lt || []; r.pxs = o.t1 > o.t0 ? Math.round((o.wd || 0) * 1000 / (o.t1 - o.t0)) : null;
+    r.cool = o.cool || 0; r.tuned = sget('ocrNatTuned', ''); r.stalls = o.stalls || []; r.vis = o.vis || []; r.recH = +sget('ocrRecH', '48') || 48; r.gov = o.gov || []; r.dx = o.dx || null; r.i8 = { on: i8on() ? 1 : 0, have: i8Have, nrm: o.nrm || '', nrmw: o.nrmw || '', nc: o.nc | 0 }; r.gpuWhy = sget('ocrGpuWhy', ''); r.lanesEnd = (ocrLanes || []).filter(function(x){ return !x.dead; }).length; r.hpMain = mainHeap(); r.renderTop = o.rtop || []; r.thermNow = thermal(); r.thermMax = o.thMax; r.nat = { on: sget('ocrNat', '') !== '0' && !natBadNow() && !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative), req: sget('ocrNat', '') !== '0', calls: o.nc || 0, msAvg: o.nc ? Math.round(o.nms / o.nc) : 0, detCalls: o.ndc || 0, detMsAvg: o.ndc ? Math.round(o.ndms / o.ndc) : 0, infAvg: o.nc ? Math.round((o.nin || 0) / o.nc) : 0, detInfAvg: o.ndc ? Math.round((o.ndin || 0) / o.ndc) : 0, cfg: natCfg(), ov: { rEnc: o.nc ? Math.round((o.rEnc || 0) / o.nc) : 0, rDec: o.nc ? Math.round((o.rDec || 0) / o.nc) : 0, rBr: o.nc ? Math.round((o.nms - (o.nin || 0) - (o.rEnc || 0) - (o.rDec || 0)) / o.nc) : 0, dEnc: o.ndc ? Math.round((o.dEnc || 0) / o.ndc) : 0, dDec: o.ndc ? Math.round((o.dDec || 0) / o.ndc) : 0, dBr: o.ndc ? Math.round((o.ndms - (o.ndin || 0) - (o.dEnc || 0) - (o.dDec || 0)) / o.ndc) : 0 }, bad: sget('ocrNatBad', '') }; r.epEff = (r.nat.on && r.nat.calls) ? 'native:' + ((r.nat.cfg && r.nat.cfg.ep) || 'default') : r.ep; r.ort = !!(o.dx && Object.keys(o.dx).some(function(k){ return o.dx[k] && o.dx[k].ort; })); r.hrNow = headroom(); r.hrMax = o.hrMax; r.bigCores = bigCores(); r.lt = o.lt || []; r.pxs = o.t1 > o.t0 ? Math.round((o.wd || 0) * 1000 / (o.t1 - o.t0)) : null;
     r.gpuDx = { wgpu: !!navigator.gpu, coi: !!window.crossOriginIsolated, sab: typeof SharedArrayBuffer !== 'undefined', gpuBox: !!($('#ocrGpu') || {}).checked, gpuBad: !!sget('ocrGpuBad') };
     return JSON.stringify(r, null, 1);
   }
@@ -6551,7 +6656,7 @@ function jbWrapW(ls, old){
           try { o2.dispose(); } catch (e) {}
         }
         return o;
-      } catch (e) { P.natBad = String((e && e.message) || e).slice(0, 200); try { pr({ natBad: P.natBad }); } catch (x) {} return null; }
+      } catch (e) { P.natBad = String((e && e.message) || e).slice(0, 80); try { pr({ natBad: P.natBad }); } catch (x) {} return null; }
     }
     function natDense(d){
       var Bn = d.dims[0], Tn = d.dims[1], C = d.dims[2], K = 6, ix = new Uint16Array(d.idx), vl = new Float32Array(d.val), n = Bn * Tn * C, m = Bn * Tn, a, r, k;
@@ -6591,7 +6696,7 @@ function jbWrapW(ls, old){
           try { o2.dispose(); } catch (e) {}
         }
         return o;
-      } catch (e) { P.natBad = String((e && e.message) || e).slice(0, 200); try { pr({ natBad: P.natBad }); } catch (x) {} return null; }
+      } catch (e) { P.natBad = String((e && e.message) || e).slice(0, 80); try { pr({ natBad: P.natBad }); } catch (x) {} return null; }
     }
     async function runRec(g, w, h, S, pr, quiet){                           /* شناسایی دسته‌ای: خطوط به ترتیب عرض مرتب و در یک اجرا پردازش می‌شوند */
       var mnp, rb, th = P.rh || 48, n = S.length, ord = [], tws = new Array(n), cs, pc, al, ap, sb, sv, ch, i, j, k, bi, bb, bw, bh, tw, TW, B, T, tin, f, res, o, dm, Tn, C, d, lim, base, prev, sum, cnt, str, best, bv, v, t, c, x, y, Y, val, off, plane, done = 0, mxB, nlow;
@@ -7255,13 +7360,13 @@ function jbWrapW(ls, old){
       /* مسیر اول بی‌درنگ شروع می‌شود؛ مسیرهای بعدی (تا ۴، بسته به هسته/حافظه) هم‌زمان بالا می‌آیند و وارد کار می‌شوند */
       var hc = navigator.hardwareConcurrency || 4, dm = navigator.deviceMemory || 4, want = (opt.thr || playing) ? 1 : (hc >= 12 && dm >= 6 ? 3 : hc >= 6 && dm >= 3 ? 2 : 1), lp = [], xs = [], li;
       if (qv >= 3 || dm <= 3) want = Math.min(want, qv >= 3 && dm <= 4 ? 1 : 2);   /* S7: کیفیت بالا/حافظهٔ کم ⇒ مسیر کمتر (پرهیز از OOM و تروتل big.LITTLE) */
-      var prv = false, lb = (sget('ocrLaneBest', '') || '').split('=');   /* تعداد مسیر اثبات‌شدهٔ همین دستگاه (۷ روز): بدون ۸ دقیقهٔ شروع با ۲ مسیر */
-      if (!opt.thr && !playing && qv < 3 && dm > 3 && lb[0] === hc + ':' + dm + ':' + qv && +lb[2] && Date.now() - +lb[2] < 864e5 && +lb[1] > want) { want = Math.min(+lb[1], 4); prv = true; }
+      var lb = (sget('ocrLaneBest', '') || '').split('=');   /* تعداد مسیر اثبات‌شدهٔ همین دستگاه (۷ روز): بدون ۸ دقیقهٔ شروع با ۲ مسیر */
+      if (!opt.thr && !playing && qv < 3 && dm > 3 && lb[0] === hc + ':' + dm + ':' + qv && +lb[2] && Date.now() - +lb[2] < 864e5 && +lb[1] > want) want = Math.min(+lb[1], 4);
       want = Math.max(1, Math.min(want, Math.ceil(L.length / 2)));
-      { var bc0 = bigCores(); if (bc0 > 0 && !prv) want = Math.min(want, Math.max(1, bc0 - 1)); }
+      { var bc0 = bigCores(); if (bc0 > 0) want = Math.min(want, Math.max(1, bc0 - 1)); }
       { var lmx = +sget('ocrLanesMax', '') || 0; if (lmx > 0) want = Math.min(want, lmx); }   /* r23: سقف دستی مسیر برای آزمون ۱ در برابر ۲ مسیر (ocrLanesMax(1)) */
       if (natOn) want = Math.min(want, 2);   /* rec بومی خودش چندنخی است: دو مسیر برای هم‌پوشانی det(WASM) با rec(بومی) */   /* r19: یک هستهٔ big برای UI/رندر */
-      var go = function(ln){ if (lanes.indexOf(ln) < 0) lanes.push(ln); try { if (ocrPerf) ocrPerf.lp = Math.max(ocrPerf.lp || 0, lanes.filter(function(x){ return !x.dead && !x.killed && !x.retire; }).length); } catch (e) {} lp.push(runLane(ln).then(function(){ if (ln.retire) { dropPre(ln); ln.dead = true; ln.killed = true; try { ln.ow.kill(); } catch (x) {} } }).catch(function(e){ if (!ln.killed && !err) err = em(e); ln.dead = true; if (ln.cur) { failed[ln.cur] = em(e); delete inflight[ln.cur]; } dropPre(ln); if (lanes.every(function(x){ return x.dead; })) ocrStop = true; })); };   /* خطای یک مسیر، مسیرهای سالم را نمی‌خواباند */
+      var go = function(ln){ if (lanes.indexOf(ln) < 0) lanes.push(ln); lp.push(runLane(ln).then(function(){ if (ln.retire) { dropPre(ln); ln.dead = true; ln.killed = true; try { ln.ow.kill(); } catch (x) {} } }).catch(function(e){ if (!ln.killed && !err) err = em(e); ln.dead = true; if (ln.cur) { failed[ln.cur] = em(e); delete inflight[ln.cur]; } dropPre(ln); if (lanes.every(function(x){ return x.dead; })) ocrStop = true; })); };   /* خطای یک مسیر، مسیرهای سالم را نمی‌خواباند */
       go(l1);
       for (li = 1; li < want; li++) xs.push((async function(i){
         var ln = { i: i, ow: null, killed: false, rs: 0, pre: null };
@@ -7272,9 +7377,9 @@ function jbWrapW(ls, old){
       probeUp = async function(){
         if (natOn) return;
         var bc = bigCores(), maxL = (!opt.thr && hc >= 8 && dm >= 6 && qv < 3) ? 3 : want, cnt = want, m, r0, r1, ln, gx, t1, lk = hc + ':' + dm + ':' + qv, cp = (sget('ocrLaneCap', '') || '').split('=');
-        if (bc > 0) maxL = Math.min(maxL, Math.max(2, bc - 1));
+        if (bc > 0) maxL = Math.min(maxL, Math.max(1, bc - 1));
         if (cp[0] === lk && +cp[2] && Date.now() - +cp[2] < 864e5 && +cp[1] >= 1) maxL = Math.min(maxL, +cp[1]);   /* کش آزمون: ۲۴ ساعت */
-        if (playing || maxL <= want || L.length < 12) return;
+        if (want < 2 || maxL <= want || L.length < 12) return;
         var wd = async function(k){ var s0 = done; while (!ocrStop && !fin && !playing && done - s0 < k) await sleep(1000); return !(ocrStop || fin || playing); };
         while (cnt < maxL && thermal() < 2 && !(headroom() >= 0.85)) {
           if (!(await wd(3))) return;
@@ -9651,7 +9756,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r209 · 2026-12-16 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · rpt-v2', npBuild = '';
+  var APP_BUILD = 'html-r212 · 2026-12-16 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · lg-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13063,6 +13168,34 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   function syncCols(){ $('#oCols').disabled = !$('#oPos').checked; }
   $('#oPos').addEventListener('change', syncCols); syncCols();
   $('#maxL').oninput = function(){ $('#maxV').textContent = nf.format(+this.value); fillRng(this); };
+  /* ===== r212: دفتر اصلاحات صفحهٔ جاری (نمایش و کپی؛ محاسبه در Worker) ===== */
+  var lgBusy = false;
+  function lgFmt(r){
+    var T = { hi: 'خودکار', mid: 'پیشنهادی', lo: 'پرخطر' }, L2 = [], k;
+    L2.push('صفحهٔ ' + nf.format(r.p) + ' — واژه ' + nf.format(r.n[0]) + ' ← ' + nf.format(r.n[1]) + ' · سطر ' + nf.format(r.ln[0]) + ' ← ' + nf.format(r.ln[1]) + (r.vm ? ' · ویرگول: ' + vgMn(r.vm) : ''));
+    L2.push('اصلاح: خودکار ' + nf.format(r.c.hi) + ' · پیشنهادی ' + nf.format(r.c.mid) + ' · پرخطر ' + nf.format(r.c.lo));
+    k = Object.keys(r.st).map(function(s){ return (LG_ST[s] || s) + ' ' + nf.format(r.st[s]); }).join(' · ');
+    if (k) L2.push('مرحله‌ها: ' + k);
+    if (!r.it.length) L2.push('\nتغییر واژه‌ای ثبت نشد (فقط فاصله/سطر ممکن است فرق کند).');
+    r.it.forEach(function(x){ L2.push('[' + T[x.t] + '] ' + (LG_ST[x.s] || x.s) + ': «' + x.f + '» ← «' + x.o + '»'); });
+    if (r.more > 0) L2.push('… و ' + nf.format(r.more) + ' مورد دیگر');
+    return L2.join('\n');
+  }
+  async function lgRun(orig){
+    if (!pdfDoc) { status('ابتدا یک فایل PDF باز کنید.'); return; }
+    if (lgBusy) return;
+    var out = $('#lgOut'), W = txwGet(), n = rawItems.length, p = vgCur(), r = null, har, ed;
+    lgBusy = true; $('#lgGo').disabled = true; $('#lgOrig').disabled = true; out.value = 'در حال بررسی صفحهٔ ' + nf.format(p) + '…';
+    try {
+      if (W) { try { r = await W.call('ledger', { O: optsFix(opts()), ocr: ocrActive(), ed: ocrEdMap(), har: ocrHarMap(), n: n, dictP: dictP, dictG: dictG, p: p }); } catch (e) { r = null; } }
+      if (!r) { O = optsFix(opts()); har = ocrHarMap(); ed = ocrEdMap(); r = lgPage(p, n, har, ed); }
+      out.value = r ? (orig ? r.orig : lgFmt(r)) : 'صفحه پیدا نشد.';
+    } catch (e) { out.value = 'خطا: ' + String((e && e.message) || e).slice(0, 120); }
+    r = null; lgBusy = false; $('#lgGo').disabled = false; $('#lgOrig').disabled = false;
+  }
+  $('#lgGo').onclick = function(){ lgRun(false); };
+  $('#lgOrig').onclick = function(){ lgRun(true); };
+  $('#lgCopy').onclick = function(){ var t = $('#lgOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { navigator.clipboard.writeText(t.value).catch(fb); } catch (e) { fb(); } };
   /* ===== ویرگول‌گذاری هوشمند: وضعیت هر سند، اسکن و اعمال روی صفحهٔ جاری یا همهٔ صفحه‌ها ===== */
   var vgPrev = null, vgBusy = false, VG_RN = { R1: 'منادا', R2: 'بند پیرو', R3: 'اما/ولی/زیرا', R4: 'قید آغازین', R5: 'شمارش', R6: 'معترضه/بدل', R7: '«که»ی توضیحی', R8: 'حذف فعل', R9: 'بله/نه', R10: '«و» میان دو جمله', N1: 'حذف پیش از «را/است»', N2: 'حذف پس از حرف اضافه', N3: 'حذف پس از «و/که/تا»', N4: 'حذف پیش از «که»ی متمم', N6: 'حذف پیش از نقطه' };
   function vgKey(){ return ocrKey ? 'vg:' + ocrKey.slice(4) : ''; }
