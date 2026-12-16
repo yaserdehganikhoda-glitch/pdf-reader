@@ -33,4 +33,5 @@ node "$D/emopar.js" "$F" > /tmp/emopar.out 2>&1 || { echo "FAIL node tools/emopa
 node "$D/emph.js" "$F" > /tmp/emph.out 2>&1 || { echo "FAIL node tools/emph.js (rc=$?)"; tail -8 /tmp/emph.out; E=1; }; tail -2 /tmp/emph.out
 node "$D/prio.js" "$F" || E=1
 node "$D/regress.js" "$F" || E=1
+node "$D/ledger-test.js" "$F" > /tmp/lg.out 2>&1 || { echo "FAIL node tools/ledger-test.js (دفتر اصلاحات/فازینگ)"; tail -5 /tmp/lg.out; E=1; }; cat /tmp/lg.out
 exit $E
