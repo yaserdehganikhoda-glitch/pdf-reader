@@ -6019,7 +6019,7 @@ function jbWrapW(ls, old){
     r.forEach(function(h){ h.i += p; });
     return r;
   }
-  function lgCan(t){ return String(t).replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/[\s\u200c\u200d\u064B-\u0652\u0640]/g, ''); }
+  function lgCan(t){ return String(t).normalize('NFKC').replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/ة/g, 'ه').replace(/[\s\u200c\u200d\u064B-\u0652\u0640]/g, ''); }
   function lgDig(t){ return String(t).replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 1776; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/[^0-9]/g, ''); }
   function lgSim(x, y){   /* شباهت ۰..۱ (لونشتاین)؛ واژه‌های بلند = ۱ تا هزینه‌ای نیاورد */
     var m = x.length, n = y.length, p, q, i, j, c, t;
@@ -6034,7 +6034,7 @@ function jbWrapW(ls, old){
     if (lgDig(F) !== lgDig(T)) return 'lo';                             /* هر تغییر در ارقام = پرخطر */
     if (!t.length) { if (/\p{L}/u.test(F)) return f.length >= 3 ? 'lo' : 'mid'; return base; }   /* حذف واژه: حداقل پیشنهادی */
     if (lgCan(F) === lgCan(T)) return base;                              /* فقط فاصله/نیم‌فاصله/اعراب/کشیده/شکل نویسه یا رقم */
-    if (f.length === 1 && t.length === 1 && lgSim(F, T) < 0.5) return 'lo';                      /* جایگزینیِ نامشابه */
+    if (f.length === 1 && t.length === 1 && lgSim(lgCan(F), lgCan(T)) < 0.5) return 'lo';                      /* جایگزینیِ نامشابه */
     return base;
   }
   function lgPage(p, n, har, ed){   /* دفتر اصلاحات یک صفحه؛ O/ocrPages/rawItems از حالت جاری (Worker: از پیام) */
@@ -9756,7 +9756,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r213 · 2026-12-17 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · lg-v1', npBuild = '';
+  var APP_BUILD = 'html-r214 · 2026-12-17 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · lg-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
