@@ -1918,6 +1918,8 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
     <div class="panel" data-panel="text" role="tabpanel">
 <div class="cfgv">
       <button class="btn primary wide" id="txFull" type="button">اصلاح کامل متن (همهٔ صفحه‌ها)</button>
+      <label class="chk"><input type="checkbox" id="oVerb" checked><span class="st"><b>وفاداری به متن اصلی (PDFهای دارای لایهٔ متنی)</b><small>واژه‌ها حدس‌زده، چسبانده یا جدا نمی‌شوند و اعراب می‌ماند؛ فقط پاک‌سازی نگارشی انجام می‌شود. روی صفحه‌های OCR اثری ندارد.</small></span></label>
+      <label class="chk"><input type="checkbox" id="oVerbB"><span class="st"><b>کاملاً بدون ویرایش نگارشی</b><small>با «وفاداری» کار می‌کند؛ ي/ك، نیم‌فاصله و «می‌» هم دست نمی‌خورد.</small></span></label>
       <label class="chk"><input type="checkbox" id="txMn"><span class="st"><b>شامل صفحه‌های اصلاح‌شده با دست</b><small>پیش‌فرض رد می‌شوند.</small></span></label>
       <p class="hint" id="txFullRep" role="status" hidden></p>
       <details class="sub" id="txSplBox" hidden><summary>بازبینی املایی (واژه‌های مشکوک)</summary><div class="in"><p class="hint" id="txSplHint"></p><div id="txSpl"></div></div></details>
@@ -2444,8 +2446,6 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <input type="checkbox" id="oPause" checked>
 <input type="checkbox" id="oSpell" checked>
 <input type="checkbox" id="oSpellTL">
-<input type="checkbox" id="oVerb" checked>
-<input type="checkbox" id="oVerbB">
 <input type="checkbox" id="oSmart" checked>
 <input type="checkbox" id="fixHi" checked>
 <input type="checkbox" id="fixPro" checked>
@@ -3463,9 +3463,9 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       }).join('\n').replace(/\n{3,}/g, '\n\n');
     };
   })();
-  function prep(t){
+  function prep(t, tl){   /* r211: tl ← حذف «لاتین بی‌معنی» روی لایهٔ متنی اجرا نمی‌شود (واژهٔ لاتینِ واقعی را نمی‌برد) */
     if (O.dots) t = stripRules(t).replace(/(?:[ \t]*[.·•‧․…_]){4,}/g, ' ').replace(/[-–—=_]{4,}/g, ' ');
-    if (O.latin !== false) t = latinJunk(t);
+    if (O.latin !== false && !tl) t = latinJunk(t);
     return t;
   }
   /* پس از NFKC در clean اجرا می‌شود (شکل‌های نمایشی عربی تازه آن‌جا به ي/ك تبدیل می‌شوند). تنوین «ً» و همزهٔ «ٔ» برای تلفظ (مثلاً، خانهٔ) می‌مانند */
@@ -3478,7 +3478,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     return digits === false ? t : t.replace(PA_DG, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x90); });
   }
   function normL(t, keep){                                         /* keep: صفحهٔ اعراب‌دارِ دستی؛ فتحه/کسره/ضمه/تشدید/سکون/تنوین می‌مانند */
-    if (!O.norm) return t;
+    if (!O.norm || keep === 2) return t;   /* r211: keep=2 ← کاملاً verbatim (oVerbB) */
     return persianize(t).replace(/([\u0647\u06D5])[ \t]+\u0654/g, '$1\u0654').replace(/[\u0647\u06D5]\u0654/g, '\u06C0').replace(keep ? /[\u0653\u0655-\u065F\u0640\u06D6-\u06ED]/g : /[\u064C-\u0653\u0655-\u065F\u0670\u0640\u06D6-\u06ED]/g, '');
   }
   /* ===== پاک‌سازی حروف لاتین بی‌معنی (گاربیج انکودینگ فونت PDF / نویز OCR) وسط متن فارسی =====
@@ -3936,7 +3936,8 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
       } catch (e) {}
       return t;
     }
-    return function(t){
+    return function(t, tl){
+      if (tl) return miFix(t).replace(R4a, Z).replace(R4b, '').replace(R4c, Z).replace(R4d, cmpSp).replace(RBI, biSp).replace(RTOK, cmpZ).replace(/[ ]{2,}/g, ' ');   /* r211: لایهٔ متنی (وفاداری) ← فقط ردهٔ B (می‌/ها/ای/تر/بی)؛ چسباندن و جداکردن واژه‌ها (ردهٔ C) اجرا نمی‌شود */
       t = miFix(glueLex(exFix(t))).replace(RB, function(m, v, w){ return (v ? 'و ' : '') + BM[w]; })
         .replace(RH, '$1 حالی که').replace(RA, '$1 که').replace(RQ, '$1 $2')
         .replace(R1, function(m, a, b, c){ return KEEP.has(m) ? m : a + ' ' + b + (c ? ' ' + c : ''); })
@@ -4356,9 +4357,9 @@ var ocrSpell = (function(){
         var hp = har[i + 1], ky = lite ? (ocrPages[i + 1] != null ? 1 : 0) + '|' + (hp ? JSON.stringify(hp) : '') + '|' + t : '', h = pm && pm[i];
         if (h && h.k === ky) { pre[i] = h.p; dropped += h.d; ndrop += h.n || 0; return; }
         t = smartPg(t, i, hp, fq, pfG);   /* r167 */
-        var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), hp || tlV(i + 1));   /* r210 */
+        var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : (tlV(i + 1) ? t : tocFx(t)), tlV(i + 1)), O.ln, tlV(i + 1) && O.verbB), hp || (tlV(i + 1) ? (O.verbB ? 2 : 1) : 0));   /* r210 */
         if (O.norm && !hp && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
-        if (O.glue && !hp && !tlV(i + 1)) s = glueFix(s);   /* r209 */
+        if (O.glue && !hp && !(tlV(i + 1) && O.verbB)) s = glueFix(s, tlV(i + 1));   /* r211 */
         if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !hp) s = ocrSpell(s, fq);
         if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
         s = tidy(s);
@@ -4451,9 +4452,9 @@ var ocrSpell = (function(){
       if (!inR(i + 1)) return '';
       var t0 = t;
       t = smartPg(t, i, har[i + 1], fq, pfG);   /* r167 */
-      var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), har[i + 1] || tlV(i + 1));   /* r210: اعرابِ لایهٔ متنی (آیه/دعا) حفظ می‌شود */
+      var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : (tlV(i + 1) ? t : tocFx(t)), tlV(i + 1)), O.ln, tlV(i + 1) && O.verbB), har[i + 1] || (tlV(i + 1) ? (O.verbB ? 2 : 1) : 0));   /* r210: اعرابِ لایهٔ متنی (آیه/دعا) حفظ می‌شود */
       if (O.norm && !har[i + 1] && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
-      if (O.glue && !har[i + 1] && !tlV(i + 1)) s = glueFix(s);   /* r209 */
+      if (O.glue && !har[i + 1] && !(tlV(i + 1) && O.verbB)) s = glueFix(s, tlV(i + 1));   /* r211 */
       if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !har[i + 1]) s = ocrSpell(s, fq);
         if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
       s = tidy(s);
@@ -5360,7 +5361,7 @@ var ocrSpell = (function(){
     if (t.indexOf('»') < 0) return t;
     return t.split('\n').map(function(l){ var r = fixQuotesLine(l); if (st && r !== l) st.quote++; return r; }).join('\n');
   }
-  function clean(t, mode){
+  function clean(t, mode, noMi){   /* r211: noMi ← oVerbB: قاعدهٔ «می‌/نمی‌» (ردهٔ B) هم اجرا نشود */
     t = t.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001e]+/g, ' ');   /* r166 (ناظر پاک‌سازی): نویسهٔ کنترلی خام (مثلاً U+001E جعلی) پیش از نشانگرهای داخلی؛ U+001F (ستون جدول) دست‌نخورده */
     t = stripKashida(t).replace(/(?<=[\u0600-\u06FF.،؛:)»"])[\u00b2\u00b3\u00b9\u2070\u2074-\u2079\u2080-\u2089]+/g, function(m, o, str){
       if (m === '\u00b2' || m === '\u00b3') {                         /* توان/واحد (کیلومتر²، (a+b)²) شمارهٔ پانویس نیست (T-07) */
@@ -5370,7 +5371,7 @@ var ocrSpell = (function(){
     }).replace(/[\u00b2\u00b3]/g, function(c){ return c === '\u00b2' ? '\uE0B2' : '\uE0B3'; }).normalize('NFKC').replace(/\uE0B2/g, '\u00b2').replace(/\uE0B3/g, '\u00b3').replace(/[\u00ad\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff\u061c\u2060\u180e\u206a-\u206f]/g, '');   /* نشانگر خصوصی: NFKC نباید ²/³ را به 2/3 بدل کند */
     t = t.replace(/^[ \t]*[\uE000-\uF8FF\uFFFC\uFFFD\u25A1\u25AF]+[ \t]*(?=\S)/gm, '- ').replace(/[\uE000-\uF8FF\uFFFC-\uFFFF]/g, '');   /* r117: گلیف خصوصی/نامعتبر (بولت Symbol/Wingdings) = مربع ▯ در متن؛ ابتدای سطر → آیتم فهرست */
     t = t.replace(/(?<![\u0621-\u06D3])\u0648(?=(?:\u0632\u0645\u0627\u0646|\u0645\u06a9\u0627\u0646|\u062a\u0636\u0627\u062f|\u0647\u0645\u0647|\u0627\u06cc\u0646|\u0622\u0646|\u0634\u0645\u0627)(?![\u0621-\u06D3]))/g, '\u0648 ');   /* r120: «وزمان» ← «و زمان» (فقط چند واژهٔ بی‌ابهام) */
-    t = t.replace(/(?<![\u0621-\u06D3\u200c])(\u0646?)\u0645\u06cc(?=(?:\u06af\u0648\u06cc|\u0628\u0648\u06cc|\u062e\u0648\u0627\u0646|\u0628\u06cc\u0646|\u06a9\u0646|\u0634\u0648|\u062e\u0648\u0627\u0647|\u062f\u0647)(?:\u0645|\u06cc|\u062f|\u06cc\u0645|\u06cc\u062f|\u0646\u062f)(?![\u0621-\u06D3])|(?:\u06af\u0641\u062a|\u06a9\u0631\u062f|\u0634\u062f|\u062e\u0648\u0627\u0633\u062a|\u062f\u06cc\u062f|\u062f\u0627\u062f|\u0631\u0641\u062a|\u0622\u0645\u062f|\u0628\u0648\u062f)(?:\u0645|\u06cc|\u06cc\u0645|\u06cc\u062f|\u0646\u062f)?(?![\u0621-\u06D3]))/g, '$1\u0645\u06cc\u200c');   /* r120: «میگوییم» ← «می‌گوییم» (فعل‌های رایج؛ «میدان/میز/میوه» دست نمی‌خورند) */
+    if (!noMi) t = t.replace(/(?<![\u0621-\u06D3\u200c])(\u0646?)\u0645\u06cc(?=(?:\u06af\u0648\u06cc|\u0628\u0648\u06cc|\u062e\u0648\u0627\u0646|\u0628\u06cc\u0646|\u06a9\u0646|\u0634\u0648|\u062e\u0648\u0627\u0647|\u062f\u0647)(?:\u0645|\u06cc|\u062f|\u06cc\u0645|\u06cc\u062f|\u0646\u062f)(?![\u0621-\u06D3])|(?:\u06af\u0641\u062a|\u06a9\u0631\u062f|\u0634\u062f|\u062e\u0648\u0627\u0633\u062a|\u062f\u06cc\u062f|\u062f\u0627\u062f|\u0631\u0641\u062a|\u0622\u0645\u062f|\u0628\u0648\u062f)(?:\u0645|\u06cc|\u06cc\u0645|\u06cc\u062f|\u0646\u062f)?(?![\u0621-\u06D3]))/g, '$1\u0645\u06cc\u200c');   /* r120: «میگوییم» ← «می‌گوییم» (فعل‌های رایج؛ «میدان/میز/میوه» دست نمی‌خورند) */
     t = t.replace(/(?<=\S)(?:[ \t\u00a0]{3,}|\t+)(?=\S)/g, '\u001f');   /* فاصلهٔ ستونی جدول پیش از فشرده‌سازی نشانه‌گذاری می‌شود (T-06) */
     t = t.replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n');
     t = t.replace(/\u200c{2,}/g, '\u200c').replace(/\u200c+(?=[ .,،;؛:!?؟…)»"\]])/g, '').replace(/(?<=[ («"\[])\u200c+/g, '');   /* نیم‌فاصلهٔ زائد: تکراری، چسبیده به فاصله/نگارشی؛ نیم‌فاصلهٔ پایان سطر برای چسباندن سطر شکسته می‌ماند */
@@ -5929,14 +5930,14 @@ function jbWrapW(ls, old){
     if (tlV(i + 1) && O.verbB) return t;   /* r209 */
     try {
       var pf = O.pre && pfG && !tlV(i + 1) ? pfG() : null;   /* r209: پیشوندی ردهٔ C است */
-      return manPolish(t, { norm: true, sp: true, spell: false, pun: true, com: false, dot: true, join: O.ln !== 'line', ts: true, har: 'none', pre: !!pf, pf: pf });
+      return manPolish(t, { norm: true, sp: true, spell: false, pun: true, com: false, dot: true, join: O.ln !== 'line', ts: true, har: 'none', pre: !!pf, pf: pf, tl: tlV(i + 1) });   /* r211: tl = لایهٔ متنی در حالت وفاداری */
     } catch (e) { return t; }
   }
   function vgPgText(t, i, hp, fq, pfG){
     t = smartPg(t, i, hp, fq, pfG);
-    var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : tocFx(t)), O.ln), hp || tlV(i + 1));   /* r210 */
+    var s = normL(clean(prep(ocrPages[i + 1] != null ? ocrPurge(tocFx(t)) : (tlV(i + 1) ? t : tocFx(t)), tlV(i + 1)), O.ln, tlV(i + 1) && O.verbB), hp || (tlV(i + 1) ? (O.verbB ? 2 : 1) : 0));   /* r210 */
     if (O.norm && !hp && !tlV(i + 1)) s = ocrKnownFix(s);   /* r209 */   /* r166 (ناظر پاک‌سازی) */
-    if (O.glue && !hp && !tlV(i + 1)) s = glueFix(s);   /* r209 */
+    if (O.glue && !hp && !(tlV(i + 1) && O.verbB)) s = glueFix(s, tlV(i + 1));   /* r211 */
     if (O.spell && (ocrPages[i + 1] != null || O.spellTL) && !hp) s = ocrSpell(s, fq);
     if (ocrPages[i + 1] != null && ocrFx.length) s = ocrFxApply(s);
     return tidy(s);
@@ -7576,13 +7577,13 @@ function jbWrapW(ls, old){
     if (o.norm) {
       s = persianize(s).replace(/[\u0647\u06D5]\u0654/g, '\u06C0').replace(/[\u0640\u06D6-\u06ED]/g, '');
       s = s.split('\n').map(function(l){
-        return manDigits(l);
+        return o.tl ? l : manDigits(l);   /* r211: ارقام عیناً */
       }).join('\n');
-      s = ocrKnownFix(s, st);   /* r166 (ناظر پاک‌سازی): غلط قطعی OCR */
+      if (!o.tl) s = ocrKnownFix(s, st);   /* r166 (ناظر پاک‌سازی): غلط قطعی OCR؛ r211: روی لایهٔ متنی (وفاداری) اجرا نمی‌شود */
     }
     if (o.sp) {
       s = s.split('\n').map(function(l){
-        return manOrth(pfx(glueFix(l)).replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\u200c\s*/g, Z).replace(/\u200c{2,}/g, Z).replace(/(?<![\p{L}\p{M}])\u200c|\u200c(?![\p{L}])/gu, '').replace(/^ +| +$/g, ''));
+        return manOrth(pfx(glueFix(l, o.tl)).replace(/[ \t\u00a0]+/g, ' ').replace(/\s*\u200c\s*/g, Z).replace(/\u200c{2,}/g, Z).replace(/(?<![\p{L}\p{M}])\u200c|\u200c(?![\p{L}])/gu, '').replace(/^ +| +$/g, ''));
       }).join('\n');
     }
     if (o.spell) s = ocrSpell(s, o.fq || null);
