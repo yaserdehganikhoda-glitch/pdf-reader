@@ -61,9 +61,20 @@ function pat(p, sc) {
   else if (p.type === 'RestElement') pat(p.argument, sc);
   else if (p.type === 'MemberExpression') visit(p, sc);
 }
+function guarded(t, o) {                    /* نام‌هایی که با typeof محافظت شده‌اند: typeof X !== 'undefined' && ... */
+  if (!t) return o;
+  if (t.type === 'LogicalExpression' && t.operator === '&&') { guarded(t.left, o); guarded(t.right, o); }
+  else if (t.type === 'BinaryExpression') {
+    var a = t.left, b = t.right, x, neg = t.operator === '!==' || t.operator === '!=', pos = t.operator === '===' || t.operator === '==';
+    if (b.type === 'UnaryExpression') { x = a; a = b; b = x; }
+    if (a.type === 'UnaryExpression' && a.operator === 'typeof' && a.argument.type === 'Identifier' && b.type === 'Literal' && typeof b.value === 'string' &&
+        ((neg && b.value === 'undefined') || (pos && b.value !== 'undefined'))) o.push(a.argument.name);
+  }
+  return o;
+}
 function visit(n, sc) {
   if (!n) return;
-  var s, k, c;
+  var s, k, c, g;
   switch (n.type) {
     case 'Program': s = new Scope(null); n.body.forEach(function (b) { hoist(b, s); }); n.body.forEach(function (b) { visit(b, s); }); return;
     case 'FunctionDeclaration': case 'FunctionExpression': case 'ArrowFunctionExpression':
@@ -90,6 +101,15 @@ function visit(n, sc) {
     case 'PropertyDefinition': case 'MethodDefinition': if (n.computed) visit(n.key, sc); visit(n.value, sc); return;
     case 'LabeledStatement': visit(n.body, sc); return;
     case 'BreakStatement': case 'ContinueStatement': case 'MetaProperty': return;
+    case 'IfStatement': case 'ConditionalExpression': case 'LogicalExpression':
+      g = n.type === 'LogicalExpression' ? (n.operator === '&&' ? guarded(n.left, []) : []) : guarded(n.test, []);
+      if (g.length) {
+        s = new Scope(sc); g.forEach(function (x) { s.v.add(x); });
+        if (n.type === 'LogicalExpression') { visit(n.left, s); visit(n.right, s); }
+        else { visit(n.test, s); visit(n.consequent, s); visit(n.alternate, sc); }
+        return;
+      }
+      break;
     case 'UnaryExpression': if (n.operator === 'typeof' && n.argument.type === 'Identifier') return; break;
   }
   for (k in n) { if (k === 'type' || k === 'loc' || k === 'start' || k === 'end') continue; c = n[k]; if (Array.isArray(c)) c.forEach(function (x) { if (x && typeof x.type === 'string') visit(x, sc); }); else if (c && typeof c.type === 'string') visit(c, sc); }
