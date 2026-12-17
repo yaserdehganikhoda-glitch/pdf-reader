@@ -75,6 +75,11 @@ jobs:
           else
             echo "::notice::ocr-int8/ model not found; OCR runs fp32 only"
           fi
+      - name: Add Ketab OCR model (optional؛ فقط با متغیر مخزن KETAB_MODEL=1)
+        if: ${{ vars.KETAB_MODEL == '1' }}
+        run: |
+          pip install -q onnx huggingface_hub
+          python tools/fetch_ketab.py --out www/ocr/ketab --sha-prefix 98208e30cc78d10b
       - name: Add Android platform
         run: npx cap add android
       - name: Inject native Piper (sherpa-onnx 2.x + external phonemizer)
