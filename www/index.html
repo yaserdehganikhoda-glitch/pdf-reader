@@ -6076,7 +6076,8 @@ function jbWrapW(ls, old){
   function natB(s){ if (typeof Uint8Array.fromBase64 === 'function') { try { return Uint8Array.fromBase64(s); } catch (e) {} } var b = atob(s), n = b.length, u = new Uint8Array(n), i; for (i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; }
   function i8on(){ return sget('ocrInt8', '') === '1'; }
   function i8use(){ return i8on() && i8Have !== false; }
-  function kbOn(){ return sget('ocrKb', '') === '1'; }
+  function kbOn(){ var v = sget('ocrKb', ''); return v === '1' || v === '2' || v === '3'; }
+  function kbMode(){ return kbUse() ? (sget('ocrKb', '') === '3' ? 3 : sget('ocrKb', '') === '2' ? 2 : 1) : 0; }
   function kbUse(){ return kbOn() && kbHave !== false; }
   function kbProbe(){ if (kbHave !== null) return Promise.resolve(kbHave); return Promise.all([probeOpt(PADFK), probeOpt(PADFKA)]).then(function(r){ return (kbHave = !!(r[0] && r[1])); }); }
   function i8Probe(){ if (i8Have !== null) return Promise.resolve(i8Have); return probeOpt(PADF8).then(function(ok){ return (i8Have = !!ok); }); }
@@ -6262,12 +6263,43 @@ function jbWrapW(ls, old){
       var API = { kbLogical: kbLogical, visualLabel: visualLabel, levelsOf: levelsOf };
       if (typeof module !== 'undefined' && module.exports) module.exports = API; else { G.kbLogical = kbLogical; G.kbVisualLabel = visualLabel; }
     })(typeof self !== 'undefined' ? self : this);
+    function kbPlan(g, w, h, S){   /* r216: برش شبیه آموزش Ketab: باند جوهر درون جعبهٔ det + حاشیهٔ عمودی ۰٫۲ و افقی ۰٫۴ ارتفاع باند (طبق line_crops پایتون) */
+      var i, b, x0, y0, x1, y1, bw, bh, hist, n, y, x, v, thr, a, cr, cc, top, bot, lf, rt, th, pv, ph, nd, X0, Y0, X1, Y1, ww, hh, mu, wb, mb, bestV, bestT, t2, w1, m1, vB;
+      for (i = 0; i < S.length; i++) {
+        if (S[i].r || !S[i].b) continue;
+        b = S[i].b; x0 = Math.max(0, Math.floor(b[0])); y0 = Math.max(0, Math.floor(b[1])); x1 = Math.min(w, Math.ceil(b[2])); y1 = Math.min(h, Math.ceil(b[3]));
+        bw = x1 - x0; bh = y1 - y0; if (bw < 8 || bh < 6) continue;
+        hist = new Int32Array(256); n = bw * bh;
+        for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) hist[g[y * w + x]]++;
+        mu = 0; for (v = 0; v < 256; v++) mu += v * hist[v];
+        wb = 0; mb = 0; bestV = -1; bestT = 128;                  /* Otsu */
+        for (t2 = 0; t2 < 255; t2++) { wb += hist[t2]; mb += t2 * hist[t2]; if (!wb || wb === n) continue; w1 = n - wb; m1 = (mu - mb) / w1; vB = wb * w1 * Math.pow(mb / wb - m1, 2); if (vB > bestV) { bestV = vB; bestT = t2; } }
+        thr = bestT; cr = new Int32Array(bh); cc = new Int32Array(bw); nd = 0;
+        for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) if (g[(y0 + y) * w + x0 + x] <= thr) { cr[y]++; cc[x]++; nd++; }
+        if (nd < 8) continue;
+        a = Math.max(1, 0.003 * bw); top = 0; while (top < bh && cr[top] < a) top++; bot = bh - 1; while (bot > top && cr[bot] < a) bot--;
+        lf = 0; while (lf < bw && !cc[lf]) lf++; rt = bw - 1; while (rt > lf && !cc[rt]) rt--;
+        th = bot - top + 1; if (th < 4) continue;
+        pv = Math.max(2, Math.round(0.2 * th)); ph = Math.max(2, Math.round(0.4 * th));
+        X0 = Math.max(0, x0 + lf - ph); Y0 = Math.max(0, y0 + top - pv); X1 = Math.min(w, x0 + rt + 1 + ph); Y1 = Math.min(h, y0 + bot + 1 + pv);
+        ww = X1 - X0; hh = Y1 - Y0; if (ww < 8 || hh < 6) continue;
+        S[i].kbx = [X0, Y0, X1, Y1]; S[i].kbw = Math.max(16, Math.min(1600, Math.round(48 * ww / hh)));
+      }
+    }
+    function kbStretch(T, off0, th, TW, tw){   /* کشش کنتراست: کاغذ ← سفید و کم‌رنگ‌ترین جوهر ← سیاه (شبیه normalize_contrast) */
+      var hist = new Int32Array(256), y, x, v, n = th * tw, c, ink = 0, paper = 255, cum = 0, r, o;
+      for (y = 0; y < th; y++) { o = off0 + y * TW; for (x = 0; x < tw; x++) { c = ((T[o + x] + 1) * 127.5) | 0; hist[c < 0 ? 0 : c > 255 ? 255 : c]++; } }
+      for (v = 0; v < 256; v++) { cum += hist[v]; if (cum >= 0.01 * n) { ink = v; break; } }
+      cum = 0; for (v = 0; v < 256; v++) { cum += hist[v]; if (cum >= 0.80 * n) { paper = v; break; } }
+      if (paper - ink < 25) return;
+      for (y = 0; y < th; y++) { o = off0 + y * TW; for (x = 0; x < tw; x++) { r = (paper - (T[o + x] + 1) * 127.5) / (paper - ink); r = r < 0 ? 0 : r > 1 ? 1 : r; T[o + x] = 1 - 2 * r; } }
+    }
     async function kbInit(d){
       var buf = await getBuf(d.kbU, ''), al = JSON.parse(await getTxt(d.kbA, '')), ob = { executionProviders: ['wasm'], graphOptimizationLevel: 'all', enableMemPattern: false };
       if (!Array.isArray(al) || al.length < 50) throw new Error('Ketab: الفبا نامعتبر');
       P.ks = await self.ort.InferenceSession.create(new Uint8Array(buf), ob); buf = null;
       P.kch = ['']; al.forEach(function(x){ P.kch.push(x); });
-      P.kbOn = true; P.lx = false;                                  /* مدل زبانی/نامزدهای حرفی مخصوص خروجی منطقیِ Paddle‌اند */
+      P.kbOn = true; P.kbM = d.kb >= 2 ? 2 : 1; P.kbRaw = d.kb === 3; P.lx = false;                                  /* مدل زبانی/نامزدهای حرفی مخصوص خروجی منطقیِ Paddle‌اند */
     }
     async function kbRun(T, B, plane, TW, th, tws, ord, i){
       var KW = TW + 16, ink = new Float32Array(B * th * KW), wd = new BigInt64Array(B), f = {}, bi, y, x, tw, so, dO, v, res, lp, ln, pr, q, ni = P.ks.inputNames, no = P.ks.outputNames, ti, tw8, o;
@@ -6845,7 +6877,8 @@ function jbWrapW(ls, old){
       var mnp, rb, th = P.rh || 48, n = S.length, ord = [], tws = new Array(n), cs, pc, al, ap, sb, sv, ch, i, j, k, bi, bb, bw, bh, tw, TW, B, T, tin, f, res, o, dm, Tn, C, d, lim, base, prev, sum, cnt, str, best, bv, v, t, c, x, y, Y, val, off, plane, done = 0, mxB, nlow;
       var BK = [160, 320, 640, 1280, 2048], BKC = [128, 192, 256, 320, 448, 576, 768, 1024, 1280, 1600, 2048], gp = P.ep && P.ep !== 'wasm';
       var rw = function(t){ var q; if (!gp) { return t >= 2048 ? 2048 : Math.max(64, Math.ceil(t / 64) * 64); }   /* r15: شبکهٔ ۶۴تایی (پدینگ ≤۵٪) به‌جای ۱۱ باکت (تا ۲۵٪) */ for (q = 0; q < 5; q++) if (BK[q] >= t) return BK[q]; return 2048; };   /* GPU: ۵ عرض ثابت؛ WASM: ۱۱ باکت (کاهش شکل‌های یکتا و رشد arena) */
-      for (i = 0; i < n; i++) { bw = S[i].r ? S[i].r.L : S[i].b[2] - S[i].b[0]; bh = S[i].r ? S[i].r.H : S[i].b[3] - S[i].b[1]; tws[i] = Math.min(2048, Math.max(16, Math.ceil(th * bw / bh))); ord.push(i); }
+      var KBM = P.kbOn && P.ks ? (P.kbM || 1) : 0; if (KBM === 2) kbPlan(g, w, h, S);   /* r216 */
+      for (i = 0; i < n; i++) { bw = S[i].r ? S[i].r.L : S[i].b[2] - S[i].b[0]; bh = S[i].r ? S[i].r.H : S[i].b[3] - S[i].b[1]; tws[i] = KBM === 2 && S[i].kbw ? S[i].kbw : Math.min(2048, Math.max(16, Math.ceil(th * bw / bh))); ord.push(i); }
       ord.sort(function(a, b){ return tws[a] - tws[b]; });
       i = 0;
       while (i < n) {
@@ -6857,7 +6890,7 @@ function jbWrapW(ls, old){
         if (!P.RB || P.RB.length < B * 3 * plane) P.RB = new Float32Array(B * 3 * plane);
         T = P.RB.subarray(0, B * 3 * plane); T.fill(0); var tr0 = performance.now();
         for (bi = 0; bi < B; bi++) {
-          k = ord[i + bi]; bb = S[k].b; bw = bb[2] - bb[0]; bh = bb[3] - bb[1]; tw = tws[k];
+          k = ord[i + bi]; bb = S[k].b; if (KBM === 2 && S[k].kbx) bb = S[k].kbx; bw = bb[2] - bb[0]; bh = bb[3] - bb[1]; tw = tws[k];
           if (S[k].r) {                                              /* برش چرخیدهٔ خط کج: نمونه‌برداری دوخطی در امتداد محور خط */
             var rr = S[k].r, cs0 = Math.cos(rr.t), sn0 = Math.sin(rr.t), uu, vv, XX, YY, ix, iy, fx, fy, a0, mw = w - 1, mh = h - 1, gg;
             for (y = 0; y < th; y++) {
@@ -6881,6 +6914,7 @@ function jbWrapW(ls, old){
               T[off + x] = val;
             }
           }
+          if (KBM === 2 && S[k].kbx) kbStretch(T, bi * 3 * plane, th, TW, tw);
           off = bi * 3 * plane; T.copyWithin(off + plane, off, off + plane); T.copyWithin(off + 2 * plane, off, off + plane);
         }
         tkn('recPre', tr0);
@@ -6907,7 +6941,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
             prev = best;
           }
           if (P.lx && LX && cnt && (nlow >= 2 || sum / cnt < 0.9)) { var tb0 = performance.now(); rb = beamDec(d, base, lim, C, 6); tkn('beam', tb0); if (TM) TM.beamN = (TM.beamN || 0) + 1; if (rb) { cs = rb.cs; pc = rb.pc; al = rb.al; ap = rb.ap; sum = rb.sum; cnt = cs.length; } }   /* beam + LM فقط برای خط کم‌اطمینان */
-          S[k].t = KB ? self.kbLogical(cs.join('')) : cs.join(''); S[k].s = sum; S[k].n = cnt;
+          S[k].t = KB ? (P.kbRaw ? cs.join('') : self.kbLogical(cs.join(''))) : cs.join(''); S[k].s = sum; S[k].n = cnt;
           if (P.lx) { S[k].cs = cs; S[k].pc = pc; S[k].al = al; S[k].ap = ap; }
         }
         tkn('recDecode', td0);
@@ -7408,7 +7442,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
       var spawn = async function(ln, noGpu, noThr){
         var ow = ln.ow = ocrwSpawn();
         if (!ow) throw new Error('OCR به Worker نیاز دارد و روی این دستگاه پشتیبانی نمی‌شود.');
-        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbUse(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList(), lk: lexMemo.k, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#ocrDsk').checked, dn: $('#ocrDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ status('بارگذاری موتور OCR…'); }); var dxr = null, ask = !noGpu && !gpuBad() && $('#ocrGpu').checked; try { dxr = await ow.call('dx'); ln.dx = dxr; if (ocrPerf && dxr) (ocrPerf.dx = ocrPerf.dx || {})['l' + ln.i] = dxr; } catch (x) { window.__elogR && window.__elogR('c2642', 'dxr  await ow.call(dx) ln.dx  dxr : ' + String((x && x.message) || x).slice(0, 80));} gpuNote(ocrEp, ask, dxr); }
+        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbMode(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList(), lk: lexMemo.k, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#ocrDsk').checked, dn: $('#ocrDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ status('بارگذاری موتور OCR…'); }); var dxr = null, ask = !noGpu && !gpuBad() && $('#ocrGpu').checked; try { dxr = await ow.call('dx'); ln.dx = dxr; if (ocrPerf && dxr) (ocrPerf.dx = ocrPerf.dx || {})['l' + ln.i] = dxr; } catch (x) { window.__elogR && window.__elogR('c2642', 'dxr  await ow.call(dx) ln.dx  dxr : ' + String((x && x.message) || x).slice(0, 80));} gpuNote(ocrEp, ask, dxr); }
         catch (e) { if (!noThr && opt.thr && /THR:/.test(em(e))) { try { ow.kill(); } catch (x) {} return spawn(ln, noGpu, true); } try { ortProbe().then(function(p){ window.__elog.add('ocr', 'probe ' + JSON.stringify(p)); }); } catch (x) {} throw e; }
       };
       var l1 = { i: 0, ow: null, killed: false, rs: 0, pre: null };
@@ -7949,7 +7983,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
         else { dropKeep(); ow = ocrwSpawn(); }
         man.ow = ow;
         if (!ow) throw new Error('OCR به Worker نیاز دارد و روی این دستگاه پشتیبانی نمی‌شود.');
-        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbUse(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList($('#manLex').checked), lk: lexMemo.k, jp: $('#manJoin').checked, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#manDsk').checked, dn: $('#manDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ manSt('بارگذاری موتور OCR…'); }); }
+        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbMode(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList($('#manLex').checked), lk: lexMemo.k, jp: $('#manJoin').checked, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#manDsk').checked, dn: $('#manDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ manSt('بارگذاری موتور OCR…'); }); }
         catch (e) { if (!noThr && opt.thr && /THR:/.test(em(e))) { try { ow.kill(); } catch (x) {} return spawn(noGpu, true); } throw e; }
       };
       await spawn(false); chk();
@@ -9901,7 +9935,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r215 · 2026-12-17 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v1', npBuild = '';
+  var APP_BUILD = 'html-r216 · 2026-12-17 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13522,7 +13556,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     }
     if (!pns.length) { say('مرجعی نیست: متن مرجع را با قالب «--- 12 ---» بچسبانید (لایهٔ متنی سالم هم در PDF نیست؛ شاید انکودینگ فونت خراب است).'); return; }
     modes = kind === 'kb'
-? [['Paddle (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['Ketab v10 (آزمایشی، WASM)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1']]
+? [['Paddle (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['Ketab v10 — برش ساده (WASM)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1'], ['Ketab v10 — برش شبیه آموزش (WASM)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '2'], ['Ketab v10 — برش شبیه آموزش، بدون bidi', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '3']]
 : kind === 'i8'
       ? [['fp32 (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['int8', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1']]
       : kind === 'lm'
@@ -13562,7 +13596,7 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
           dropKeep(); cerSet = {}; f0.forEach(function(q){ cerSet[q] = 1; });
           try { await runOcr(); } finally { cerSet = null; }
         }
-        ag = { d: 0, n: 0, wd: 0, wn: 0, dn: 0, nn: 0, dz: 0, zn: 0 }; pc = {}; fl = []; rawPg = {}; dga = i === 0 ? { reg: 0, spc: 0, conf: {}, pg: {} } : null;
+        ag = { d: 0, n: 0, wd: 0, wn: 0, dn: 0, nn: 0, dz: 0, zn: 0 }; pc = {}; fl = []; rawPg = {}; dga = (i === 0 || kind === 'kb') ? { reg: 0, spc: 0, conf: {}, pg: {} } : null;
         pns.forEach(function(q){
           var r1, d2, kk;
           if (ocrPages[q] == null) { fl.push(q); return; }
@@ -13592,6 +13626,7 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
       d1 = res[0].dg; tx += '\nتفکیک خطا (حالت اول): ناحیهٔ ناهمخوان ' + d1.reg + '، فقط فاصله/نیم‌فاصله ' + d1.spc + ' | ' + d1.top.join(' ');
       pns.forEach(function(q){ var g = d1.pg[q]; if (g && g.big.length) tx += '\n  p' + q + ' [مرجع | OCR]: ' + g.big.slice(0, 3).map(function(x){ return x[0] + ' | ' + x[1]; }).join(' ؛ '); });
     }
+    if (kind === 'kb') res.forEach(function(rj, jj){ if (jj > 0 && rj.dg) { tx += '\nتفکیک خطا — ' + rj.m + ': ناحیهٔ ناهمخوان ' + rj.dg.reg + ' | ' + rj.dg.top.slice(0, 8).join(' '); pns.forEach(function(q){ var g = rj.dg.pg[q]; if (g && g.big.length) tx += '\n  p' + q + ' [مرجع | OCR]: ' + g.big.slice(0, 4).map(function(x){ return x[0] + ' | ' + x[1]; }).join(' ؛ '); }); } });
     if (gt) tx += '\n' + gt.txt;
     tx += '\nJSON: ' + JSON.stringify({ ver: APP_BUILD, ref: src, pages: pns, common: cm, gate: gt ? gt.o : null, runs: res });
     say(tx);
