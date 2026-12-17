@@ -35,6 +35,25 @@ function fn(name, ind) { const a = lines.findIndex(l => l.startsWith(ind + 'asyn
   ok(o.lens.join() === [25, 15].join(), 'lens ' + o.lens);
   let worst = 0; for (let r = 0; r < o.dims[0] * o.dims[1]; r++) { let s = 0; for (let c = 0; c < o.dims[2]; c++) s += o.data[r * o.dims[2] + c]; worst = Math.max(worst, Math.abs(s - 1)); }
   ok(worst < 1e-3, 'جمع احتمال هر سطر ≈ ۱ (بیشینه انحراف ' + worst + ')');
+
+  /* kbPlan / kbStretch (برش شبیه آموزش) روی تصویر ساختگی */
+  { const fn2 = n => { const a = lines.findIndex(l => l.startsWith('    function ' + n + '(')); let b = a; while (lines[b] !== '    }') b++; return lines.slice(a, b + 1).join('\n'); };
+    const c2 = {}; vm.runInNewContext(fn2('kbPlan') + '\n' + fn2('kbStretch') + '\nthis.kbPlan=kbPlan;this.kbStretch=kbStretch;', Object.assign(c2, { Math, Int32Array, Float32Array }));
+    const w = 400, h = 100, g = new Uint8Array(w * h).fill(230);
+    for (let y = 30; y < 51; y++) for (let x = 40; x < 301; x++) g[y * w + x] = 40;        /* باند جوهر: ردیف‌های ۳۰..۵۰، ستون‌های ۴۰..۳۰۰ */
+    const S = [{ b: [30, 20, 311, 61] }, { b: [0, 0, 5, 5] }, { b: [10, 70, 390, 98] }];   /* جعبهٔ شل، جعبهٔ ریز (رد)، جعبهٔ بدون جوهر (رد) */
+    c2.kbPlan(g, w, h, S);
+    const k = S[0].kbx; ok(!!k, 'kbx ساخته شد');
+    if (k) { const th = 21, pv = Math.max(2, Math.round(0.2 * th)), ph = Math.max(2, Math.round(0.4 * th));
+      ok(k[0] === 40 - ph && k[2] === 301 + ph && k[1] === 30 - pv && k[3] === 51 + pv, 'مرز kbx ' + k + ' انتظار ' + [40 - ph, 30 - pv, 301 + ph, 51 + pv]);
+      ok(S[0].kbw === Math.round(48 * (k[2] - k[0]) / (k[3] - k[1])), 'kbw ' + S[0].kbw); }
+    ok(!S[1].kbx && !S[2].kbx, 'جعبهٔ ریز/بدون جوهر نباید kbx بگیرد');
+    const T = new Float32Array(16 * 20), tw = 12, TW = 20, th2 = 16;                       /* کنتراست کم: کاغذ ۲۰۰، جوهر ۱۲۰ (در مقیاس ۰..۲۵۵) */
+    for (let y = 0; y < th2; y++) for (let x = 0; x < TW; x++) T[y * TW + x] = ((x < 4 ? 120 : 200) / 127.5) - 1;
+    c2.kbStretch(T, 0, th2, TW, tw);
+    ok(Math.abs(T[0] + 1) < 0.03 && Math.abs(T[8] - 1) < 1e-6 && Math.abs(T[tw] - (200 / 127.5 - 1)) < 1e-6, 'کشش کنتراست: جوهر ≈−۱، کاغذ +۱، خارج از عرض دست‌نخورده ' + [T[0], T[8], T[tw]]);
+    const T2 = new Float32Array(16 * 20).fill(0.5), cp = Float32Array.from(T2); c2.kbStretch(T2, 0, th2, TW, tw); ok(T2.every((v, i) => v === cp[i]), 'تصویر بدون کنتراست نباید تغییر کند');
+  }
   let t2 = false; try { await ctx.kbRun(T, B, plane, TW, 40, tws, ord, 0); } catch (e) { t2 = true; } ok(t2, 'ارتفاع ≠ ۴۸ باید خطا دهد');
   console.log((bad ? 'FAIL' : 'OK') + ' سیم‌کشی Ketab (مدل ساختگی): ' + bad + ' خطا');
   process.exit(bad ? 1 : 0);
