@@ -1949,8 +1949,6 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           </div>
           <div class="field"><label for="ocrQ"><span>کیفیت</span></label>
             <select id="ocrQ" data-seg><option value="1" data-short="سریع" selected>سریع</option><option value="2" data-short="متعادل">متعادل</option><option value="3" data-short="دقیق" data-desc="دقیق‌تر ولی کندتر.">دقیق (کندتر)</option></select></div>
-          <div class="field"><label for="ocrEng"><span>موتور خواندن</span></label>
-            <select id="ocrEng"><option value="0" selected>Paddle (پیش‌فرض)</option><option value="2">Ketab v10 (آزمایشی؛ مدل باید در APK باشد)</option></select></div>
           <div class="slist">
             <label class="chk"><input type="checkbox" id="ocrGpu" checked><span class="st"><b>شتاب‌دهندهٔ گرافیکی</b><small>زنجیرهٔ WebGPU ← WebGL ← WASM SIMD (چندنخی در صورت crossOriginIsolated)؛ هر مرحله با خروجی آزمایشی اعتبارسنجی می‌شود و در صورت خطا خودکار به مرحلهٔ بعد می‌رود. WebGPU به فایل‌های اختیاری ocr/ort/ort.webgpu.min.js و ort-wasm-simd.jsep.wasm نیاز دارد.</small></span></label>
             <label class="chk"><input type="checkbox" id="ocrDsk" checked><span class="st"><b>صاف‌کردن کجی صفحه</b><small>اسکن کج (تا ±۵ درجه) پیش از OCR مستقیم می‌شود و کنتراست هم اصلاح می‌شود.</small></span></label>
@@ -3716,7 +3714,7 @@ window.ocrNatQuick = async function(){   /* r82: تنظیم خودکار سبک 
   for (i = 0; i < cs.length; i++) {
     if (thermal() >= 2 || headroom() >= 0.88) break;
     a = { tw: 768, b: 3, n: 3 }; for (k in cs[i]) a[k] = cs[i][k];
-    try { r = await P.bench(a); if (r && r.pxs) out.push({ cfg: cs[i], pxs: r.pxs, ep: r.ep }); } catch (e) { var em3 = String((e && e.message) || e); window.__elogR && window.__elogR('c723', 'r  await P.bench(a) if (r  r.pxs) : ' + em3.slice(0, 80)); if (/dlopen|OrtGetApiBase|UnsatisfiedLink|OrtEnvironment|NoClassDefFound/.test(em3)) { try { sset('ocrNatBad', APP_BUILD + '|' + em3.slice(0, 60) + '|' + Date.now()); } catch (x) {} break; } }
+    try { r = await P.bench(a); if (r && r.pxs) out.push({ cfg: cs[i], pxs: r.pxs, ep: r.ep }); } catch (e) { var em3 = String((e && e.message) || e); window.__elogR && window.__elogR('c723', 'r  await P.bench(a) if (r  r.pxs) : ' + em3.slice(0, 400)); if (/dlopen|OrtGetApiBase|UnsatisfiedLink|OrtEnvironment|NoClassDefFound/.test(em3)) { try { sset('ocrNatBad', APP_BUILD + '|' + em3.slice(0, 400).replace(/\|/g, '/') + '|' + Date.now()); } catch (x) {} break; } }
   }
   if (!out.length) return null;
   best = out.slice().sort(function(x, y){ return y.pxs - x.pxs; })[0];
@@ -3747,7 +3745,7 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
      /* Worker ماندگار: آزادسازی صریح */
   
                     /* ocrMeta[p] = {w: ok|blank_contrast|no_boxes|filtered, v: نسخهٔ موتور+کیفیت, q: اطمینان} */
-  function ocrVer(){ var q = $('#ocrQ'), e = sget('ocrKb', ''); return OCR_VER + ':' + (q ? q.value : '') + (e === '1' || e === '2' ? ':k' + e : ''); }
+  function ocrVer(){ var q = $('#ocrQ'); return OCR_VER + ':' + (q ? q.value : ''); }
   var ocrRe = null, ocrArm = 0, ocrNoteOff = false;   /* r72: ocrRe = صفحه‌های در صف «اسکن مجدد» همین اجرا (نتیجهٔ قبلی تا موفقیت می‌ماند)؛ ocrArm = تأیید دو‌مرحله‌ای دکمه */
   function ocrRange(){ var r = [], i; for (i = 1; i <= rawItems.length; i++) if ((!O.from || i >= O.from) && (!O.to || i <= O.to)) r.push(i); return r; }
   function ocrAllDone(){ var r = ocrRange(), i; if (!r.length) return false; for (i = 0; i < r.length; i++) if (!ocrDone(r[i])) return false; return true; }
@@ -6078,8 +6076,7 @@ function jbWrapW(ls, old){
   function natB(s){ if (typeof Uint8Array.fromBase64 === 'function') { try { return Uint8Array.fromBase64(s); } catch (e) {} } var b = atob(s), n = b.length, u = new Uint8Array(n), i; for (i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; }
   function i8on(){ return sget('ocrInt8', '') === '1'; }
   function i8use(){ return i8on() && i8Have !== false; }
-  function kbOn(){ var v = sget('ocrKb', ''); return v === '1' || v === '2'; }
-  function kbMode(){ return kbUse() ? (sget('ocrKb', '') === '2' ? 2 : 1) : 0; }
+  function kbOn(){ return sget('ocrKb', '') === '1'; }
   function kbUse(){ return kbOn() && kbHave !== false; }
   function kbProbe(){ if (kbHave !== null) return Promise.resolve(kbHave); return Promise.all([probeOpt(PADFK), probeOpt(PADFKA)]).then(function(r){ return (kbHave = !!(r[0] && r[1])); }); }
   function i8Probe(){ if (i8Have !== null) return Promise.resolve(i8Have); return probeOpt(PADF8).then(function(ok){ return (i8Have = !!ok); }); }
@@ -6151,44 +6148,126 @@ function jbWrapW(ls, old){
   function ocrHint(){ var k = ocrTodo().length; if (ocrAll) return k ? ' — ' + nf.format(k) + ' صفحه برای OCR مانده است' : ''; return k ? ' — ' + nf.format(k) + ' صفحه متن خراب یا بدون متن دارد و نیاز به OCR دارد (منو ‹ متن)' : ''; }
   function paddleWGlue(){
     /* ===== r215: Ketab OCR (آزمایشی؛ فقط برای مقایسهٔ A/B در «سنجش CER»، WASM، پیش‌فرض خاموش) =====
-       قرارداد مدل (راستی‌آزمایی‌شده با گزارش CI): image [B,1,48,W] جوهر=۱ + widths int64 ← logprobs [B,T,182] + lengths؛ blank=۰؛ الفبا از ketab_alphabet.json؛ خروجی همان ترتیب منطقی است (آزمون r216: با bidi CER ۶۹٪، بدون آن ۳٫۸٪) */
-    function kbPlan(g, w, h, S){   /* r216: برش شبیه آموزش Ketab: باند جوهر درون جعبهٔ det + حاشیهٔ عمودی ۰٫۲ و افقی ۰٫۴ ارتفاع باند (طبق line_crops پایتون) */
-      var i, b, x0, y0, x1, y1, bw, bh, hist, n, y, x, v, thr, a, cr, cc, top, bot, lf, rt, th, pv, ph, nd, X0, Y0, X1, Y1, ww, hh, mu, wb, mb, bestV, bestT, t2, w1, m1, vB;
-      for (i = 0; i < S.length; i++) {
-        if (S[i].r || !S[i].b) continue;
-        b = S[i].b; x0 = Math.max(0, Math.floor(b[0])); y0 = Math.max(0, Math.floor(b[1])); x1 = Math.min(w, Math.ceil(b[2])); y1 = Math.min(h, Math.ceil(b[3]));
-        bw = x1 - x0; bh = y1 - y0; if (bw < 8 || bh < 6) continue;
-        hist = new Int32Array(256); n = bw * bh;
-        for (y = y0; y < y1; y++) for (x = x0; x < x1; x++) hist[g[y * w + x]]++;
-        mu = 0; for (v = 0; v < 256; v++) mu += v * hist[v];
-        wb = 0; mb = 0; bestV = -1; bestT = 128;                  /* Otsu */
-        for (t2 = 0; t2 < 255; t2++) { wb += hist[t2]; mb += t2 * hist[t2]; if (!wb || wb === n) continue; w1 = n - wb; m1 = (mu - mb) / w1; vB = wb * w1 * Math.pow(mb / wb - m1, 2); if (vB > bestV) { bestV = vB; bestT = t2; } }
-        thr = bestT; cr = new Int32Array(bh); cc = new Int32Array(bw); nd = 0;
-        for (y = 0; y < bh; y++) for (x = 0; x < bw; x++) if (g[(y0 + y) * w + x0 + x] <= thr) { cr[y]++; cc[x]++; nd++; }
-        if (nd < 8) continue;
-        a = Math.max(1, 0.003 * bw); top = 0; while (top < bh && cr[top] < a) top++; bot = bh - 1; while (bot > top && cr[bot] < a) bot--;
-        lf = 0; while (lf < bw && !cc[lf]) lf++; rt = bw - 1; while (rt > lf && !cc[rt]) rt--;
-        th = bot - top + 1; if (th < 4) continue;
-        pv = Math.max(2, Math.round(0.2 * th)); ph = Math.max(2, Math.round(0.4 * th));
-        X0 = Math.max(0, x0 + lf - ph); Y0 = Math.max(0, y0 + top - pv); X1 = Math.min(w, x0 + rt + 1 + ph); Y1 = Math.min(h, y0 + bot + 1 + pv);
-        ww = X1 - X0; hh = Y1 - Y0; if (ww < 8 || hh < 6) continue;
-        S[i].kbx = [X0, Y0, X1, Y1]; S[i].kbw = Math.max(16, Math.min(1600, Math.round(48 * ww / hh)));
+       قرارداد مدل (راستی‌آزمایی‌شده با گزارش CI): image [B,1,48,W] جوهر=۱ + widths int64 ← logprobs [B,T,182] + lengths؛ blank=۰؛ الفبا از ketab_alphabet.json؛ خروجی بصری ← kbLogical */
+    (function (G) {
+      var RUNS = [[0,"BN"],[9,"S"],[10,"B"],[11,"S"],[12,"WS"],[13,"B"],[14,"BN"],[28,"B"],[31,"S"],[32,"WS"],[33,"ON"],[35,"ET"],[38,"ON"],[43,"ES"],[44,"CS"],[45,"ES"],[46,"CS"],[48,"EN"],[58,"CS"],[59,"ON"],[65,"L"],[91,"ON"],[97,"L"],[123,"ON"],[127,"BN"],[133,"B"],[134,"BN"],[160,"CS"],[161,"ON"],[162,"ET"],[166,"ON"],[170,"L"],[171,"ON"],[173,"BN"],[174,"ON"],[176,"ET"],[178,"EN"],[180,"ON"],[181,"L"],[182,"ON"],[185,"EN"],[186,"L"],[187,"ON"],[192,"L"],[215,"ON"],[216,"L"],[247,"ON"],[248,"L"],[592,"?"],[768,"NSM"],[880,"?"],[1424,"ON"],[1425,"NSM"],[1470,"R"],[1471,"NSM"],[1472,"R"],[1473,"NSM"],[1475,"R"],[1476,"NSM"],[1478,"R"],[1479,"NSM"],[1480,"ON"],[1488,"R"],[1515,"ON"],[1519,"R"],[1525,"ON"],[1536,"AN"],[1542,"ON"],[1544,"AL"],[1545,"ET"],[1547,"AL"],[1548,"CS"],[1549,"AL"],[1550,"ON"],[1552,"NSM"],[1563,"AL"],[1611,"NSM"],[1632,"AN"],[1642,"ET"],[1643,"AN"],[1645,"AL"],[1648,"NSM"],[1649,"AL"],[1750,"NSM"],[1757,"AN"],[1758,"ON"],[1759,"NSM"],[1765,"AL"],[1767,"NSM"],[1769,"ON"],[1770,"NSM"],[1774,"AL"],[1776,"EN"],[1786,"AL"],[1806,"ON"],[1807,"AL"],[1809,"NSM"],[1810,"AL"],[1840,"NSM"],[1867,"ON"],[1869,"AL"],[1958,"NSM"],[1969,"AL"],[1970,"ON"],[1984,"R"],[2027,"NSM"],[2036,"R"],[2038,"ON"],[2042,"R"],[2043,"ON"],[2045,"NSM"],[2046,"R"],[2070,"NSM"],[2074,"R"],[2075,"NSM"],[2084,"R"],[2085,"NSM"],[2088,"R"],[2089,"NSM"],[2094,"ON"],[2096,"R"],[2111,"ON"],[2112,"R"],[2137,"NSM"],[2140,"ON"],[2142,"R"],[2143,"ON"],[2144,"AL"],[2155,"ON"],[2160,"AL"],[2191,"ON"],[2192,"AN"],[2194,"ON"],[2200,"NSM"],[2208,"AL"],[2250,"NSM"],[2274,"AN"],[2275,"NSM"],[2304,"?"],[8192,"WS"],[8203,"BN"],[8206,"L"],[8207,"R"],[8208,"ON"],[8232,"WS"],[8233,"B"],[8234,"LRE"],[8235,"RLE"],[8236,"PDF"],[8237,"LRO"],[8238,"RLO"],[8239,"CS"],[8240,"ET"],[8245,"ON"],[8260,"CS"],[8261,"ON"],[8287,"WS"],[8288,"BN"],[8293,"ON"],[8294,"LRI"],[8295,"RLI"],[8296,"FSI"],[8297,"PDI"],[8298,"BN"],[8304,"EN"],[8305,"L"],[8306,"ON"],[8308,"EN"],[8314,"ES"],[8316,"ON"],[8319,"L"],[8320,"EN"],[8330,"ES"],[8332,"ON"],[8336,"L"],[8349,"ON"],[8352,"ET"],[8385,"ON"],[8400,"NSM"],[8433,"ON"],[8450,"L"],[8451,"ON"],[8455,"L"],[8456,"ON"],[8458,"L"],[8468,"ON"],[8469,"L"],[8470,"ON"],[8473,"L"],[8478,"ON"],[8484,"L"],[8485,"ON"],[8486,"L"],[8487,"ON"],[8488,"L"],[8489,"ON"],[8490,"L"],[8494,"ET"],[8495,"L"],[8506,"ON"],[8508,"L"],[8512,"ON"],[8517,"L"],[8522,"ON"],[8526,"L"],[8528,"ON"],[8544,"L"],[8585,"ON"],[8722,"ES"],[8723,"ET"],[8724,"ON"],[9014,"L"],[9083,"ON"],[9109,"L"],[9110,"ON"],[9352,"EN"],[9372,"L"],[9450,"ON"],[9900,"L"],[9901,"ON"],[10240,"L"],[10496,"ON"],[11264,"?"],[12288,"WS"],[12289,"ON"],[12293,"L"],[12296,"ON"],[12321,"L"],[12330,"NSM"],[12334,"L"],[12336,"ON"],[12337,"L"],[12342,"ON"],[12344,"L"],[12349,"ON"],[12352,"?"],[64285,"R"],[64286,"NSM"],[64287,"R"],[64297,"ES"],[64298,"R"],[64311,"ON"],[64312,"R"],[64317,"ON"],[64318,"R"],[64319,"ON"],[64320,"R"],[64322,"ON"],[64323,"R"],[64325,"ON"],[64326,"R"],[64336,"AL"],[64451,"ON"],[64467,"AL"],[64830,"ON"],[64848,"AL"],[64912,"ON"],[64914,"AL"],[64968,"ON"],[65008,"AL"],[65021,"ON"],[65024,"?"],[65136,"AL"],[65141,"ON"],[65142,"AL"],[65277,"ON"],[65279,"BN"],[65280,"?"],[65280,"ON"],[65283,"ET"],[65286,"ON"],[65291,"ES"],[65292,"CS"],[65293,"ES"],[65294,"CS"],[65296,"EN"],[65306,"CS"],[65307,"ON"],[65313,"L"],[65339,"ON"],[65345,"L"],[65371,"ON"],[65382,"L"],[65471,"ON"],[65474,"L"],[65480,"ON"],[65482,"L"],[65488,"ON"],[65490,"L"],[65496,"ON"],[65498,"L"],[65501,"ON"],[65504,"ET"],[65506,"ON"],[65509,"ET"],[65511,"ON"],[65520,"?"]];
+      var MIRROR = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '<': '>', '>': '<', '\u00ab': '\u00bb', '\u00bb': '\u00ab', '\u2039': '\u203a', '\u203a': '\u2039' };
+      var BRACKETS = { '(': ')', '[': ']', '{': '}' };
+      function bc(cp){   /* رستهٔ bidi؛ بیرون از جدول = L */
+        var lo = 0, hi = RUNS.length - 1, mid, c;
+        if (cp < RUNS[0][0]) return 'L';
+        while (lo < hi) { mid = (lo + hi + 1) >> 1; if (RUNS[mid][0] <= cp) lo = mid; else hi = mid - 1; }
+        c = RUNS[lo][1]; return c === '?' ? 'L' : c;
       }
-    }
-    function kbStretch(T, off0, th, TW, tw){   /* کشش کنتراست: کاغذ ← سفید و کم‌رنگ‌ترین جوهر ← سیاه (شبیه normalize_contrast) */
-      var hist = new Int32Array(256), y, x, v, n = th * tw, c, ink = 0, paper = 255, cum = 0, r, o;
-      for (y = 0; y < th; y++) { o = off0 + y * TW; for (x = 0; x < tw; x++) { c = ((T[o + x] + 1) * 127.5) | 0; hist[c < 0 ? 0 : c > 255 ? 255 : c]++; } }
-      for (v = 0; v < 256; v++) { cum += hist[v]; if (cum >= 0.01 * n) { ink = v; break; } }
-      cum = 0; for (v = 0; v < 256; v++) { cum += hist[v]; if (cum >= 0.80 * n) { paper = v; break; } }
-      if (paper - ink < 25) return;
-      for (y = 0; y < th; y++) { o = off0 + y * TW; for (x = 0; x < tw; x++) { r = (paper - (T[o + x] + 1) * 127.5) / (paper - ink); r = r < 0 ? 0 : r > 1 ? 1 : r; T[o + x] = 1 - 2 * r; } }
-    }
+      function cls(ch){ return bc(ch.codePointAt(0)); }
+      function runsOf(items, test){ var out = [], st = -1, k; for (k = 0; k < items.length; k++) { if (test(items[k], k)) { if (st < 0) st = k; } else if (st >= 0) { out.push([st, k]); st = -1; } } if (st >= 0) out.push([st, items.length]); return out; }
+      function strong(x){ return (x === 'R' || x === 'EN' || x === 'AN') ? 'R' : (x === 'L' ? 'L' : null); }
+      function asStrong(x){ return (x === 'R' || x === 'EN' || x === 'AN') ? 'R' : x; }
+      function fill(t, a, b, v){ for (var k = a; k < b; k++) t[k] = v; }
+      function bracketPairs(chars, t){
+        var stack = [], pairs = [], k, d, ch, vals = ')]}';
+        for (k = 0; k < chars.length; k++) {
+          if (t[k] !== 'ON') continue; ch = chars[k];
+          if (BRACKETS[ch] !== undefined) { if (stack.length < 63) stack.push([BRACKETS[ch], k]); }
+          else if (vals.indexOf(ch) >= 0 && ch.length === 1) {
+            for (d = stack.length - 1; d >= 0; d--) if (stack[d][0] === ch) { pairs.push([stack[d][1], k]); stack.length = d; break; }
+          }
+        }
+        return pairs;
+      }
+      function levelsOf(chars, base){
+        var n = chars.length, types = chars.map(cls), real = [], i, k, x, t, sos, emb, last, ch2, pairs, inside, dir, q, before, after, resolved, levels, rs;
+        for (i = 0; i < n; i++) if (types[i] !== 'BN') real.push(i);
+        t = real.map(function(r){ return types[r]; });
+        sos = base % 2 ? 'R' : 'L'; emb = sos;
+        for (k = 0; k < t.length; k++) if (t[k] === 'NSM') t[k] = k ? t[k - 1] : sos;               /* W1 */
+        last = sos;
+        for (k = 0; k < t.length; k++) { x = t[k]; if (x === 'R' || x === 'L' || x === 'AL') last = x; else if (x === 'EN' && last === 'AL') t[k] = 'AN'; }   /* W2 */
+        for (k = 0; k < t.length; k++) if (t[k] === 'AL') t[k] = 'R';                                /* W3 */
+        for (k = 1; k < t.length - 1; k++) {                                                          /* W4 */
+          if (t[k] === 'ES' && t[k - 1] === 'EN' && t[k + 1] === 'EN') t[k] = 'EN';
+          else if (t[k] === 'CS' && t[k - 1] === t[k + 1] && (t[k - 1] === 'EN' || t[k - 1] === 'AN')) t[k] = t[k - 1];
+        }
+        runsOf(t, function(v){ return v === 'ET'; }).forEach(function(r){                           /* W5 */
+          if ((r[0] > 0 && t[r[0] - 1] === 'EN') || (r[1] < t.length && t[r[1]] === 'EN')) fill(t, r[0], r[1], 'EN');
+        });
+        for (k = 0; k < t.length; k++) if (t[k] === 'ES' || t[k] === 'ET' || t[k] === 'CS') t[k] = 'ON';   /* W6 */
+        last = sos;
+        for (k = 0; k < t.length; k++) { x = t[k]; if (x === 'R' || x === 'L') last = x; else if (x === 'EN' && last === 'L') t[k] = 'L'; }   /* W7 */
+        ch2 = real.map(function(r){ return chars[r]; });                                              /* N0 */
+        pairs = bracketPairs(ch2, t).sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+        pairs.forEach(function(p){
+          inside = {}; var any = false;
+          for (k = p[0] + 1; k < p[1]; k++) { x = strong(t[k]); if (x) { inside[x] = 1; any = true; } }
+          if (!any) return;
+          if (inside[emb]) dir = emb;
+          else { dir = sos; for (q = p[0] - 1; q >= 0; q--) { x = strong(t[q]); if (x) { dir = x; break; } } }
+          t[p[0]] = t[p[1]] = dir;
+        });
+        rs = runsOf(t, function(v){ return v === 'B' || v === 'S' || v === 'WS' || v === 'ON'; });  /* N1, N2 */
+        rs.forEach(function(r){
+          before = r[0] > 0 ? asStrong(t[r[0] - 1]) : sos; after = r[1] < t.length ? asStrong(t[r[1]]) : sos;
+          fill(t, r[0], r[1], before === after ? before : emb);
+        });
+        resolved = t.map(function(v){ return base % 2 === 0 ? base + (v === 'R' ? 1 : (v === 'AN' || v === 'EN') ? 2 : 0) : base + ((v === 'L' || v === 'EN' || v === 'AN') ? 1 : 0); });   /* I1, I2 */
+        levels = []; for (i = 0; i < n; i++) levels.push(base);
+        real.forEach(function(r, j){ levels[r] = resolved[j]; });
+        for (i = 0; i < n; i++) if (types[i] === 'BN') levels[i] = i ? levels[i - 1] : (i + 1 < n ? levels[i + 1] : base);
+        i = n - 1; while (i >= 0 && (types[i] === 'WS' || types[i] === 'BN')) { levels[i] = base; i--; }   /* L1 */
+        return levels;
+      }
+      function visualOrder(levels){   /* L2 */
+        var order = [], i, mx = -1, mnOdd = 1e9, lv;
+        for (i = 0; i < levels.length; i++) { order.push(i); if (levels[i] > mx) mx = levels[i]; if (levels[i] % 2 && levels[i] < mnOdd) mnOdd = levels[i]; }
+        if (mnOdd === 1e9) return order;
+        for (lv = mx; lv >= mnOdd; lv--) runsOf(order, function(ix){ return levels[ix] >= lv; }).forEach(function(r){
+          var seg = order.slice(r[0], r[1]).reverse(), j; for (j = 0; j < seg.length; j++) order[r[0] + j] = seg[j];
+        });
+        return order;
+      }
+      function visualLabel(text, base){
+        var chars = Array.from(text), lv = levelsOf(chars, base === undefined ? 1 : base);
+        return visualOrder(lv).map(function(i){ return (lv[i] % 2 && MIRROR[chars[i]] !== undefined) ? MIRROR[chars[i]] : chars[i]; }).join('');
+      }
+      function mir(c){ return MIRROR[c] !== undefined ? MIRROR[c] : c; }
+      function openBr(s){ var n = 0, a = Array.from(s), k; for (k = 0; k < a.length; k++) { if (a[k] === '(' || a[k] === '[' || a[k] === '{') n++; else if (a[k] === ')' || a[k] === ']' || a[k] === '}') n--; } return n; }
+      function reverseRuns(visual){
+        var rev = Array.from(visual).reverse().map(mir), lv = levelsOf(rev, 1), out = [], i = 0, j, k;
+        while (i < rev.length) {
+          if (lv[i] % 2 === 0) { j = i; while (j < rev.length && lv[j] % 2 === 0) j++; for (k = j - 1; k >= i; k--) out.push(mir(rev[k])); i = j; }
+          else { out.push(rev[i]); i++; }
+        }
+        return out.join('');
+      }
+      function islands(visual, digitsJoin){
+        var v = Array.from(visual), n = v.length, kinds = v.map(function(c){ var b = cls(c); if (b === 'L' || (digitsJoin && (b === 'EN' || b === 'AN'))) return 'ltr'; if (b === 'R' || b === 'AL') return 'rtl'; return (b === 'EN' || b === 'AN') ? 'digit' : 'neutral'; }), tokens = [], i = 0, j, last, k;
+        while (i < n) {
+          if (kinds[i] === 'ltr' || kinds[i] === 'digit') {
+            k = kinds[i]; j = i; last = i;
+            while (j < n && kinds[j] !== 'rtl' && !((kinds[j] === 'ltr' || kinds[j] === 'digit') && kinds[j] !== k)) { if (kinds[j] === k) last = j; j++; }
+            while (last + 1 < n && (v[last + 1] === ')' || v[last + 1] === ']' || v[last + 1] === '}') && openBr(v.slice(i, last + 1).join('')) > 0) last++;
+            tokens.push(v.slice(i, last + 1).join('')); i = last + 1;
+          } else { tokens.push(mir(v[i])); i++; }
+        }
+        return tokens.reverse().join('');
+      }
+      function hasRtl(s){ var a = Array.from(s), k, b; for (k = 0; k < a.length; k++) { b = cls(a[k]); if (b === 'R' || b === 'AL') return true; } return false; }
+      function kbLogical(visual){
+        var cands, bi, ci, bases = [1, 0];
+        if (!hasRtl(visual)) return visual;
+        cands = [islands(visual, true), reverseRuns(visual), islands(visual, false)];
+        for (bi = 0; bi < 2; bi++) for (ci = 0; ci < 3; ci++) if (visualLabel(cands[ci], bases[bi]) === visual) return cands[ci];
+        return cands[0];
+      }
+      var API = { kbLogical: kbLogical, visualLabel: visualLabel, levelsOf: levelsOf };
+      if (typeof module !== 'undefined' && module.exports) module.exports = API; else { G.kbLogical = kbLogical; G.kbVisualLabel = visualLabel; }
+    })(typeof self !== 'undefined' ? self : this);
     async function kbInit(d){
       var buf = await getBuf(d.kbU, ''), al = JSON.parse(await getTxt(d.kbA, '')), ob = { executionProviders: ['wasm'], graphOptimizationLevel: 'all', enableMemPattern: false };
       if (!Array.isArray(al) || al.length < 50) throw new Error('Ketab: الفبا نامعتبر');
       P.ks = await self.ort.InferenceSession.create(new Uint8Array(buf), ob); buf = null;
       P.kch = ['']; al.forEach(function(x){ P.kch.push(x); });
-      P.kbOn = true; P.kbM = d.kb === 2 ? 2 : 1; P.lx = false;                                  /* مدل زبانی/نامزدهای حرفی مخصوص خروجی منطقیِ Paddle‌اند */
+      P.kbOn = true; P.lx = false;                                  /* مدل زبانی/نامزدهای حرفی مخصوص خروجی منطقیِ Paddle‌اند */
     }
     async function kbRun(T, B, plane, TW, th, tws, ord, i){
       var KW = TW + 16, ink = new Float32Array(B * th * KW), wd = new BigInt64Array(B), f = {}, bi, y, x, tw, so, dO, v, res, lp, ln, pr, q, ni = P.ks.inputNames, no = P.ks.outputNames, ti, tw8, o;
@@ -6259,6 +6338,12 @@ function jbWrapW(ls, old){
         }
         o = out.join('');
       }
+      return ar * 2 >= lt ? fixDigits(o) : o;
+    }
+    function kbFix(v){                                               /* r216: Ketab — خروجی بصریِ خطِ کامل ← منطقی فقط یک‌بار (پیش‌تر kbLogical و بعد fix دوباره وارونه‌اش می‌کرد) */
+      v = v.replace(/[\uFB50-\uFDFF\uFE70-\uFEFF]/g, function(c){ return c.normalize('NFKC').split('').reverse().join(''); });
+      v = v.replace(/[\u064A\u0649]/g, '\u06CC').replace(/\u0643/g, '\u06A9');
+      var o = self.kbLogical(v), ar = (v.match(AR) || []).length, lt = (v.match(/[A-Za-z]/g) || []).length;
       return ar * 2 >= lt ? fixDigits(o) : o;
     }
     function isLB(c){ return /^[A-Za-z0-9\u0660-\u0669\u06F0-\u06F9]/.test(c); }
@@ -6766,8 +6851,7 @@ function jbWrapW(ls, old){
       var mnp, rb, th = P.rh || 48, n = S.length, ord = [], tws = new Array(n), cs, pc, al, ap, sb, sv, ch, i, j, k, bi, bb, bw, bh, tw, TW, B, T, tin, f, res, o, dm, Tn, C, d, lim, base, prev, sum, cnt, str, best, bv, v, t, c, x, y, Y, val, off, plane, done = 0, mxB, nlow;
       var BK = [160, 320, 640, 1280, 2048], BKC = [128, 192, 256, 320, 448, 576, 768, 1024, 1280, 1600, 2048], gp = P.ep && P.ep !== 'wasm';
       var rw = function(t){ var q; if (!gp) { return t >= 2048 ? 2048 : Math.max(64, Math.ceil(t / 64) * 64); }   /* r15: شبکهٔ ۶۴تایی (پدینگ ≤۵٪) به‌جای ۱۱ باکت (تا ۲۵٪) */ for (q = 0; q < 5; q++) if (BK[q] >= t) return BK[q]; return 2048; };   /* GPU: ۵ عرض ثابت؛ WASM: ۱۱ باکت (کاهش شکل‌های یکتا و رشد arena) */
-      var KBM = P.kbOn && P.ks ? (P.kbM || 1) : 0; if (KBM === 2) kbPlan(g, w, h, S);   /* r216 */
-      for (i = 0; i < n; i++) { bw = S[i].r ? S[i].r.L : S[i].b[2] - S[i].b[0]; bh = S[i].r ? S[i].r.H : S[i].b[3] - S[i].b[1]; tws[i] = KBM === 2 && S[i].kbw ? S[i].kbw : Math.min(2048, Math.max(16, Math.ceil(th * bw / bh))); ord.push(i); }
+      for (i = 0; i < n; i++) { bw = S[i].r ? S[i].r.L : S[i].b[2] - S[i].b[0]; bh = S[i].r ? S[i].r.H : S[i].b[3] - S[i].b[1]; tws[i] = Math.min(2048, Math.max(16, Math.ceil(th * bw / bh))); ord.push(i); }
       ord.sort(function(a, b){ return tws[a] - tws[b]; });
       i = 0;
       while (i < n) {
@@ -6779,7 +6863,7 @@ function jbWrapW(ls, old){
         if (!P.RB || P.RB.length < B * 3 * plane) P.RB = new Float32Array(B * 3 * plane);
         T = P.RB.subarray(0, B * 3 * plane); T.fill(0); var tr0 = performance.now();
         for (bi = 0; bi < B; bi++) {
-          k = ord[i + bi]; bb = S[k].b; if (KBM === 2 && S[k].kbx) bb = S[k].kbx; bw = bb[2] - bb[0]; bh = bb[3] - bb[1]; tw = tws[k];
+          k = ord[i + bi]; bb = S[k].b; bw = bb[2] - bb[0]; bh = bb[3] - bb[1]; tw = tws[k];
           if (S[k].r) {                                              /* برش چرخیدهٔ خط کج: نمونه‌برداری دوخطی در امتداد محور خط */
             var rr = S[k].r, cs0 = Math.cos(rr.t), sn0 = Math.sin(rr.t), uu, vv, XX, YY, ix, iy, fx, fy, a0, mw = w - 1, mh = h - 1, gg;
             for (y = 0; y < th; y++) {
@@ -6803,7 +6887,6 @@ function jbWrapW(ls, old){
               T[off + x] = val;
             }
           }
-          if (KBM === 2 && S[k].kbx) kbStretch(T, bi * 3 * plane, th, TW, tw);
           off = bi * 3 * plane; T.copyWithin(off + plane, off, off + plane); T.copyWithin(off + 2 * plane, off, off + plane);
         }
         tkn('recPre', tr0);
@@ -6830,7 +6913,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
             prev = best;
           }
           if (P.lx && LX && cnt && (nlow >= 2 || sum / cnt < 0.9)) { var tb0 = performance.now(); rb = beamDec(d, base, lim, C, 6); tkn('beam', tb0); if (TM) TM.beamN = (TM.beamN || 0) + 1; if (rb) { cs = rb.cs; pc = rb.pc; al = rb.al; ap = rb.ap; sum = rb.sum; cnt = cs.length; } }   /* beam + LM فقط برای خط کم‌اطمینان */
-          S[k].t = cs.join('');                                    /* خروجی Ketab در این زنجیره منطقی است (آزمون r216)؛ bidi آن را وارونه می‌کرد */ S[k].s = sum; S[k].n = cnt;
+          S[k].t = cs.join(''); S[k].s = sum; S[k].n = cnt;
           if (P.lx) { S[k].cs = cs; S[k].pc = pc; S[k].al = al; S[k].ap = ap; }
         }
         tkn('recDecode', td0);
@@ -6938,7 +7021,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
           }
           sum += S[j].s; cnt += S[j].n; j++;
         }
-        t = fix(P.lx ? lexFix(C1, P1, A1, Q1) : vs.join(' ')).trim();
+        t = (P.kbOn && P.ks ? kbFix(vs.join(' ')) : fix(P.lx ? lexFix(C1, P1, A1, Q1) : vs.join(' '))).trim();
         if (P.lx && t) t = joinSplit(t);                                /* بخش‌های یک خط به ترتیب بصری چپ←راست چسبانده و یک‌بار به ترتیب منطقی تبدیل می‌شوند */
         if (t) { ls.push({ text: t, confidence: cnt ? Math.min(100, sum / cnt * 100) : 0, bbox: { x0: bx[i][0], y0: bx[i][1], x1: bx[i][2], y1: bx[i][3] }, li: i }); tx.push(t); }
       }
@@ -7032,6 +7115,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
         else if (!LX || P.lk !== (d.lk || '')) { LX = new Set(typeof d.lex === 'string' ? d.lex.split('\n') : d.lex); P.lx = true; P.lk = d.lk || ''; }
         d.lex = null;
       }
+      if (!d.kb) { P.kbOn = false; P.lx = !!LX; }   /* r216: اجرای Ketab نباید LM پدل را در Workerِ بعدی خاموش بگذارد */
       return (async function(){
         if (P.ds && P.rs) { if (!!d.q8 === !!P.q8want || P.q8x) return epId(); try { await rel(); } catch (e0) {} P.bufs = null; P.b8 = null; }   /* r84: تغییر fp32↔int8 ⇒ بازسازی نشست */
         P.q8want = !!d.q8;
@@ -7331,7 +7415,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
       var spawn = async function(ln, noGpu, noThr){
         var ow = ln.ow = ocrwSpawn();
         if (!ow) throw new Error('OCR به Worker نیاز دارد و روی این دستگاه پشتیبانی نمی‌شود.');
-        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbMode(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList(), lk: lexMemo.k, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#ocrDsk').checked, dn: $('#ocrDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ status('بارگذاری موتور OCR…'); }); var dxr = null, ask = !noGpu && !gpuBad() && $('#ocrGpu').checked; try { dxr = await ow.call('dx'); ln.dx = dxr; if (ocrPerf && dxr) (ocrPerf.dx = ocrPerf.dx || {})['l' + ln.i] = dxr; } catch (x) { window.__elogR && window.__elogR('c2642', 'dxr  await ow.call(dx) ln.dx  dxr : ' + String((x && x.message) || x).slice(0, 80));} gpuNote(ocrEp, ask, dxr); }
+        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbUse(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList(), lk: lexMemo.k, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#ocrDsk').checked, dn: $('#ocrDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ status('بارگذاری موتور OCR…'); }); var dxr = null, ask = !noGpu && !gpuBad() && $('#ocrGpu').checked; try { dxr = await ow.call('dx'); ln.dx = dxr; if (ocrPerf && dxr) (ocrPerf.dx = ocrPerf.dx || {})['l' + ln.i] = dxr; } catch (x) { window.__elogR && window.__elogR('c2642', 'dxr  await ow.call(dx) ln.dx  dxr : ' + String((x && x.message) || x).slice(0, 80));} gpuNote(ocrEp, ask, dxr); }
         catch (e) { if (!noThr && opt.thr && /THR:/.test(em(e))) { try { ow.kill(); } catch (x) {} return spawn(ln, noGpu, true); } try { ortProbe().then(function(p){ window.__elog.add('ocr', 'probe ' + JSON.stringify(p)); }); } catch (x) {} throw e; }
       };
       var l1 = { i: 0, ow: null, killed: false, rs: 0, pre: null };
@@ -7872,7 +7956,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
         else { dropKeep(); ow = ocrwSpawn(); }
         man.ow = ow;
         if (!ow) throw new Error('OCR به Worker نیاز دارد و روی این دستگاه پشتیبانی نمی‌شود.');
-        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbMode(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList($('#manLex').checked), lk: lexMemo.k, jp: $('#manJoin').checked, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#manDsk').checked, dn: $('#manDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ manSt('بارگذاری موتور OCR…'); }); }
+        try { ocrEp = await pinitT(ow, { ort: absUrl(PADF[0]), ortGpu: absUrl(OPTF[0]), ortBase: absUrl('ocr/ort/'), det: absUrl(PADF[2]), rec: absUrl(PADF[3]), rec8: absUrl(PADF8), q8: i8use(), kb: kbUse(), kbU: absUrl(PADFK), kbA: absUrl(PADFKA), detOrt: absUrl('ocr/paddle/PP-OCRv5_mobile_det.ort'), recOrt: absUrl('ocr/paddle/arabic_PP-OCRv5_mobile_rec.ort'), ortFmt: sget('ocrOrt', '') !== '0', dict: absUrl(PADF[4]), side: PDET[qv] || 1472, sums: PSUM, lex: lexList($('#manLex').checked), lk: lexMemo.k, jp: $('#manJoin').checked, gpu: !!(!noGpu && !gpuBad() && $('#ocrGpu').checked), gpuFiles: !!opt.gpu, thr: noThr ? null : opt.thr, dsk: $('#manDsk').checked, dn: $('#manDn').checked, rh: +sget('ocrRecH', '48') || 48, nt: +sget('ocrNT', '0') || 0, p2: +sget('ocrP2', '0') || 0, p2v: +sget('ocrP2V', '1') || 1, bin: sget('ocrBin', '1') !== '0', lmp: sget('ocrLmP', ''), lmn: sget('ocrLmN', '') }, null, function(){ manSt('بارگذاری موتور OCR…'); }); }
         catch (e) { if (!noThr && opt.thr && /THR:/.test(em(e))) { try { ow.kill(); } catch (x) {} return spawn(noGpu, true); } throw e; }
       };
       await spawn(false); chk();
@@ -9824,7 +9908,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r217 · 2026-12-17 · spell-v3 · errbox-v1 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v1', npBuild = '';
+  var APP_BUILD = 'html-r218 · 2026-12-18 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13358,7 +13442,8 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#ocrPerfClear').onclick = function(){ ocrPerfReset(); $('#ocrPerfText').value = ocrPerfJson(); };
   /* r65: مقایسهٔ متن OCR با متن مرجع (CER/WER)؛ پیش از مقایسه ی/ي، ک/ك، ارقام عربی/فارسی، اعراب و نیم‌فاصله یکسان می‌شود */
   var cerAcc = { d: 0, n: 0, wd: 0, wn: 0, k: 0, ls: [] };
-  function cerNorm(t){ return String(t == null ? '' : t).normalize('NFKC').replace(/[\u064A\u0649]/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/[\u0629\u06C0]/g, '\u0647').replace(/[\u0660-\u0669]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x06F0 - 0x0660); }).replace(/[0-9]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x06F0 - 0x30); }).replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D\u200E\u200F]/g, '').replace(/[.:\u060C\u061B,;!\u061F?\u00AB\u00BB\"'\u201C\u201D\u2018\u2019()\[\]{}\-\u2013\u2014_\u2026]/g, '').replace(/\s+/g, ' ').trim(); }   /* r87: NFKC (فرم‌های نمایشی عربی ← حرف پایه) + حذف علائم نگارشی؛ OCR عمداً علائم را حذف می‌کند و اثرشان روی CER/Δ بی‌معنی بود */
+  var CER_DOM = /(?<![A-Za-z0-9@.\-\/])(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9-]{2,}[ ]?\.[ ]?(?:com|ir|org|net|info|edu|co)(?![A-Za-z0-9])(?:\/\S*)?/gi;   /* r216: نشانی سایت/واترمارک لایهٔ متنی (taheriacademy.com) از هر دو طرف حذف می‌شود؛ OCR آن را نمی‌خواند و CER را بی‌دلیل بالا می‌برد */
+  function cerNorm(t){ return String(t == null ? '' : t).normalize('NFKC').replace(CER_DOM, ' ').replace(/[\u064A\u0649]/g, '\u06CC').replace(/\u0643/g, '\u06A9').replace(/[\u0629\u06C0]/g, '\u0647').replace(/[\u0660-\u0669]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x06F0 - 0x0660); }).replace(/[0-9]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) + 0x06F0 - 0x30); }).replace(/[\u064B-\u065F\u0670\u0640\u200C\u200D\u200E\u200F]/g, '').replace(/[.:\u060C\u061B,;!\u061F?\u00AB\u00BB\"'\u201C\u201D\u2018\u2019()\[\]{}\-\u2013\u2014_\u2026]/g, '').replace(/\s+/g, ' ').trim(); }   /* r87: NFKC (فرم‌های نمایشی عربی ← حرف پایه) + حذف علائم نگارشی؛ OCR عمداً علائم را حذف می‌کند و اثرشان روی CER/Δ بی‌معنی بود */
   function cerDist(a, b){ var m = a.length, n = b.length, p, q, i, j, c; if (!m) return n; if (!n) return m; p = new Array(n + 1); for (j = 0; j <= n; j++) p[j] = j; for (i = 1; i <= m; i++) { q = [i]; for (j = 1; j <= n; j++) { c = a[i - 1] === b[j - 1] ? 0 : 1; q[j] = Math.min(p[j] + 1, q[j - 1] + 1, p[j - 1] + c); } p = q; } return p[n]; }
   $('#cerGo').onclick = function(){
     var pn = +$('#cerPg').value || (sents[idx] ? sents[idx].page : 1), ref = cerNorm($('#cerRef').value), r = $('#cerRes'), hy, rw, hw, dc, dw, pc = function(x, y){ return nf.format(+(100 * x / Math.max(1, y)).toFixed(1)) + '٪'; };
@@ -13382,6 +13467,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     for (i = 0; i < ks.length; i++) { a = ks[i].e; b = i + 1 < ks.length ? ks[i + 1].s : t.length; pn = ks[i].p; if (pn > 0) o[pn] = t.slice(a, b).trim(); }
     return o;
   }
+  function cerFa(t){ var x = String(t), a = (x.match(/[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]/g) || []).length, l = (x.match(/[A-Za-z]/g) || []).length; return a >= 300 && a >= 5 * l; }   /* r216: صفحهٔ مرجعِ خودکار باید فارسی‌غالب باشد؛ جلد/حق نشر لاتین ترتیب خواندن و ISBN وارونه دارد و CER را به‌خاطر مرجع بالا می‌برد */
   function cerLayer(p){ try { var it = rawItems[p - 1], t; if (!it) return ''; t = joinItems(O.pos ? lineSort(it) : it); if (O.enc !== 'none') t = O.enc === 'auto' ? pickDir(pickEnc(t)) : reenc(t, O.enc); return t || ''; } catch (e) { return ''; } }
   /* r121: WERz now also joins \u0646?\u0645\u06cc prefix and \u0647\u0627/\u0647\u0627\u06cc/\u0647\u0627\u06cc\u06cc suffix on BOTH sides, so space-vs-join is not counted as a word error */
   function cerNormZ(t){ return cerNorm(String(t == null ? '' : t).replace(/\u200C/g, ' ')).replace(/(^| )(\u0646?\u0645\u06cc) (?=[\u0621-\u06D3])/g, '$1$2').replace(/ (\u0647\u0627|\u0647\u0627\u06cc|\u0647\u0627\u06cc\u06cc)(?= |$)/g, '$1'); }   /* r75: نیم‌فاصله ← فاصله، تا اثر نیم‌فاصله روی WER جدا دیده شود (WERz) */
@@ -13435,17 +13521,17 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     if (cerBusy) { cerStopF = true; try { if (ocrBusy) runOcr(); } catch (e) {} return; }
     if (!pdfDoc) { say('ابتدا PDF را باز کنید.'); return; }
     if (ocrBusy || man.busy) { say('OCR یا اسکن دستی در حال اجراست؛ ابتدا تمام یا متوقفش کنید.'); return; }
-    var doc = pdfDoc, key = ocrKey, txt = $('#cerAutoRef').value.trim() || sget('cerRef:' + key, ''), refs = cerParse(txt), src = 'دستی', pns, c, i, k, p, mo, pj, res = [], bak = { p: {}, m: {}, g: {} }, sk = ['ocrP2', 'ocrP2V', 'ocrLmP', 'ocrLmN', 'ocrInt8', 'ocrKb'], sv = {}, t0 = Date.now(), modes, fl, ag, pc, lf, f0, dga, d1, v1, sc0, vp0, cw, tw0, tx, cl, th0, rawPg, rawAll = [], cm;
+    var doc = pdfDoc, key = ocrKey, txt = $('#cerAutoRef').value.trim() || sget('cerRef:' + key, ''), refs = cerParse(txt), src = 'دستی', pns, c, i, k, p, mo, pj, res = [], bak = { p: {}, m: {}, g: {} }, sk = ['ocrP2', 'ocrP2V', 'ocrLmP', 'ocrLmN', 'ocrInt8', 'ocrKb'], sv = {}, t0 = Date.now(), modes, fl, ag, pc, lf, f0, dga, d1, v1, sc0, vp0, cw, tw0, tx, cl, th0, rawPg, rawAll = [], cm, smp;
     pns = Object.keys(refs).map(Number).filter(function(q){ return q >= 1 && q <= rawItems.length && cerNorm(refs[q]).length >= 20; }).sort(function(x, y){ return x - y; });
     if (!pns.length) {
       src = 'لایهٔ متنی PDF'; refs = {}; c = [];
-      for (i = 1; i <= rawItems.length; i++) { fl = cerLayer(i); if (fl.replace(/\s/g, '').length >= 400 && !bad(fl) && !refBad(fl) && !numHeavy(fl)) { c.push(i); refs[i] = fl; } }
+      for (i = 1; i <= rawItems.length; i++) { fl = cerLayer(i); if (fl.replace(/\s/g, '').length >= 400 && !bad(fl) && !refBad(fl) && !numHeavy(fl) && cerFa(fl)) { c.push(i); refs[i] = fl; } }
       if (c.length < 3) { say('لایهٔ متنی سالم فقط ' + c.length + ' صفحه است (حداقل ۳)؛ مرجع دستی با قالب «--- 12 ---» برای ۸–۲۰ صفحه بچسبانید.'); return; }
       pns = []; for (i = 0; i < 4 && i < c.length; i++) pns.push(c[Math.floor(i * c.length / Math.min(4, c.length))]);
     }
     if (!pns.length) { say('مرجعی نیست: متن مرجع را با قالب «--- 12 ---» بچسبانید (لایهٔ متنی سالم هم در PDF نیست؛ شاید انکودینگ فونت خراب است).'); return; }
     modes = kind === 'kb'
-? [['Paddle (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['Ketab v10 — برش ساده (WASM)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1'], ['Ketab v10 — برش شبیه آموزش (WASM)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '2']]
+? [['Paddle (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['Ketab v10 (آزمایشی، WASM)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1']]
 : kind === 'i8'
       ? [['fp32 (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['int8', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1']]
       : kind === 'lm'
@@ -13485,15 +13571,16 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
           dropKeep(); cerSet = {}; f0.forEach(function(q){ cerSet[q] = 1; });
           try { await runOcr(); } finally { cerSet = null; }
         }
-        ag = { d: 0, n: 0, wd: 0, wn: 0, dn: 0, nn: 0, dz: 0, zn: 0 }; pc = {}; fl = []; rawPg = {}; dga = (i === 0 || kind === 'kb') ? { reg: 0, spc: 0, conf: {}, pg: {} } : null;
+        ag = { d: 0, n: 0, wd: 0, wn: 0, dn: 0, nn: 0, dz: 0, zn: 0 }; pc = {}; fl = []; rawPg = {}; dga = { reg: 0, spc: 0, conf: {}, pg: {} }; smp = null;
         pns.forEach(function(q){
           var r1, d2, kk;
           if (ocrPages[q] == null) { fl.push(q); return; }
           r1 = cerOne(ocrPages[q], refs[q]); ag.d += r1.dc; ag.n += r1.n; ag.wd += r1.dw; ag.wn += r1.wn; ag.dn += r1.dn; ag.nn += r1.nn; ag.dz += r1.dz; ag.zn += r1.zn; pc[q] = +(100 * r1.dc / Math.max(1, r1.n)).toFixed(1); rawPg[q] = r1;
+          if (!smp) smp = { p: q, r: cerNorm(refs[q]).slice(0, 90), h: cerNorm(ocrPages[q]).slice(0, 90) };
           if (dga) { d2 = cerDiag(ocrPages[q], refs[q]); if (d2) { dga.reg += d2.reg; dga.spc += d2.spc; for (kk in d2.conf) dga.conf[kk] = (dga.conf[kk] || 0) + d2.conf[kk]; dga.pg[q] = { reg: d2.reg, spc: d2.spc, big: d2.big }; } }
         });
         d1 = null; if (dga) d1 = { reg: dga.reg, spc: dga.spc, top: Object.keys(dga.conf).sort(function(x, y){ return dga.conf[y] - dga.conf[x]; }).slice(0, 16).map(function(x){ return x + '×' + dga.conf[x]; }), pg: dga.pg };
-        res.push({ m: mo[0], cer: ag.n ? +(100 * ag.d / ag.n).toFixed(2) : null, wer: ag.wn ? +(100 * ag.wd / ag.wn).toFixed(2) : null, cns: ag.nn ? +(100 * ag.dn / ag.nn).toFixed(2) : null, wz: ag.zn ? +(100 * ag.dz / ag.zn).toFixed(2) : null, ppm: pj ? (pj.ppmClean != null ? pj.ppmClean : pj.ppm) : null, sPg: pj && pj.ms && pj.ms.total ? +(pj.ms.total.avg / 1000).toFixed(2) : null, p2n: pj && pj.acc ? pj.acc.p2n : null, p2w: pj && pj.acc ? pj.acc.p2w : null, binN: pj && pj.acc ? pj.acc.binN : null, binW: pj && pj.acc ? pj.acc.binW : null, q: pj && pj.acc ? pj.acc.qAvg : null, unk: pj && pj.acc ? pj.acc.lexUnknownPct : null, orP: pj && pj.acc ? pj.acc.orP : null, th0: th0, th: pj ? pj.thermMax : null, hr: pj ? pj.hrMax : null, nchk: pj && pj.ms && pj.ms.natChk ? +(pj.ms.natChk.n * pj.ms.natChk.avg / 1000).toFixed(2) : 0, pin: pj && pj.pinit && pj.pinit.length ? pj.pinit[pj.pinit.length - 1] : null, iv: pj && pj.ms && pj.ms.iv ? Math.round(pj.ms.iv.avg) : null, pg: pc, fail: fl, i8e: kind === 'i8' ? i8Eff(pj) : '', i8w: kind === 'i8' && !i8Eff(pj) ? i8Why(pj) : '', rt: f0, why: lf, dg: d1, st: cerStages(pj) }); rawAll.push(rawPg);
+        res.push({ m: mo[0], cer: ag.n ? +(100 * ag.d / ag.n).toFixed(2) : null, wer: ag.wn ? +(100 * ag.wd / ag.wn).toFixed(2) : null, cns: ag.nn ? +(100 * ag.dn / ag.nn).toFixed(2) : null, wz: ag.zn ? +(100 * ag.dz / ag.zn).toFixed(2) : null, ppm: pj ? (pj.ppmClean != null ? pj.ppmClean : pj.ppm) : null, sPg: pj && pj.ms && pj.ms.total ? +(pj.ms.total.avg / 1000).toFixed(2) : null, p2n: pj && pj.acc ? pj.acc.p2n : null, p2w: pj && pj.acc ? pj.acc.p2w : null, binN: pj && pj.acc ? pj.acc.binN : null, binW: pj && pj.acc ? pj.acc.binW : null, q: pj && pj.acc ? pj.acc.qAvg : null, unk: pj && pj.acc ? pj.acc.lexUnknownPct : null, orP: pj && pj.acc ? pj.acc.orP : null, th0: th0, th: pj ? pj.thermMax : null, hr: pj ? pj.hrMax : null, nchk: pj && pj.ms && pj.ms.natChk ? +(pj.ms.natChk.n * pj.ms.natChk.avg / 1000).toFixed(2) : 0, pin: pj && pj.pinit && pj.pinit.length ? pj.pinit[pj.pinit.length - 1] : null, iv: pj && pj.ms && pj.ms.iv ? Math.round(pj.ms.iv.avg) : null, pg: pc, fail: fl, i8e: kind === 'i8' ? i8Eff(pj) : '', i8w: kind === 'i8' && !i8Eff(pj) ? i8Why(pj) : '', rt: f0, why: lf, dg: d1, st: cerStages(pj), smp: (ag.n && ag.d / ag.n >= 0.3) ? smp : null }); rawAll.push(rawPg);
       }
     } catch (e) { say('خطا در سنجش: ' + ((e && e.message) || e)); }
     cerSet = null; dropKeep(); cerBusy = false; btn.textContent = b0;
@@ -13511,11 +13598,12 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
     res.forEach(function(r){ tx += r.m + ' | ' + r.cer + ' | ' + r.wer + ' | ' + r.ccer + ' | ' + r.cwer + ' | ' + (r.dc == null ? '-' : r.dc) + ' | ' + r.cns + ' | ' + r.wz + ' | ' + r.sPg + ' | ' + r.ppm + ' | ' + r.th0 + '/' + r.th + '·' + r.hr + ' | ' + r.nchk + ' | ' + r.pin + ' | ' + r.iv + ' | ' + r.p2w + '/' + r.p2n + ' | ' + r.binW + '/' + r.binN + ' | ' + r.q + ' | ' + r.unk + ' | ' + r.orP + (r.rt.length ? ' | تلاش دوباره: ' + r.rt.join(',') : '') + (r.fail.length ? ' | ناموفق: ' + r.fail.join(',') : '') + (r.rt.length && Object.keys(r.why).length ? ' | علت: ' + JSON.stringify(r.why) : '') + '\n'; });
     tx += 'CER% هر صفحه: ' + pns.map(function(q){ return 'p' + q + '=' + res.map(function(r){ return r.pg[q] == null ? '-' : r.pg[q]; }).join('/'); }).join(' ');
     tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Object.keys(s); return r.m + ' → ' + (ks.length ? ks.map(function(k){ return k + '=' + s[k]; }).join(' ') : '-'); }).join(' ; ');
-    if (res[0] && res[0].dg) {
-      d1 = res[0].dg; tx += '\nتفکیک خطا (حالت اول): ناحیهٔ ناهمخوان ' + d1.reg + '، فقط فاصله/نیم‌فاصله ' + d1.spc + ' | ' + d1.top.join(' ');
-      pns.forEach(function(q){ var g = d1.pg[q]; if (g && g.big.length) tx += '\n  p' + q + ' [مرجع | OCR]: ' + g.big.slice(0, 3).map(function(x){ return x[0] + ' | ' + x[1]; }).join(' ؛ '); });
-    }
-    if (kind === 'kb') res.forEach(function(rj, jj){ if (jj > 0 && rj.dg) { tx += '\nتفکیک خطا — ' + rj.m + ': ناحیهٔ ناهمخوان ' + rj.dg.reg + ' | ' + rj.dg.top.slice(0, 8).join(' '); pns.forEach(function(q){ var g = rj.dg.pg[q]; if (g && g.big.length) tx += '\n  p' + q + ' [مرجع | OCR]: ' + g.big.slice(0, 4).map(function(x){ return x[0] + ' | ' + x[1]; }).join(' ؛ '); }); } });
+    res.forEach(function(r, j){
+      var d3 = r.dg; if (!d3) return;
+      tx += '\nتفکیک خطا (' + (j === 0 ? 'حالت اول' : r.m) + '): ناحیهٔ ناهمخوان ' + d3.reg + '، فقط فاصله/نیم‌فاصله ' + d3.spc + ' | ' + d3.top.join(' ');
+      pns.forEach(function(q){ var g = d3.pg[q]; if (g && g.big.length) tx += '\n  p' + q + ' [مرجع | OCR]: ' + g.big.slice(0, 3).map(function(x){ return x[0] + ' | ' + x[1]; }).join(' ؛ '); });
+      if (r.smp) tx += '\n  نمونهٔ p' + r.smp.p + ' [مرجع | OCR]: ' + r.smp.r + ' | ' + r.smp.h;
+    });
     if (gt) tx += '\n' + gt.txt;
     tx += '\nJSON: ' + JSON.stringify({ ver: APP_BUILD, ref: src, pages: pns, common: cm, gate: gt ? gt.o : null, runs: res });
     say(tx);
@@ -13525,15 +13613,6 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
   $('#cerAutoLm').onclick = function(){ cerAutoRun('lm', this); };
   $('#cerAutoI8').onclick = function(){ cerAutoRun('i8', this); };
 $('#cerAutoKb').onclick = function(){ cerAutoRun('kb', this); };
-(function(){   /* r217: انتخاب موتور OCR (Paddle | Ketab آزمایشی)؛ کلید ocrKb، کلید کش OCR هم موتور را دارد */
-  var sel = $('#ocrEng'); if (!sel) return;
-  sel.value = (sget('ocrKb', '') === '1' || sget('ocrKb', '') === '2') ? '2' : '0';
-  sel.onchange = async function(){
-    var v = sel.value, ok = false;
-    if (v !== '0') { kbHave = null; try { ok = await kbProbe(); } catch (e) {} if (!ok) { sel.value = '0'; sset('ocrKb', '0'); status('مدل Ketab در این نسخه نیست (متغیر مخزن KETAB_MODEL=1 و بیلد تازه).'); return; } }
-    sset('ocrKb', v); status(v === '0' ? 'موتور OCR: Paddle' : 'موتور OCR: Ketab (آزمایشی) — نتیجهٔ OCR قبلیِ این سند جدا نگه داشته می‌شود؛ OCR را دوباره اجرا کنید');
-  };
-})();
   $('#cerAutoCopy').onclick = function(){ var t = $('#cerAutoOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { var p = navigator.clipboard.writeText(t.value); if (p && p.catch) p.catch(fb); } catch (e) { fb(); } };
   $('#cerAutoRef').addEventListener('input', function(){ sset('cerRef:' + ocrKey, this.value); });
   $('#cerAutoRef').addEventListener('focus', function(){ if (!this.value) this.value = sget('cerRef:' + ocrKey, ''); });
