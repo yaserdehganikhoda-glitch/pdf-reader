@@ -1,14 +1,13 @@
 /* tools/ketab-ab-test.js <index.html> [mock.onnx] — آزمون سیم‌کشی Ketab در index.html بدون مدل واقعی:
-   ۱) کپی bidi داخل index.html با tools/ketab-bidi.js یکی است؛ ۲) kbInit/kbRun با مدل ساختگیِ هم‌قرارداد (نیاز: onnxruntime-node)؛
+   ۱) کد bidi در index.html نیست؛ ۲) kbInit/kbRun با مدل ساختگیِ هم‌قرارداد (نیاز: onnxruntime-node)؛
    ورودی image جوهر=۱ با پدینگ کاغذ و widths درست، خروجی احتمال (جمع سطرها ۱) و lens. دقت مدل واقعی را نمی‌سنجد. */
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const HTML = process.argv[2], MOCK = process.argv[3] || '/tmp/mock.onnx';
 const ort = require(process.env.ORT_NODE || 'onnxruntime-node');
 const h = fs.readFileSync(HTML, 'utf8'), main = h.split(/<script(?![^>]*src=)[^>]*>/).pop().split('</script>')[0], lines = main.split('\n');
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('FAIL', m); } };
-/* 1) bidi یکسان */
-const bd = fs.readFileSync(path.join(__dirname, 'ketab-bidi.js'), 'utf8'), blk = bd.slice(bd.indexOf('(function (G)')).trim();
-ok(main.includes(blk.split('\n').map(l => '    ' + l).join('\n')), 'کپی bidi در index.html با tools/ketab-bidi.js یکی نیست');
+/* 1) bidi دیگر نباید در index.html باشد (r216: خروجی Ketab در این زنجیره منطقی است) */
+ok(!main.includes('kbLogical'), 'کد bidi باید حذف شده باشد');
 /* 2) kbInit / kbRun */
 function fn(name, ind) { const a = lines.findIndex(l => l.startsWith(ind + 'async function ' + name + '(')); if (a < 0) throw new Error('not found ' + name); let b = a; while (lines[b] !== ind + '}') b++; return lines.slice(a, b + 1).join('\n'); }
 (async () => {
