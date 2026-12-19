@@ -35,6 +35,7 @@ import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
+import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import java.io.BufferedInputStream
@@ -69,6 +70,8 @@ import com.pdfvoice.phon.Phonemizer
  *   رویدادها: playerStart {h}, playerPos {h, p:0..1}, playerEnd {h}, playerError {h, msg}
  *
  * مسیر ذخیرهٔ صداها (یک‌جا قابل تغییر): <externalFilesDir>/piper/<id>/
+ *
+ * r32: Matcha-TTS؛ شناسهٔ matcha-fa_en-musa (مدل فارسی/انگلیسی، ۲۲۰۵۰ هرتز، تک‌گوینده) + vocoder hifigan_v2؛ ping().matcha = true وقتی آوانگار بیرونی آماده است.
  *
  * r181: sherpa-onnx 2.x. espeak-ng از خود sherpa حذف شده؛ آوانگاری فارسی را piper-phonemize (+espeak-ng) از طریق Phonemizer انجام می‌دهد
  *   و خروجی (کدپوینت آواها برای هر جمله) به‌صورت GenerationConfig.phonemeCodepoints به sherpa داده می‌شود. کاملاً آفلاین: کتابخانه و دادهٔ espeak داخل APK هستند.
@@ -453,7 +456,7 @@ class PiperNativePlugin : Plugin() {
 
     @PluginMethod
     fun ping(call: PluginCall) {
-        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r31 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
+        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r32 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("matcha", matchaReady()).put("ndm", NeuralDenoise.available(context)))
     }
 
     @PluginMethod
@@ -462,7 +465,7 @@ class PiperNativePlugin : Plugin() {
         // فقط صدایی که فایل مدلش واقعاً هست «دانلودشده» حساب می‌شود؛ اگر فایل‌ها پاک شده باشند نشانهٔ .ok هم پاک می‌شود تا دکمهٔ دانلود دوباره بیاید
         root().listFiles()?.forEach { d ->
             val ok = File(d, ".ok")
-            if (ok.exists()) { if (findOnnx(d) != null) ids.put(d.name) else ok.delete() }
+            if (ok.exists()) { if (findOnnx(d) != null && matchaVocOk(d)) ids.put(d.name) else ok.delete() }
         }
         call.resolve(JSObject().put("ids", ids))
     }
@@ -760,6 +763,7 @@ class PiperNativePlugin : Plugin() {
                         }
                         if (findOnnx(tmp) == null || !File(findRoot(tmp), "tokens.txt").exists())
                             throw IllegalStateException("فایل مدل کامل نیست")
+                        if (isMatcha(id) && !File(tmp, MATCHA_VOC).isFile) throw IllegalStateException("vocoder در پشتیبان نیست")
                         if (dst.exists() && !dst.renameTo(bak)) throw IllegalStateException("جایگزینی صدا ممکن نشد")
                         if (!tmp.renameTo(dst)) { if (bak.exists()) bak.renameTo(dst); throw IllegalStateException("جایگزینی صدا ممکن نشد") }
                         okMark(id).writeText("1")
@@ -859,6 +863,18 @@ class PiperNativePlugin : Plugin() {
 
     private val VOICE_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
 
+    // ---------- r32: Matcha-TTS (شناسه‌هایی که با "matcha-" شروع می‌شوند، مثل matcha-fa_en-musa) ----------
+    // مدل (acoustic) از آرشیو matcha-tts-<نام>.tar.bz2 و vocoder جداگانه (hifigan_v2.onnx، ۳٫۶ مگابایت) نصب می‌شود؛ vocoder کنار پوشهٔ مدل، داخل voiceDir، می‌ماند.
+    // آوانگاری مثل Piper بیرونی است (Phonemizer ← phonemeCodepoints)؛ sherpa 2.x دیگر espeak را برای Matcha نمی‌خواند.
+    private val MATCHA_VOC = "hifigan_v2.onnx"
+    private val MATCHA_VOC_URL = "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models/hifigan_v2.onnx"
+    private fun isMatcha(id: String) = id.startsWith("matcha-")
+    private fun voiceUrl(id: String) =
+        if (isMatcha(id)) "$VOICE_BASE/matcha-tts-${id.removePrefix("matcha-")}.tar.bz2" else "$VOICE_BASE/vits-piper-$id.tar.bz2"
+    private fun vocPart(id: String) = File(root(), "$id.voc.dl")
+    private fun matchaVocOk(d: File) = !d.name.startsWith("matcha-") || File(d, MATCHA_VOC).isFile
+    private fun matchaReady(): Boolean = try { !phonTag().startsWith("ERR") } catch (e: Throwable) { false }   // بدون آوانگار بیرونی Matcha کار نمی‌کند
+
     /** نصب صدا: از assets اگر همراه APK باشد، وگرنه دانلود مستقیم و استخراج هم‌زمان؛ سپس بررسی کامل‌بودن */
     @PluginMethod
     fun download(call: PluginCall) {
@@ -882,7 +898,11 @@ class PiperNativePlugin : Plugin() {
                     total0 = try { context.assets.openFd("voices/$id.tar.bz2").use { it.length } } catch (e: Throwable) { 70_000_000L }
                     src = context.assets.open("voices/$id.tar.bz2")
                 } else {
-                    fetchResumable("$VOICE_BASE/vits-piper-$id.tar.bz2", part, emit)
+                    fetchResumable(voiceUrl(id), part, emit)
+                    if (isMatcha(id)) {   // vocoder کوچک است؛ اگر نشد، آرشیو کامل‌شدهٔ مدل می‌ماند و دفعهٔ بعد دوباره دانلود نمی‌شود
+                        fetchResumable(MATCHA_VOC_URL, vocPart(id)) { _, _ -> }
+                        if (vocPart(id).length() < 1_000_000L) { vocPart(id).delete(); throw IllegalStateException("فایل vocoder ناقص یا نامعتبر است؛ دوباره امتحان کنید") }
+                    }
                     netDone = true
                     if (part.length() < 5_000_000L) throw IllegalStateException("فایل دانلودشده ناقص یا نامعتبر است؛ دوباره امتحان کنید")
                     total0 = part.length()
@@ -905,6 +925,11 @@ class PiperNativePlugin : Plugin() {
                 emit(loaded, loaded)
                 if (findOnnx(dst) == null || !File(findRoot(dst), "tokens.txt").exists())
                     throw IllegalStateException("فایل‌های مدل کامل نیست")
+                if (isMatcha(id)) {
+                    val vp = vocPart(id)
+                    if (vp.isFile) { vp.copyTo(File(dst, MATCHA_VOC), overwrite = true); vp.delete() }
+                    if (!File(dst, MATCHA_VOC).isFile) throw IllegalStateException("vocoder پیدا نشد")
+                }
                 okMark(id).writeText("1")
                 part.delete()
                 call.resolve()
@@ -991,7 +1016,7 @@ class PiperNativePlugin : Plugin() {
         return dir
     }
     private fun findOnnx(dir: File): File? =
-        findRoot(dir).listFiles()?.firstOrNull { it.name.endsWith(".onnx") }
+        findRoot(dir).listFiles()?.firstOrNull { it.name.endsWith(".onnx") && it.name != MATCHA_VOC }
 
     // ---------- بررسی سازگاری مدل با sherpa-onnx (جلوگیری از بسته‌شدن ناگهانی برنامه) ----------
     // اگر مدل متادیتای sherpa را نداشته باشد یا espeak لازم باشد و نباشد، خود sherpa برنامه را با exit می‌بندد
@@ -1009,10 +1034,10 @@ class PiperNativePlugin : Plugin() {
         return -1
     }
 
-    /** بیت ۱: sample_rate  |  بیت ۲: characters  |  بیت ۴: piper یا coqui */
+    /** بیت ۱: sample_rate  |  بیت ۲: characters  |  بیت ۴: piper یا coqui  |  بیت ۸: matcha (model_type) */
     private fun scanFlags(f: File, from: Long): Int {
-        val pats = listOf("sample_rate", "characters", "piper", "coqui").map { it.toByteArray(Charsets.ISO_8859_1) }
-        val bits = intArrayOf(1, 2, 4, 4)
+        val pats = listOf("sample_rate", "characters", "piper", "coqui", "matcha").map { it.toByteArray(Charsets.ISO_8859_1) }
+        val bits = intArrayOf(1, 2, 4, 4, 8)
         var res = 0
         java.io.RandomAccessFile(f, "r").use { raf ->
             raf.seek(from)
@@ -1034,7 +1059,7 @@ class PiperNativePlugin : Plugin() {
         val key = onnx.absolutePath + "|" + onnx.length()
         flagCache[key]?.let { return it }
         val len = onnx.length()
-        val good = { x: Int -> (x and 1) != 0 && (x and 6) != 0 }
+        val good = { x: Int -> (x and 1) != 0 && (x and 14) != 0 }
         var f = scanFlags(onnx, maxOf(0L, len - 4_000_000L))   // متادیتا معمولاً انتهای فایل است
         if (!good(f) && len > 4_000_000L) f = scanFlags(onnx, 0L)
         flagCache[key] = f
@@ -1048,18 +1073,21 @@ class PiperNativePlugin : Plugin() {
             ?.firstOrNull()
 
     private fun engineFor(id: String, ns: Float, nw: Float): OfflineTts {
-        val key = "$id|$ns|$nw"
+        val mt = isMatcha(id)
+        val key = if (mt) "$id|$ns" else "$id|$ns|$nw"   // Matcha نویز زمان‌بندی (noiseScaleW) ندارد؛ با تغییر آن موتور دوباره ساخته نشود
         if (tts != null && ttsId == id && ttsKey == key) return tts!!
         tts?.release(); tts = null; ttsId = null; ttsKey = null
         val r = findRoot(voiceDir(id))
         val onnx = findOnnx(voiceDir(id)) ?: throw IllegalStateException("مدل پیدا نشد؛ دوباره نصب کنید")
         val flags = modelFlags(onnx)
-        if ((flags and 1) == 0 || (flags and 6) == 0)
+        if ((flags and 1) == 0 || (flags and (if (mt) 8 else 6)) == 0)
             throw IllegalStateException("این مدل برای sherpa-onnx آماده نشده (متادیتا ندارد)؛ مدل دیگری برای آن لازم است")
+        val matchaVoc = File(voiceDir(id), MATCHA_VOC)
+        if (mt && !matchaVoc.isFile) throw IllegalStateException("vocoder پیدا نشد؛ صدا را دوباره نصب کنید")
         val ownEspeak = File(r, "espeak-ng-data")
         val espeak: File? = if (ownEspeak.isDirectory) ownEspeak else sharedEspeak(id)
         // مدل‌های حرفی (characters) آوانگار نمی‌خواهند؛ بقیه (piper/coqui) متنشان باید قبل از sherpa آوانگاری شود (sherpa ≥ 2.0 خودش نمی‌کند)
-        val needPhon = (flags and 2) == 0 || (flags and 4) != 0
+        val needPhon = mt || (flags and 2) == 0 || (flags and 4) != 0   // Matcha همیشه آوانگار بیرونی می‌خواهد
         if (needPhon) ensurePhonemizer(espeak)
         val vits = OfflineTtsVitsModelConfig(
             model = onnx.absolutePath,
@@ -1070,7 +1098,14 @@ class PiperNativePlugin : Plugin() {
         )
         val cfg = OfflineTtsConfig(
             model = OfflineTtsModelConfig(
-                vits = vits,
+                vits = if (mt) OfflineTtsVitsModelConfig() else vits,
+                matcha = if (mt) OfflineTtsMatchaModelConfig(
+                    acousticModel = onnx.absolutePath,
+                    vocoder = matchaVoc.absolutePath,
+                    tokens = File(r, "tokens.txt").absolutePath,
+                    noiseScale = ns,
+                    lengthScale = 1.0f,   // سرعت از speed در GenerationConfig می‌آید
+                ) else OfflineTtsMatchaModelConfig(),
                 numThreads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4),
                 debug = false,
                 provider = "cpu",
