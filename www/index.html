@@ -1709,6 +1709,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           <label for="voice"><span>صدای خواننده</span></label>
           <select id="voice"></select>
         </div>
+        <div id="gmbox" class="grp"><h3>صدای آنلاین Gemini (اختیاری)</h3><div class="field"><label for="gmKey"><span>کلید API (رایگان از aistudio.google.com/apikey)</span></label><input id="gmKey" type="password" dir="ltr" autocomplete="off" placeholder="AIza…"></div><div class="btnrow"><button type="button" class="btn sm" id="gmSave">ذخیره</button><button type="button" class="btn sm" id="gmTest">آزمایش</button></div><p class="hint" id="gmSt"></p></div>
         <div id="piperbox" class="grp" hidden>
           <p class="hint" id="pstat"></p>
           <progress id="pbar" max="100" value="0" hidden style="width:100%;height:6px"></progress>
@@ -2813,8 +2814,8 @@ var mnAF = 0, mnName = '', mnOn = false, mnBad = false, mnK = '', mnT = 0, mnL =
   function engine(){ return 'piper'; }
   var HAR_VOICES = ['fa_IR-gyro-medium', 'fa_IR-ganji-medium', 'fa_IR-ganji_adabi-medium'];   /* صداهایی که اعراب را تقریباً درست می‌خوانند (آزمون شنیداری کاربر)؛ بقیه نه */
   function harOn(){ var e = document.getElementById('voice'); return !!e && HAR_VOICES.indexOf(e.value) >= 0; }
-  function canSpeak(){ return !!(npOK || NP || window.PiperTTS); }
-  function allVoices(){ return piperVoices; }
+  function canSpeak(){ return !!(npOK || NP || window.PiperTTS || gmOn()); }
+  function allVoices(){ return piperVoices.concat(gmVoices()); }
   function renderVoices(){
     var pp = true, cloud = true;
     $('#piperbox').hidden = false;
@@ -3334,7 +3335,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     var box = $('#vfList'), a = allVoices(), ok = npOK && !!NP && vfSet && !vfBusy && !dlBusy, idle = !vfBusy && !dlBusy, f = document.createDocumentFragment(), i, v, have, inF, r, n, b1, b2, t;
     box.textContent = '';
     for (i = 0; i < a.length; i++) {
-      v = a[i]; if (v.gender === 'f' || FEM_ID.test(v.id)) continue;
+      v = a[i]; if (v.gender === 'f' || FEM_ID.test(v.id) || gmIs(v.id)) continue;
       have = HAVE.indexOf(v.id) >= 0; inF = (vfIds || []).indexOf(v.id) >= 0;
       r = document.createElement('div'); r.className = 'vfr' + (have ? ' ok' : ''); r.dataset.id = v.id;
       n = document.createElement('span'); n.className = 'vn';
@@ -9799,7 +9800,44 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
   function mRate(){ return npPlay ? Math.max(0.5, Math.min(1.5, Math.round((+$('#rate').value || 1) * 20) / 20)) : 1; }   /* r115: سقف ۱٫۵ = سقف speed ساخت صدا (نه ۲، که مازاد گم می‌شد؛ نه ۱٫۳۵، که کشش اضافه و آرتیفکت می‌ساخت)؛ مازاد بالای ۱٫۵ با playerRate */   /* سرعت کاربر با گام ۰٫۰۵ داخل خود مدل (length_scale)؛ باقی‌مانده با playerRate */
   function paceSpeed(t){ return Math.round(paceBase(t) * mRate() * 100) / 100; }
   function paceBase(t){ return 1; }   /* r119: سرعت ثابت — بدون ضریب سبک/جملهٔ سنگین/گوینده؛ سرعت واقعی = سرعت انتخابی */
-  function piperPredict(text, id, l, parts, jit, rec, fb){   /* r192: fb = پلهٔ ساخت مجدد برای تکهٔ خالی (۲: خام بدون پردازش · ۳: خام با متن ساده‌شده) */
+  /* gm-1: صدای آنلاین Gemini (gemini-3.8-flash-tts، سطح رایگان). کلید API فقط روی همین دستگاه می‌ماند؛ اگر پاسخ نیامد خودکار به صدای آفلاین برمی‌گردد. */
+function gmKey(){ return (sget('gmKey', '') || '').trim(); }
+function gmIs(id){ return /^gm:/.test(id || ''); }
+function gmOn(){ var v = currentVoice(); return !!(v && gmIs(v.id) && gmKey()); }
+function gmVoices(){ return !gmKey() ? [] : [['Kore', 'f'], ['Aoede', 'f'], ['Zephyr', 'f'], ['Charon', 'm'], ['Puck', 'm'], ['Fenrir', 'm']].map(function(x){ return { id: 'gm:' + x[0], name: 'Gemini ' + x[0] + ' (آنلاین)', lang: 'fa-IR', gender: x[1], fa: true }; }); }
+function gmSynth(text, id){
+  var body = { contents: [{ role: 'user', parts: [{ text: text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: id.slice(3) } } } };
+  var rq = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gmKey() }, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + String((j && j.error && j.error.message) || '').slice(0, 140)); return j; }); });
+  return withTimeout(rq, 60000, 'پاسخ Gemini دیر رسید.').then(function(j){
+    var ps = (((j.candidates || [])[0] || {}).content || {}).parts || [], d = null, k;
+    for (k = 0; k < ps.length; k++) if (ps[k].inlineData || ps[k].inline_data) { d = ps[k].inlineData || ps[k].inline_data; break; }
+    if (!d || !d.data) throw new Error('Gemini صدایی برنگرداند.');
+    var bin = atob(d.data), n = bin.length, u = new Uint8Array(n), i, off = 0, sr = 24000, m;
+    for (i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+    if (u[0] === 82 && u[1] === 73 && u[2] === 70 && u[3] === 70) {   /* WAV: نرخ نمونه و آغاز دادهٔ PCM را از سرآیند بخوان */
+      sr = (u[24] | u[25] << 8 | u[26] << 16 | u[27] << 24) >>> 0; off = 44;
+      for (i = 12; i + 8 <= n;) { if (u[i] === 100 && u[i + 1] === 97 && u[i + 2] === 116 && u[i + 3] === 97) { off = i + 8; break; } i += 8 + ((u[i + 4] | u[i + 5] << 8 | u[i + 6] << 16 | u[i + 7] << 24) >>> 0); }
+    } else { m = /rate=(\d+)/.exec(d.mimeType || d.mime_type || ''); if (m) sr = +m[1]; }
+    var pcm = u.subarray(off, off + ((n - off) & ~1)), len = pcm.length, h = new DataView(new ArrayBuffer(44));
+    function w(o, s){ for (var q = 0; q < 4; q++) h.setUint8(o + q, s.charCodeAt(q)); }
+    w(0, 'RIFF'); h.setUint32(4, 36 + len, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, sr, true); h.setUint32(28, sr * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, len, true);
+    var b = new Blob([h, pcm], { type: 'audio/wav' }); b.sr = sr; b.gen = 0; b.hit = 0; b.np = 0; b.marks = null; b.hp = null;
+    return b;
+  });
+}
+(function(){
+  var k = $('#gmKey'), s = $('#gmSt'); if (!k || !s) return; k.value = gmKey();
+  function st(m){ s.textContent = m || (gmKey() ? 'کلید ذخیره شد؛ از فهرست «صدای خواننده» یکی از صداهای Gemini را انتخاب کنید.' : 'ابتدا کلید را وارد و ذخیره کنید.'); }
+  $('#gmSave').onclick = function(){ sset('gmKey', k.value.trim()); renderVoices(); st(); };
+  $('#gmTest').onclick = function(){
+    if (!k.value.trim()) { st('ابتدا کلید را وارد کنید.'); return; }
+    sset('gmKey', k.value.trim()); renderVoices(); st('در حال آزمایش…');
+    gmSynth('سلام. این یک آزمایش است.', 'gm:Kore').then(function(){ st('کار می‌کند؛ ارتباط با Gemini برقرار است.'); }, function(e){ st('ناموفق: ' + String((e && e.message) || e).slice(0, 160)); });
+  };
+  st();
+})();
+function piperPredict(text, id, l, parts, jit, rec, fb){ if (gmIs(id) && gmKey()) return gmSynth(text, id).catch(function(e){ try { dgLog('engine-fail', 'Gemini: ' + String((e && e.message) || e).slice(0, 120)); } catch (x) {} if (!npOK) throw e; status('Gemini در دسترس نبود؛ این بخش با صدای آفلاین خوانده شد.'); return piperPredict(text, 'fa_IR-gyro-medium', l, parts, jit, rec, fb); });   /* r192: fb = پلهٔ ساخت مجدد برای تکهٔ خالی (۲: خام بدون پردازش · ۳: خام با متن ساده‌شده) */
     if (npOK) {
       var nat = function(tx, pts){ return withTimeout(Promise.resolve(NATIVE_PIPER.predict({ text: tx, voiceId: id, st: fb ? hsFbSt(styleParams(id), fb) : jit ? hsSt(styleParams(id)) : styleParams(id), sp: paceSpeed(tx), parts: pts, rec: rec, fb: fb })), 120000, 'ساخت صدا در موتور بومی بیش از حد طول کشید.'); };
       /* خطای گذرا یا نویسهٔ عجیب در یک جمله کل خواندن را متوقف نکند: یک بار دیگر با متن ساده‌شده (فقط حرف، عدد و نشانه‌های رایج) */
@@ -9908,7 +9946,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r218 · 2026-12-18 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2', npBuild = '';
+  var APP_BUILD = 'html-r219 · 2026-12-19 · gm-v1 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -10896,7 +10934,7 @@ var rawBlob = {}, sTab = {}, markMap = {};   /* markMap: مرز واقعی شر�
   }
   function piperFetchRaw(c){
     var v = currentVoice();
-    if (!v || !window.PiperTTS) return Promise.reject(new Error('موتور Piper در این نسخه موجود نیست.'));
+    if (!v || !(window.PiperTTS || gmIs(v.id))) return Promise.reject(new Error('موتور Piper در این نسخه موجود نیست.'));
     if (!/[\p{L}\p{N}]/u.test(c.text)) return Promise.resolve(SILENT);
     var ck = ckey(c, v);
     if (cache[ck]) return cache[ck];
