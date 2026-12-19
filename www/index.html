@@ -1709,7 +1709,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           <label for="voice"><span>صدای خواننده</span></label>
           <select id="voice"></select>
         </div>
-        <div id="gmbox" class="grp"><h3>صدای آنلاین Gemini (اختیاری)</h3><div class="field"><label for="gmKey"><span>کلید API (رایگان از aistudio.google.com/apikey)</span></label><input id="gmKey" type="password" dir="ltr" autocomplete="off" placeholder="AIza…"></div><div class="btnrow"><button type="button" class="btn sm" id="gmSave">ذخیره</button><button type="button" class="btn sm" id="gmTest">آزمایش</button></div><p class="hint" id="gmSt"></p></div>
+        <div id="gmbox" class="grp"><h3>صدای آنلاین Gemini (اختیاری)</h3><div class="field"><label for="gmKey"><span>کلید API (رایگان از aistudio.google.com/apikey)</span></label><input id="gmKey" type="password" dir="ltr" autocomplete="off" placeholder="AIza…"></div><div class="btnrow"><button type="button" class="btn sm" id="gmSave">ذخیره</button><button type="button" class="btn sm" id="gmTest">آزمایش</button></div><p class="hint" id="gmSt"></p><p class="hint">برای کتاب: صدای Gemini را انتخاب و «ضبط و ذخیرهٔ خوانش» را اجرا کنید. هر درخواست حدود ۷ دقیقه صدا می‌سازد؛ با تمام‌شدن سهمیهٔ روز، ضبط متوقف می‌شود و شمارهٔ صفحهٔ ادامه را نشان می‌دهد.</p></div>
         <div id="piperbox" class="grp" hidden>
           <p class="hint" id="pstat"></p>
           <progress id="pbar" max="100" value="0" hidden style="width:100%;height:6px"></progress>
@@ -3241,8 +3241,8 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       return PiperTTS.stored().then(function(a){
         var v = engVoice();
         HAVE = a || []; rmOldVoice(a); labelVoices(); vfDraw();
-        var done = !!v && (a || []).indexOf(v.id) >= 0;
-        st.textContent = done ? 'صدا نصب شده و آفلاین کار می‌کند.' : 'این صدا هنوز نصب نشده است (حدود ' + nf.format((v && v.mb) || 60) + ' مگابایت؛ یک‌بار دانلود و نصب می‌شود، سپس بدون اینترنت کار می‌کند).';
+        var gm = !!v && gmIs(v.id), done = gm || (!!v && (a || []).indexOf(v.id) >= 0);
+        st.textContent = gm ? 'صدای آنلاین Gemini: به اینترنت و کلید نیاز دارد؛ با پایان سهمیه یا قطع اینترنت، خودکار با صدای آفلاین ادامه می‌دهد.' : done ? 'صدا نصب شده و آفلاین کار می‌کند.' : 'این صدا هنوز نصب نشده است (حدود ' + nf.format((v && v.mb) || 60) + ' مگابایت؛ یک‌بار دانلود و نصب می‌شود، سپس بدون اینترنت کار می‌کند).';
         btn.hidden = done;
         if (done) warmPiper();
         else if (v && npOK && !btn.disabled && !autoTried[v.id]) { autoTried[v.id] = 1; btn.onclick(); }
@@ -9805,13 +9805,36 @@ function gmKey(){ return (sget('gmKey', '') || '').trim(); }
 function gmIs(id){ return /^gm:/.test(id || ''); }
 function gmOn(){ var v = currentVoice(); return !!(v && gmIs(v.id) && gmKey()); }
 function gmVoices(){ return !gmKey() ? [] : [['Kore', 'f'], ['Aoede', 'f'], ['Zephyr', 'f'], ['Charon', 'm'], ['Puck', 'm'], ['Fenrir', 'm']].map(function(x){ return { id: 'gm:' + x[0], name: 'Gemini ' + x[0] + ' (آنلاین)', lang: 'fa-IR', gender: x[1], fa: true }; }); }
+var GM_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'], gmCool = 0, gmQ = Promise.resolve();
+function gmCall(body, k){
+  var b2 = body, vc, tl = body.contents[0].parts[0].text.length;
+  if (!/3\.8/.test(GM_MODELS[k])) { b2 = JSON.parse(JSON.stringify(body)); vc = b2.generationConfig.speechConfig.voiceConfig; vc.prebuiltVoiceConfig = { voiceName: vc.voice }; delete vc.voice; }   /* قالب مدل‌های قدیمی‌تر */
+  var rq = fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GM_MODELS[k] + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gmKey() }, body: JSON.stringify(b2) })
+    .then(function(r){ return r.json().then(function(j){
+      if (r.ok) return j;
+      var er = (j && j.error) || {}, e = new Error('Gemini ' + r.status + ': ' + String(er.message || '').slice(0, 140)), d = er.details || [], q, m;
+      e.code = r.status;
+      for (q = 0; q < d.length; q++) if (d[q] && d[q].retryDelay && (m = /([\d.]+)s/.exec(d[q].retryDelay))) e.retry = +m[1];
+      throw e; }); });
+  return withTimeout(rq, Math.max(60000, 30000 + tl * 30), 'پاسخ Gemini دیر رسید.').catch(function(e){
+    if (e && (e.code === 429 || e.code === 404)) { if (k + 1 < GM_MODELS.length) return gmCall(body, k + 1); if (e.code === 429) gmCool = Date.now() + Math.max(30, Math.min(e.retry || 900, 21600)) * 1000; }   /* سهمیهٔ همهٔ مدل‌ها تمام: تا پایان مهلت، بدون درخواست تازه مستقیم صدای آفلاین */
+    throw e;
+  });
+}
+function gmQueue(fn){ var go = function(){ if (Date.now() < gmCool) { var e = new Error('Gemini 429: سهمیه تمام شده؛ کمی بعد دوباره امتحان می‌شود.'); e.code = 429; throw e; } return fn(); }, p = gmQ.then(go, go); gmQ = p.catch(function(){}); return p; }
+var gmMax = +sget('gmMax', '7000') || 7000;
+function gmGroup(c, i1){   /* چند تکهٔ پیاپی در یک درخواست (فقط ضبط) */
+  var gT = c.text, gE = c.end, gN = gT.length, gC;
+  while (gE + 1 <= i1 && gT.length < gmMax * 0.8) { gC = chunkAt(gE + 1, nextLim(gN)); if (gC.end > i1 || gT.length + gC.text.length > gmMax) break; gT += ' ' + gC.text; gE = gC.end; gN = gC.text.length; }
+  return { start: c.start, end: gE, text: gT, parts: null };
+}
 function gmSynth(text, id){
   var body = { contents: [{ role: 'user', parts: [{ text: text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: id.slice(3) } } } };
-  var rq = fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gmKey() }, body: JSON.stringify(body) })
-    .then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error('Gemini ' + r.status + ': ' + String((j && j.error && j.error.message) || '').slice(0, 140)); return j; }); });
-  return withTimeout(rq, 60000, 'پاسخ Gemini دیر رسید.').then(function(j){
+  return gmQueue(function(){ return gmCall(body, 0); }).then(function(j){
     var ps = (((j.candidates || [])[0] || {}).content || {}).parts || [], d = null, k;
     for (k = 0; k < ps.length; k++) if (ps[k].inlineData || ps[k].inline_data) { d = ps[k].inlineData || ps[k].inline_data; break; }
+    var fr = ((j.candidates || [])[0] || {}).finishReason;
+    if (fr === 'MAX_TOKENS') { gmMax = Math.max(1500, Math.floor(text.length * 0.6)); sset('gmMax', String(gmMax)); var ec = new Error('Gemini: خروجی بریده شد؛ تکهٔ کوچک‌تر ساخته می‌شود.'); ec.code = 'cut'; throw ec; }
     if (!d || !d.data) throw new Error('Gemini صدایی برنگرداند.');
     var bin = atob(d.data), n = bin.length, u = new Uint8Array(n), i, off = 0, sr = 24000, m;
     for (i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
@@ -9832,12 +9855,12 @@ function gmSynth(text, id){
   $('#gmSave').onclick = function(){ sset('gmKey', k.value.trim()); renderVoices(); st(); };
   $('#gmTest').onclick = function(){
     if (!k.value.trim()) { st('ابتدا کلید را وارد کنید.'); return; }
-    sset('gmKey', k.value.trim()); renderVoices(); st('در حال آزمایش…');
+    sset('gmKey', k.value.trim()); renderVoices(); gmCool = 0; st('در حال آزمایش…');
     gmSynth('سلام. این یک آزمایش است.', 'gm:Kore').then(function(){ st('کار می‌کند؛ ارتباط با Gemini برقرار است.'); }, function(e){ st('ناموفق: ' + String((e && e.message) || e).slice(0, 160)); });
   };
   st();
 })();
-function piperPredict(text, id, l, parts, jit, rec, fb){ if (gmIs(id) && gmKey()) return gmSynth(text, id).catch(function(e){ try { dgLog('engine-fail', 'Gemini: ' + String((e && e.message) || e).slice(0, 120)); } catch (x) {} if (!npOK) throw e; status('Gemini در دسترس نبود؛ این بخش با صدای آفلاین خوانده شد.'); return piperPredict(text, 'fa_IR-gyro-medium', l, parts, jit, rec, fb); });   /* r192: fb = پلهٔ ساخت مجدد برای تکهٔ خالی (۲: خام بدون پردازش · ۳: خام با متن ساده‌شده) */
+function piperPredict(text, id, l, parts, jit, rec, fb){ if (gmIs(id) && gmKey()) return gmSynth(text, id).catch(function(e){ try { dgLog('engine-fail', 'Gemini: ' + String((e && e.message) || e).slice(0, 120)); } catch (x) {} if (!npOK || rec) throw e; status(/429/.test(String((e && e.message) || e)) ? 'سهمیهٔ رایگان Gemini تمام شد؛ ادامه با صدای آفلاین.' : 'Gemini در دسترس نبود؛ این بخش با صدای آفلاین خوانده شد.'); return piperPredict(text, 'fa_IR-gyro-medium', l, parts, jit, rec, fb); });   /* r192: fb = پلهٔ ساخت مجدد برای تکهٔ خالی (۲: خام بدون پردازش · ۳: خام با متن ساده‌شده) */
     if (npOK) {
       var nat = function(tx, pts){ return withTimeout(Promise.resolve(NATIVE_PIPER.predict({ text: tx, voiceId: id, st: fb ? hsFbSt(styleParams(id), fb) : jit ? hsSt(styleParams(id)) : styleParams(id), sp: paceSpeed(tx), parts: pts, rec: rec, fb: fb })), 120000, 'ساخت صدا در موتور بومی بیش از حد طول کشید.'); };
       /* خطای گذرا یا نویسهٔ عجیب در یک جمله کل خواندن را متوقف نکند: یک بار دیگر با متن ساده‌شده (فقط حرف، عدد و نشانه‌های رایج) */
@@ -9946,7 +9969,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r219 · 2026-12-19 · gm-v1 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2', npBuild = '';
+  var APP_BUILD = 'html-r222 · 2026-12-19 · gm-v4 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -15314,11 +15337,11 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
     try { if (!(await ensurePiper())) throw 0; ids = await NATIVE_PIPER.stored(); } catch (e) { rcSt('موتور گفتار بومی آماده نیست.'); return; }
     v = currentVoice();
     if (!v) { rcSt('گوینده‌ای انتخاب نشده است.'); return; }
-    if (ids.indexOf(v.id) < 0) { rcSt('صدای «' + v.id.replace(/^fa_IR-/, '').replace(/-medium$/, '') + '» هنوز دانلود نشده است.'); return; }
+    if (ids.indexOf(v.id) < 0 && !gmIs(v.id)) { rcSt('صدای «' + v.id.replace(/^fa_IR-/, '').replace(/-medium$/, '') + '» هنوز دانلود نشده است.'); return; }
     fmt = $('#rcFmt').value; spd = $('#rcSpd').value; cap = (+$('#rcLen').value || 5) * 60;
     rid = Date.now(); d = new Date(rid); stamp = String(d.getFullYear()).slice(2) + rcP2(d.getMonth() + 1) + rcP2(d.getDate()) + '-' + rcP2(d.getHours()) + rcP2(d.getMinutes());
     base = msBase(); rate0 = $('#rate').value; rsm0 = rsm;
-    RC.run = true; RC.stop = false; RC.note = ''; rcAuStop(); rcUi(true); rcBar(0); kaSync();
+    RC.run = true; RC.stop = false; RC.note = ''; RC.gmAt = -1; rcAuStop(); rcUi(true); rcBar(0); kaSync();
     if (playing) pause();
     npCancel();
     if (spd === '1') $('#rate').value = '1';   /* سرعت ضبط عادی؛ مقدار قبلی در finally برمی‌گردد (رویدادی ارسال نمی‌شود) */
@@ -15327,12 +15350,15 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
       while (i <= R.i1 && !RC.stop) {
         c = chunkAt(i, first ? firstLim() : nextLim(prevLen));
         if (c.end > R.i1) c = chunkAt(i, 1);
+        if (gmIs(v.id)) c = gmGroup(c, R.i1);
         if (/[\p{L}\p{N}]/u.test(c.text)) {
           b = null;
           for (tr = 0; tr < 2 && !b && !RC.stop; tr++) {
             try { b = await piperPredict(c.text, v.id, 0, c.parts, false, true); }
             catch (e) {
               if (RC.stop) break;
+              if (e && e.code === 'cut' && c.end > c.start) { c = gmGroup(chunkAt(c.start, 1), R.i1); continue; }
+              if (gmIs(v.id) && /429/.test(String((e && e.message) || e))) { RC.gmAt = c.start; RC.stop = true; break; }   /* سهمیهٔ همهٔ مدل‌ها تمام: ضبط همین‌جا بسته می‌شود */
               if (/دانلود نشده|نصب نشده|آماده نشده|espeak|مدل پیدا نشد|موتور/.test(String((e && e.message) || e))) throw e;
               if (tr) bad += c.end - c.start + 1;   /* بار دوم هم شکست: همین تکه رد می‌شود (مثل پخش) */
             }
@@ -15366,6 +15392,7 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
     rcBar(err || stopped ? -1 : 1);
     rcSt((err ? 'ضبط با خطا متوقف شد: ' + err + ' — ' : stopped ? 'ضبط متوقف شد — ' : 'ضبط کامل شد — ') + (kept ? nf.format(kept) + ' فایل (' + rcDur(ds) + ' صدا) در «ضبط‌های ذخیره‌شده» نگه‌داری شد.' : 'چیزی ذخیره نشد.') + (bad ? ' ' + nf.format(bad) + ' جمله ساخته نشد و رد شد.' : ''));
     if (RC.note) rcSt(($('#rcSt').textContent || '') + ' ' + RC.note);
+    if (RC.gmAt >= 0 && sents[RC.gmAt]) rcSt(($('#rcSt').textContent || '') + ' سهمیهٔ رایگان Gemini تمام شد؛ بعد از بازیابی سهمیه (فردا) ضبط را از صفحهٔ ' + nf.format(sents[RC.gmAt].page) + ' ادامه دهید.');
     rcDraw(); rcInfo();
   }
   /* ---- پخش، ذخیرهٔ فایل، حذف ---- */
