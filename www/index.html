@@ -1709,7 +1709,6 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           <label for="voice"><span>صدای خواننده</span></label>
           <select id="voice"></select>
         </div>
-        <div id="gmbox" class="grp"><h3>صدای آنلاین Gemini (اختیاری)</h3><div class="field"><label for="gmKey"><span>کلید API (رایگان از aistudio.google.com/apikey)</span></label><input id="gmKey" type="password" dir="ltr" autocomplete="off" placeholder="AIza…"></div><div class="btnrow"><button type="button" class="btn sm" id="gmSave">ذخیره</button><button type="button" class="btn sm" id="gmTest">آزمایش</button></div><p class="hint" id="gmSt"></p><p class="hint">برای کتاب: صدای Gemini را انتخاب و «ضبط و ذخیرهٔ خوانش» را اجرا کنید. هر درخواست حدود ۷ دقیقه صدا می‌سازد؛ با تمام‌شدن سهمیهٔ روز، ضبط متوقف می‌شود و شمارهٔ صفحهٔ ادامه را نشان می‌دهد.</p></div>
         <div id="piperbox" class="grp" hidden>
           <p class="hint" id="pstat"></p>
           <progress id="pbar" max="100" value="0" hidden style="width:100%;height:6px"></progress>
@@ -1950,6 +1949,8 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           </div>
           <div class="field"><label for="ocrQ"><span>کیفیت</span></label>
             <select id="ocrQ" data-seg><option value="1" data-short="سریع" selected>سریع</option><option value="2" data-short="متعادل">متعادل</option><option value="3" data-short="دقیق" data-desc="دقیق‌تر ولی کندتر.">دقیق (کندتر)</option></select></div>
+          <div class="field"><label for="ocrEng"><span>موتور خواندن</span></label>
+            <select id="ocrEng"><option value="0" selected>Paddle (پیش‌فرض؛ مناسب اسکن‌های قدیمی)</option><option value="1">Ketab v10 (آزمایشی؛ برای کتاب‌های تمیز؛ مدل باید در APK باشد)</option></select></div>
           <div class="slist">
             <label class="chk"><input type="checkbox" id="ocrGpu" checked><span class="st"><b>شتاب‌دهندهٔ گرافیکی</b><small>زنجیرهٔ WebGPU ← WebGL ← WASM SIMD (چندنخی در صورت crossOriginIsolated)؛ هر مرحله با خروجی آزمایشی اعتبارسنجی می‌شود و در صورت خطا خودکار به مرحلهٔ بعد می‌رود. WebGPU به فایل‌های اختیاری ocr/ort/ort.webgpu.min.js و ort-wasm-simd.jsep.wasm نیاز دارد.</small></span></label>
             <label class="chk"><input type="checkbox" id="ocrDsk" checked><span class="st"><b>صاف‌کردن کجی صفحه</b><small>اسکن کج (تا ±۵ درجه) پیش از OCR مستقیم می‌شود و کنتراست هم اصلاح می‌شود.</small></span></label>
@@ -2814,8 +2815,8 @@ var mnAF = 0, mnName = '', mnOn = false, mnBad = false, mnK = '', mnT = 0, mnL =
   function engine(){ return 'piper'; }
   var HAR_VOICES = ['fa_IR-gyro-medium', 'fa_IR-ganji-medium', 'fa_IR-ganji_adabi-medium'];   /* صداهایی که اعراب را تقریباً درست می‌خوانند (آزمون شنیداری کاربر)؛ بقیه نه */
   function harOn(){ var e = document.getElementById('voice'); return !!e && HAR_VOICES.indexOf(e.value) >= 0; }
-  function canSpeak(){ return !!(npOK || NP || window.PiperTTS || gmOn()); }
-  function allVoices(){ return piperVoices.concat(gmVoices()); }
+  function canSpeak(){ return !!(npOK || NP || window.PiperTTS); }
+  function allVoices(){ return piperVoices; }
   function renderVoices(){
     var pp = true, cloud = true;
     $('#piperbox').hidden = false;
@@ -3241,8 +3242,8 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       return PiperTTS.stored().then(function(a){
         var v = engVoice();
         HAVE = a || []; rmOldVoice(a); labelVoices(); vfDraw();
-        var gm = !!v && gmIs(v.id), done = gm || (!!v && (a || []).indexOf(v.id) >= 0);
-        st.textContent = gm ? 'صدای آنلاین Gemini: به اینترنت و کلید نیاز دارد؛ با پایان سهمیه یا قطع اینترنت، خودکار با صدای آفلاین ادامه می‌دهد.' : done ? 'صدا نصب شده و آفلاین کار می‌کند.' : 'این صدا هنوز نصب نشده است (حدود ' + nf.format((v && v.mb) || 60) + ' مگابایت؛ یک‌بار دانلود و نصب می‌شود، سپس بدون اینترنت کار می‌کند).';
+        var done = !!v && (a || []).indexOf(v.id) >= 0;
+        st.textContent = done ? 'صدا نصب شده و آفلاین کار می‌کند.' : 'این صدا هنوز نصب نشده است (حدود ' + nf.format((v && v.mb) || 60) + ' مگابایت؛ یک‌بار دانلود و نصب می‌شود، سپس بدون اینترنت کار می‌کند).';
         btn.hidden = done;
         if (done) warmPiper();
         else if (v && npOK && !btn.disabled && !autoTried[v.id]) { autoTried[v.id] = 1; btn.onclick(); }
@@ -3335,7 +3336,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     var box = $('#vfList'), a = allVoices(), ok = npOK && !!NP && vfSet && !vfBusy && !dlBusy, idle = !vfBusy && !dlBusy, f = document.createDocumentFragment(), i, v, have, inF, r, n, b1, b2, t;
     box.textContent = '';
     for (i = 0; i < a.length; i++) {
-      v = a[i]; if (v.gender === 'f' || FEM_ID.test(v.id) || gmIs(v.id)) continue;
+      v = a[i]; if (v.gender === 'f' || FEM_ID.test(v.id)) continue;
       have = HAVE.indexOf(v.id) >= 0; inF = (vfIds || []).indexOf(v.id) >= 0;
       r = document.createElement('div'); r.className = 'vfr' + (have ? ' ok' : ''); r.dataset.id = v.id;
       n = document.createElement('span'); n.className = 'vn';
@@ -3746,7 +3747,7 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
      /* Worker ماندگار: آزادسازی صریح */
   
                     /* ocrMeta[p] = {w: ok|blank_contrast|no_boxes|filtered, v: نسخهٔ موتور+کیفیت, q: اطمینان} */
-  function ocrVer(){ var q = $('#ocrQ'); return OCR_VER + ':' + (q ? q.value : ''); }
+  function ocrVer(){ var q = $('#ocrQ'); return OCR_VER + ':' + (q ? q.value : '') + (sget('ocrKb', '') === '1' ? ':k1' : ''); }
   var ocrRe = null, ocrArm = 0, ocrNoteOff = false;   /* r72: ocrRe = صفحه‌های در صف «اسکن مجدد» همین اجرا (نتیجهٔ قبلی تا موفقیت می‌ماند)؛ ocrArm = تأیید دو‌مرحله‌ای دکمه */
   function ocrRange(){ var r = [], i; for (i = 1; i <= rawItems.length; i++) if ((!O.from || i >= O.from) && (!O.to || i <= O.to)) r.push(i); return r; }
   function ocrAllDone(){ var r = ocrRange(), i; if (!r.length) return false; for (i = 0; i < r.length; i++) if (!ocrDone(r[i])) return false; return true; }
@@ -4353,6 +4354,13 @@ var ocrSpell = (function(){
       for (i = 0; i < n; i++) if (!rawItems[i]) rawItems[i] = [];
       O = d.O; ocrPages = d.ocr || {}; ocrEd = d.ed || {};
       return lgPage(d.p, n, d.har || {}, ocrEd);
+    };
+    H.ledgerFin = function(d){                                  /* r220: متن نهایی چند صفحه پس از زنجیرهٔ متن؛ فقط برای سنجش */
+      var i, n = d.n;
+      if (d.dictP != null) { dictP = d.dictP; dictG = d.dictG || ''; parseDict(); }
+      for (i = 0; i < n; i++) if (!rawItems[i]) rawItems[i] = [];
+      O = d.O; ocrPages = d.ocr || {}; ocrEd = d.ed || {};
+      return lgFins(d.ps || [], n, d.har || {}, ocrEd);
     };
     H.items = function(d){ rawItems[d.p - 1] = d.its; if (d.img) rawImg[d.p] = true; };
     H.process = function(d){
@@ -6052,6 +6060,13 @@ function jbWrapW(ls, old){
       hs.forEach(function(h){ var tr = lgTier(S[k][0], h.f, h.t, vm); c[tr]++; st[S[k][0]] = (st[S[k][0]] || 0) + 1; tot++; if (it.length < 400) it.push({ s: S[k][0], t: tr, f: h.f.join(' '), o: h.t.join(' '), at: h.i }); });
     }
     return { p: p, orig: t, fin: fin, n: [lgTok(t).length, lgTok(fin).length], ln: [t.split('\n').length, fin.split('\n').length], c: c, st: st, it: it, more: tot - it.length, vm: vm || '' };
+  }
+  function lgFins(ps, n, har, ed){   /* r220: متن نهایی چند صفحه با یک pgPrep (برای سنجش پس از زنجیرهٔ متن) */
+    var pg = pgPrep(n, function(q){ return ed[q]; }), fq = null, pfG, out = {};
+    if (O.spell) fq = ocrSpell.freq(pg.filter(function(x, q){ return ocrPages[q + 1] != null || !!O.spellTL; }));
+    pfG = pfGet(pg);
+    ps.forEach(function(p){ var i = p - 1, t = pg[i], fin, vm; if (t == null) return; fin = vgPgText(t, i, har[p], fq, pfG); vm = vgEff(O, p); if (vm) fin = vgPage(fin, vm); out[p] = fin; });
+    return out;
   }
 /*@@TXW:/A*/
   /* r101: خارج از بستهٔ Worker متن (فقط رابط/OCR/صدا؛ توابع hoist می‌شوند و ترتیب اجرا تغییری نمی‌کند) */
@@ -9800,67 +9815,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
   function mRate(){ return npPlay ? Math.max(0.5, Math.min(1.5, Math.round((+$('#rate').value || 1) * 20) / 20)) : 1; }   /* r115: سقف ۱٫۵ = سقف speed ساخت صدا (نه ۲، که مازاد گم می‌شد؛ نه ۱٫۳۵، که کشش اضافه و آرتیفکت می‌ساخت)؛ مازاد بالای ۱٫۵ با playerRate */   /* سرعت کاربر با گام ۰٫۰۵ داخل خود مدل (length_scale)؛ باقی‌مانده با playerRate */
   function paceSpeed(t){ return Math.round(paceBase(t) * mRate() * 100) / 100; }
   function paceBase(t){ return 1; }   /* r119: سرعت ثابت — بدون ضریب سبک/جملهٔ سنگین/گوینده؛ سرعت واقعی = سرعت انتخابی */
-  /* gm-1: صدای آنلاین Gemini (gemini-3.8-flash-tts، سطح رایگان). کلید API فقط روی همین دستگاه می‌ماند؛ اگر پاسخ نیامد خودکار به صدای آفلاین برمی‌گردد. */
-function gmKey(){ return (sget('gmKey', '') || '').trim(); }
-function gmIs(id){ return /^gm:/.test(id || ''); }
-function gmOn(){ var v = currentVoice(); return !!(v && gmIs(v.id) && gmKey()); }
-function gmVoices(){ return !gmKey() ? [] : [['Kore', 'f'], ['Aoede', 'f'], ['Zephyr', 'f'], ['Charon', 'm'], ['Puck', 'm'], ['Fenrir', 'm']].map(function(x){ return { id: 'gm:' + x[0], name: 'Gemini ' + x[0] + ' (آنلاین)', lang: 'fa-IR', gender: x[1], fa: true }; }); }
-var GM_MODELS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.1-flash-tts-preview'], gmCool = 0, gmQ = Promise.resolve();
-function gmCall(body, k){
-  var b2 = body, vc, tl = body.contents[0].parts[0].text.length;
-  if (!/3\.8/.test(GM_MODELS[k])) { b2 = JSON.parse(JSON.stringify(body)); vc = b2.generationConfig.speechConfig.voiceConfig; vc.prebuiltVoiceConfig = { voiceName: vc.voice }; delete vc.voice; }   /* قالب مدل‌های قدیمی‌تر */
-  var rq = fetch('https://generativelanguage.googleapis.com/v1beta/models/' + GM_MODELS[k] + ':generateContent', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gmKey() }, body: JSON.stringify(b2) })
-    .then(function(r){ return r.json().then(function(j){
-      if (r.ok) return j;
-      var er = (j && j.error) || {}, e = new Error('Gemini ' + r.status + ': ' + String(er.message || '').slice(0, 140)), d = er.details || [], q, m;
-      e.code = r.status;
-      for (q = 0; q < d.length; q++) if (d[q] && d[q].retryDelay && (m = /([\d.]+)s/.exec(d[q].retryDelay))) e.retry = +m[1];
-      throw e; }); });
-  return withTimeout(rq, Math.max(60000, 30000 + tl * 30), 'پاسخ Gemini دیر رسید.').catch(function(e){
-    if (e && (e.code === 429 || e.code === 404)) { if (k + 1 < GM_MODELS.length) return gmCall(body, k + 1); if (e.code === 429) gmCool = Date.now() + Math.max(30, Math.min(e.retry || 900, 21600)) * 1000; }   /* سهمیهٔ همهٔ مدل‌ها تمام: تا پایان مهلت، بدون درخواست تازه مستقیم صدای آفلاین */
-    throw e;
-  });
-}
-function gmQueue(fn){ var go = function(){ if (Date.now() < gmCool) { var e = new Error('Gemini 429: سهمیه تمام شده؛ کمی بعد دوباره امتحان می‌شود.'); e.code = 429; throw e; } return fn(); }, p = gmQ.then(go, go); gmQ = p.catch(function(){}); return p; }
-var gmMax = +sget('gmMax', '7000') || 7000;
-function gmGroup(c, i1){   /* چند تکهٔ پیاپی در یک درخواست (فقط ضبط) */
-  var gT = c.text, gE = c.end, gN = gT.length, gC;
-  while (gE + 1 <= i1 && gT.length < gmMax * 0.8) { gC = chunkAt(gE + 1, nextLim(gN)); if (gC.end > i1 || gT.length + gC.text.length > gmMax) break; gT += ' ' + gC.text; gE = gC.end; gN = gC.text.length; }
-  return { start: c.start, end: gE, text: gT, parts: null };
-}
-function gmSynth(text, id){
-  var body = { contents: [{ role: 'user', parts: [{ text: text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { voice: id.slice(3) } } } };
-  return gmQueue(function(){ return gmCall(body, 0); }).then(function(j){
-    var ps = (((j.candidates || [])[0] || {}).content || {}).parts || [], d = null, k;
-    for (k = 0; k < ps.length; k++) if (ps[k].inlineData || ps[k].inline_data) { d = ps[k].inlineData || ps[k].inline_data; break; }
-    var fr = ((j.candidates || [])[0] || {}).finishReason;
-    if (fr === 'MAX_TOKENS') { gmMax = Math.max(1500, Math.floor(text.length * 0.6)); sset('gmMax', String(gmMax)); var ec = new Error('Gemini: خروجی بریده شد؛ تکهٔ کوچک‌تر ساخته می‌شود.'); ec.code = 'cut'; throw ec; }
-    if (!d || !d.data) throw new Error('Gemini صدایی برنگرداند.');
-    var bin = atob(d.data), n = bin.length, u = new Uint8Array(n), i, off = 0, sr = 24000, m;
-    for (i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
-    if (u[0] === 82 && u[1] === 73 && u[2] === 70 && u[3] === 70) {   /* WAV: نرخ نمونه و آغاز دادهٔ PCM را از سرآیند بخوان */
-      sr = (u[24] | u[25] << 8 | u[26] << 16 | u[27] << 24) >>> 0; off = 44;
-      for (i = 12; i + 8 <= n;) { if (u[i] === 100 && u[i + 1] === 97 && u[i + 2] === 116 && u[i + 3] === 97) { off = i + 8; break; } i += 8 + ((u[i + 4] | u[i + 5] << 8 | u[i + 6] << 16 | u[i + 7] << 24) >>> 0); }
-    } else { m = /rate=(\d+)/.exec(d.mimeType || d.mime_type || ''); if (m) sr = +m[1]; }
-    var pcm = u.subarray(off, off + ((n - off) & ~1)), len = pcm.length, h = new DataView(new ArrayBuffer(44));
-    function w(o, s){ for (var q = 0; q < 4; q++) h.setUint8(o + q, s.charCodeAt(q)); }
-    w(0, 'RIFF'); h.setUint32(4, 36 + len, true); w(8, 'WAVE'); w(12, 'fmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true); h.setUint32(24, sr, true); h.setUint32(28, sr * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); w(36, 'data'); h.setUint32(40, len, true);
-    var b = new Blob([h, pcm], { type: 'audio/wav' }); b.sr = sr; b.gen = 0; b.hit = 0; b.np = 0; b.marks = null; b.hp = null;
-    return b;
-  });
-}
-(function(){
-  var k = $('#gmKey'), s = $('#gmSt'); if (!k || !s) return; k.value = gmKey();
-  function st(m){ s.textContent = m || (gmKey() ? 'کلید ذخیره شد؛ از فهرست «صدای خواننده» یکی از صداهای Gemini را انتخاب کنید.' : 'ابتدا کلید را وارد و ذخیره کنید.'); }
-  $('#gmSave').onclick = function(){ sset('gmKey', k.value.trim()); renderVoices(); st(); };
-  $('#gmTest').onclick = function(){
-    if (!k.value.trim()) { st('ابتدا کلید را وارد کنید.'); return; }
-    sset('gmKey', k.value.trim()); renderVoices(); gmCool = 0; st('در حال آزمایش…');
-    gmSynth('سلام. این یک آزمایش است.', 'gm:Kore').then(function(){ st('کار می‌کند؛ ارتباط با Gemini برقرار است.'); }, function(e){ st('ناموفق: ' + String((e && e.message) || e).slice(0, 160)); });
-  };
-  st();
-})();
-function piperPredict(text, id, l, parts, jit, rec, fb){ if (gmIs(id) && gmKey()) return gmSynth(text, id).catch(function(e){ try { dgLog('engine-fail', 'Gemini: ' + String((e && e.message) || e).slice(0, 120)); } catch (x) {} if (!npOK || rec) throw e; status(/429/.test(String((e && e.message) || e)) ? 'سهمیهٔ رایگان Gemini تمام شد؛ ادامه با صدای آفلاین.' : 'Gemini در دسترس نبود؛ این بخش با صدای آفلاین خوانده شد.'); return piperPredict(text, 'fa_IR-gyro-medium', l, parts, jit, rec, fb); });   /* r192: fb = پلهٔ ساخت مجدد برای تکهٔ خالی (۲: خام بدون پردازش · ۳: خام با متن ساده‌شده) */
+  function piperPredict(text, id, l, parts, jit, rec, fb){   /* r192: fb = پلهٔ ساخت مجدد برای تکهٔ خالی (۲: خام بدون پردازش · ۳: خام با متن ساده‌شده) */
     if (npOK) {
       var nat = function(tx, pts){ return withTimeout(Promise.resolve(NATIVE_PIPER.predict({ text: tx, voiceId: id, st: fb ? hsFbSt(styleParams(id), fb) : jit ? hsSt(styleParams(id)) : styleParams(id), sp: paceSpeed(tx), parts: pts, rec: rec, fb: fb })), 120000, 'ساخت صدا در موتور بومی بیش از حد طول کشید.'); };
       /* خطای گذرا یا نویسهٔ عجیب در یک جمله کل خواندن را متوقف نکند: یک بار دیگر با متن ساده‌شده (فقط حرف، عدد و نشانه‌های رایج) */
@@ -9969,7 +9924,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r222 · 2026-12-19 · gm-v4 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2', npBuild = '';
+  var APP_BUILD = 'html-r220 · 2026-12-19 · spell-v3 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -10957,7 +10912,7 @@ var rawBlob = {}, sTab = {}, markMap = {};   /* markMap: مرز واقعی شر�
   }
   function piperFetchRaw(c){
     var v = currentVoice();
-    if (!v || !(window.PiperTTS || gmIs(v.id))) return Promise.reject(new Error('موتور Piper در این نسخه موجود نیست.'));
+    if (!v || !window.PiperTTS) return Promise.reject(new Error('موتور Piper در این نسخه موجود نیست.'));
     if (!/[\p{L}\p{N}]/u.test(c.text)) return Promise.resolve(SILENT);
     var ck = ckey(c, v);
     if (cache[ck]) return cache[ck];
@@ -13577,6 +13532,12 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
     return { reg: reg, spc: spc, conf: conf, big: big.slice(0, 4).map(function(x){ return [x[0].slice(0, 48), x[1].slice(0, 48)]; }) };
   }
   function cerStages(pj){ var o = {}, ms = pj && pj.ms; if (!ms) return o; ['prep', 'detPre', 'detInfer', 'detPost', 'tile', 'recPre', 'recInfer', 'recDecode', 'beam', 'rec2', 'bin', 'orient', 'text'].forEach(function(x){ if (ms[x] && ms[x].avg != null) o[x] = Math.round(ms[x].avg); }); return o; }
+  async function cerPost(ps){   /* r220: متن نهایی صفحه‌ها پس از زنجیرهٔ متن برنامه (پاک‌سازی/املا/چسبیده‌جدا/ویرگول)؛ فقط برای سنجش */
+    var W = txwGet(), n = rawItems.length, r = null;
+    try { if (W) r = await W.call('ledgerFin', { O: optsFix(opts()), ocr: ocrActive(), ed: ocrEdMap(), har: ocrHarMap(), n: n, dictP: dictP, dictG: dictG, ps: ps }); } catch (e) { r = null; }
+    if (!r) { O = optsFix(opts()); r = lgFins(ps, n, ocrHarMap(), ocrEdMap()); }
+    return r || {};
+  }
   async function cerAutoRun(kind, btn){
     var out = $('#cerAutoOut'), say = function(t){ out.value = t; }, b0 = btn.textContent;
     if (cerBusy) { cerStopF = true; try { if (ocrBusy) runOcr(); } catch (e) {} return; }
@@ -13640,8 +13601,11 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
           if (!smp) smp = { p: q, r: cerNorm(refs[q]).slice(0, 90), h: cerNorm(ocrPages[q]).slice(0, 90) };
           if (dga) { d2 = cerDiag(ocrPages[q], refs[q]); if (d2) { dga.reg += d2.reg; dga.spc += d2.spc; for (kk in d2.conf) dga.conf[kk] = (dga.conf[kk] || 0) + d2.conf[kk]; dga.pg[q] = { reg: d2.reg, spc: d2.spc, big: d2.big }; } }
         });
-        d1 = null; if (dga) d1 = { reg: dga.reg, spc: dga.spc, top: Object.keys(dga.conf).sort(function(x, y){ return dga.conf[y] - dga.conf[x]; }).slice(0, 16).map(function(x){ return x + '×' + dga.conf[x]; }), pg: dga.pg };
+        var pq = {}, pa = { d: 0, n: 0, wd: 0, wn: 0 }, pcr = {}; try { pq = await cerPost(pns.filter(function(q){ return ocrPages[q] != null; })); } catch (e) { pq = {}; }   /* r220 */
+pns.forEach(function(q){ if (ocrPages[q] != null && pq[q] != null) { var rp = cerOne(pq[q], refs[q]); pa.d += rp.dc; pa.n += rp.n; pa.wd += rp.dw; pa.wn += rp.wn; pcr[q] = +(100 * rp.dc / Math.max(1, rp.n)).toFixed(1); } });
+d1 = null; if (dga) d1 = { reg: dga.reg, spc: dga.spc, top: Object.keys(dga.conf).sort(function(x, y){ return dga.conf[y] - dga.conf[x]; }).slice(0, 16).map(function(x){ return x + '×' + dga.conf[x]; }), pg: dga.pg };
         res.push({ m: mo[0], cer: ag.n ? +(100 * ag.d / ag.n).toFixed(2) : null, wer: ag.wn ? +(100 * ag.wd / ag.wn).toFixed(2) : null, cns: ag.nn ? +(100 * ag.dn / ag.nn).toFixed(2) : null, wz: ag.zn ? +(100 * ag.dz / ag.zn).toFixed(2) : null, ppm: pj ? (pj.ppmClean != null ? pj.ppmClean : pj.ppm) : null, sPg: pj && pj.ms && pj.ms.total ? +(pj.ms.total.avg / 1000).toFixed(2) : null, p2n: pj && pj.acc ? pj.acc.p2n : null, p2w: pj && pj.acc ? pj.acc.p2w : null, binN: pj && pj.acc ? pj.acc.binN : null, binW: pj && pj.acc ? pj.acc.binW : null, q: pj && pj.acc ? pj.acc.qAvg : null, unk: pj && pj.acc ? pj.acc.lexUnknownPct : null, orP: pj && pj.acc ? pj.acc.orP : null, th0: th0, th: pj ? pj.thermMax : null, hr: pj ? pj.hrMax : null, nchk: pj && pj.ms && pj.ms.natChk ? +(pj.ms.natChk.n * pj.ms.natChk.avg / 1000).toFixed(2) : 0, pin: pj && pj.pinit && pj.pinit.length ? pj.pinit[pj.pinit.length - 1] : null, iv: pj && pj.ms && pj.ms.iv ? Math.round(pj.ms.iv.avg) : null, pg: pc, fail: fl, i8e: kind === 'i8' ? i8Eff(pj) : '', i8w: kind === 'i8' && !i8Eff(pj) ? i8Why(pj) : '', rt: f0, why: lf, dg: d1, st: cerStages(pj), smp: (ag.n && ag.d / ag.n >= 0.3) ? smp : null }); rawAll.push(rawPg);
+res[res.length - 1].pcer = pa.n ? +(100 * pa.d / pa.n).toFixed(2) : null; res[res.length - 1].pwer = pa.wn ? +(100 * pa.wd / pa.wn).toFixed(2) : null; res[res.length - 1].ppg = pcr;   /* r220 */
       }
     } catch (e) { say('خطا در سنجش: ' + ((e && e.message) || e)); }
     cerSet = null; dropKeep(); cerBusy = false; btn.textContent = b0;
@@ -13658,7 +13622,8 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
     tx = 'CER-AUTO ' + APP_BUILD + (cerStopF ? ' (ناتمام)' : '') + '\nمرجع: ' + src + ' | صفحه‌ها: ' + pns.join(',') + (cm.length < pns.length ? ' | مشترک: ' + (cm.join(',') || '—') : '') + ' | ' + Math.round((Date.now() - t0) / 1000) + 's\nحالت | CER% | WER% | CERc% | WERc% | Δc | CERns% | WERz% | s/صفحه | ppm | دما شروع/بیشینه·hr | natChk s | pinit ms | iv ms | p2w/p2n | bin w/n | q | unk% | orP\n';
     res.forEach(function(r){ tx += r.m + ' | ' + r.cer + ' | ' + r.wer + ' | ' + r.ccer + ' | ' + r.cwer + ' | ' + (r.dc == null ? '-' : r.dc) + ' | ' + r.cns + ' | ' + r.wz + ' | ' + r.sPg + ' | ' + r.ppm + ' | ' + r.th0 + '/' + r.th + '·' + r.hr + ' | ' + r.nchk + ' | ' + r.pin + ' | ' + r.iv + ' | ' + r.p2w + '/' + r.p2n + ' | ' + r.binW + '/' + r.binN + ' | ' + r.q + ' | ' + r.unk + ' | ' + r.orP + (r.rt.length ? ' | تلاش دوباره: ' + r.rt.join(',') : '') + (r.fail.length ? ' | ناموفق: ' + r.fail.join(',') : '') + (r.rt.length && Object.keys(r.why).length ? ' | علت: ' + JSON.stringify(r.why) : '') + '\n'; });
     tx += 'CER% هر صفحه: ' + pns.map(function(q){ return 'p' + q + '=' + res.map(function(r){ return r.pg[q] == null ? '-' : r.pg[q]; }).join('/'); }).join(' ');
-    tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Object.keys(s); return r.m + ' → ' + (ks.length ? ks.map(function(k){ return k + '=' + s[k]; }).join(' ') : '-'); }).join(' ; ');
+    tx += '\nپس از زنجیرهٔ متن برنامه (پاک‌سازی/املا/چسبیده‌جدا/ویرگول) — CER/WER: ' + res.map(function(r){ return r.m + ' ' + r.pcer + '/' + r.pwer; }).join(' ؛ ') + ' | هر صفحه: ' + pns.map(function(q){ return 'p' + q + '=' + res.map(function(r){ return r.ppg && r.ppg[q] != null ? r.ppg[q] : '-'; }).join('/'); }).join(' ');
+tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Object.keys(s); return r.m + ' → ' + (ks.length ? ks.map(function(k){ return k + '=' + s[k]; }).join(' ') : '-'); }).join(' ; ');
     res.forEach(function(r, j){
       var d3 = r.dg; if (!d3) return;
       tx += '\nتفکیک خطا (' + (j === 0 ? 'حالت اول' : r.m) + '): ناحیهٔ ناهمخوان ' + d3.reg + '، فقط فاصله/نیم‌فاصله ' + d3.spc + ' | ' + d3.top.join(' ');
@@ -13674,6 +13639,15 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
   $('#cerAutoLm').onclick = function(){ cerAutoRun('lm', this); };
   $('#cerAutoI8').onclick = function(){ cerAutoRun('i8', this); };
 $('#cerAutoKb').onclick = function(){ cerAutoRun('kb', this); };
+(function(){   /* r219: انتخاب موتور OCR (Paddle | Ketab آزمایشی)؛ کلید ocrKb، کلید کش OCR هم موتور را دارد */
+  var sel = $('#ocrEng'); if (!sel) return;
+  sel.value = sget('ocrKb', '') === '1' ? '1' : '0';
+  sel.onchange = async function(){
+    var v = sel.value, ok = false;
+    if (v === '1') { kbHave = null; try { ok = await kbProbe(); } catch (e) {} if (!ok) { sel.value = '0'; sset('ocrKb', '0'); status('مدل Ketab در این نسخه نیست (متغیر مخزن KETAB_MODEL=1 و بیلد تازه).'); return; } }
+    sset('ocrKb', v); status(v === '0' ? 'موتور OCR: Paddle' : 'موتور OCR: Ketab (آزمایشی) — نتیجهٔ OCR قبلیِ این سند جدا نگه داشته می‌شود؛ OCR را دوباره اجرا کنید');
+  };
+})();
   $('#cerAutoCopy').onclick = function(){ var t = $('#cerAutoOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { var p = navigator.clipboard.writeText(t.value); if (p && p.catch) p.catch(fb); } catch (e) { fb(); } };
   $('#cerAutoRef').addEventListener('input', function(){ sset('cerRef:' + ocrKey, this.value); });
   $('#cerAutoRef').addEventListener('focus', function(){ if (!this.value) this.value = sget('cerRef:' + ocrKey, ''); });
@@ -15337,11 +15311,11 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
     try { if (!(await ensurePiper())) throw 0; ids = await NATIVE_PIPER.stored(); } catch (e) { rcSt('موتور گفتار بومی آماده نیست.'); return; }
     v = currentVoice();
     if (!v) { rcSt('گوینده‌ای انتخاب نشده است.'); return; }
-    if (ids.indexOf(v.id) < 0 && !gmIs(v.id)) { rcSt('صدای «' + v.id.replace(/^fa_IR-/, '').replace(/-medium$/, '') + '» هنوز دانلود نشده است.'); return; }
+    if (ids.indexOf(v.id) < 0) { rcSt('صدای «' + v.id.replace(/^fa_IR-/, '').replace(/-medium$/, '') + '» هنوز دانلود نشده است.'); return; }
     fmt = $('#rcFmt').value; spd = $('#rcSpd').value; cap = (+$('#rcLen').value || 5) * 60;
     rid = Date.now(); d = new Date(rid); stamp = String(d.getFullYear()).slice(2) + rcP2(d.getMonth() + 1) + rcP2(d.getDate()) + '-' + rcP2(d.getHours()) + rcP2(d.getMinutes());
     base = msBase(); rate0 = $('#rate').value; rsm0 = rsm;
-    RC.run = true; RC.stop = false; RC.note = ''; RC.gmAt = -1; rcAuStop(); rcUi(true); rcBar(0); kaSync();
+    RC.run = true; RC.stop = false; RC.note = ''; rcAuStop(); rcUi(true); rcBar(0); kaSync();
     if (playing) pause();
     npCancel();
     if (spd === '1') $('#rate').value = '1';   /* سرعت ضبط عادی؛ مقدار قبلی در finally برمی‌گردد (رویدادی ارسال نمی‌شود) */
@@ -15350,15 +15324,12 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
       while (i <= R.i1 && !RC.stop) {
         c = chunkAt(i, first ? firstLim() : nextLim(prevLen));
         if (c.end > R.i1) c = chunkAt(i, 1);
-        if (gmIs(v.id)) c = gmGroup(c, R.i1);
         if (/[\p{L}\p{N}]/u.test(c.text)) {
           b = null;
           for (tr = 0; tr < 2 && !b && !RC.stop; tr++) {
             try { b = await piperPredict(c.text, v.id, 0, c.parts, false, true); }
             catch (e) {
               if (RC.stop) break;
-              if (e && e.code === 'cut' && c.end > c.start) { c = gmGroup(chunkAt(c.start, 1), R.i1); continue; }
-              if (gmIs(v.id) && /429/.test(String((e && e.message) || e))) { RC.gmAt = c.start; RC.stop = true; break; }   /* سهمیهٔ همهٔ مدل‌ها تمام: ضبط همین‌جا بسته می‌شود */
               if (/دانلود نشده|نصب نشده|آماده نشده|espeak|مدل پیدا نشد|موتور/.test(String((e && e.message) || e))) throw e;
               if (tr) bad += c.end - c.start + 1;   /* بار دوم هم شکست: همین تکه رد می‌شود (مثل پخش) */
             }
@@ -15392,7 +15363,6 @@ calm: ['M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8', '#19b394'],
     rcBar(err || stopped ? -1 : 1);
     rcSt((err ? 'ضبط با خطا متوقف شد: ' + err + ' — ' : stopped ? 'ضبط متوقف شد — ' : 'ضبط کامل شد — ') + (kept ? nf.format(kept) + ' فایل (' + rcDur(ds) + ' صدا) در «ضبط‌های ذخیره‌شده» نگه‌داری شد.' : 'چیزی ذخیره نشد.') + (bad ? ' ' + nf.format(bad) + ' جمله ساخته نشد و رد شد.' : ''));
     if (RC.note) rcSt(($('#rcSt').textContent || '') + ' ' + RC.note);
-    if (RC.gmAt >= 0 && sents[RC.gmAt]) rcSt(($('#rcSt').textContent || '') + ' سهمیهٔ رایگان Gemini تمام شد؛ بعد از بازیابی سهمیه (فردا) ضبط را از صفحهٔ ' + nf.format(sents[RC.gmAt].page) + ' ادامه دهید.');
     rcDraw(); rcInfo();
   }
   /* ---- پخش، ذخیرهٔ فایل، حذف ---- */
