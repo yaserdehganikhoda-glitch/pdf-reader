@@ -62,6 +62,15 @@ async function run(path, cs){
     const cl = t => tok(String(t).replace(/[\u001e\u001f]/g, ' ')).join(' '), sp = cl(pr.pre[p - 1].map(par => par.map(x => (x && x.t != null ? x.t : x)).join(' ')).join(' ')), lf = cl(r.fin);
     if (sp !== lf) { bad2++; console.log('FAIL ناهمخوانی دفتر با process صفحهٔ', p, '\n  proc:', sp.slice(0, 160), '\n  led :', lf.slice(0, 160)); }
   }
+  /* r220: ledgerFin (متن نهایی چند صفحه) باید با fin دفتر یک‌به‌یک برابر باشد */
+  if (hb.includes('H.ledgerFin')) {
+    let nf = 0, bf = 0;
+    for (const c of cs.slice(0, 4).concat(cs.slice(-3))) {
+      const ps = PAGES.map((_, i) => i + 1), fr = await W.call('ledgerFin', { O: c.O, ocr: OCR, ed: {}, har: c.har || {}, n: PAGES.length, dictP: '', dictG: '', ps });
+      for (const p of ps) { const r = await W.call('ledger', { O: c.O, ocr: OCR, ed: {}, har: c.har || {}, n: PAGES.length, dictP: '', dictG: '', p }); nf++; if (fr[p] !== r.fin) { bf++; bad2++; console.log('FAIL ledgerFin ≠ ledger.fin', c.n, p); } }
+    }
+    console.log((bf ? 'FAIL' : 'OK') + ' ledgerFin: ' + nf + ' صفحه، ' + bf + ' اختلاف');
+  }
   console.log((bad2 ? 'FAIL' : 'OK') + ' دفتر اصلاحات: ' + tot + ' اجرا، ' + hunks + ' مورد ثبت‌شده، ' + bad2 + ' خطا');
 
 
