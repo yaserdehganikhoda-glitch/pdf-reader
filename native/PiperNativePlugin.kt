@@ -35,7 +35,6 @@ import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
-import com.k2fsa.sherpa.onnx.OfflineTtsMatchaModelConfig
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import java.io.BufferedInputStream
@@ -49,7 +48,7 @@ import java.util.concurrent.Executors
 import com.pdfvoice.phon.Phonemizer
 
 /**
- * موتورهای آفلاین فارسی Piper/VITS و Matcha-TTS با sherpa-onnx.
+ * Piper (VITS) فارسی به‌صورت بومی با sherpa-onnx.
  * متدها: ping, stored, bundled, download({id}) = نصب صدا از فایل همراه برنامه (بدون اینترنت), synthesize({id, text, noiseScale?, noiseScaleW?, speed?}), remove({id})
  * فهرست PDFهای دستگاه (صفحهٔ اصلی): listPdfs, pdfRequest
  * ذخیرهٔ متن: pickTextFolder, saveText({name,text,uri?})
@@ -69,7 +68,7 @@ import com.pdfvoice.phon.Phonemizer
  *   playerRate({rate}) (کندکردن/تندکردن با WSOLA بدون تغییر زیر‌وبمی), playerStop(), release({handle?|all?})
  *   رویدادها: playerStart {h}, playerPos {h, p:0..1}, playerEnd {h}, playerError {h, msg}
  *
- * مسیر ذخیرهٔ صداها (یک‌جا قابل تغییر): <externalFilesDir>/piper/<id>/؛ Matcha علاوه بر مدل به vocoder جداگانه نیاز دارد.
+ * مسیر ذخیرهٔ صداها (یک‌جا قابل تغییر): <externalFilesDir>/piper/<id>/
  *
  * r181: sherpa-onnx 2.x. espeak-ng از خود sherpa حذف شده؛ آوانگاری فارسی را piper-phonemize (+espeak-ng) از طریق Phonemizer انجام می‌دهد
  *   و خروجی (کدپوینت آواها برای هر جمله) به‌صورت GenerationConfig.phonemeCodepoints به sherpa داده می‌شود. کاملاً آفلاین: کتابخانه و دادهٔ espeak داخل APK هستند.
@@ -463,7 +462,7 @@ class PiperNativePlugin : Plugin() {
         // فقط صدایی که فایل مدلش واقعاً هست «دانلودشده» حساب می‌شود؛ اگر فایل‌ها پاک شده باشند نشانهٔ .ok هم پاک می‌شود تا دکمهٔ دانلود دوباره بیاید
         root().listFiles()?.forEach { d ->
             val ok = File(d, ".ok")
-            if (ok.exists()) { if (voiceReady(d.name, d)) ids.put(d.name) else ok.delete() }
+            if (ok.exists()) { if (findOnnx(d) != null) ids.put(d.name) else ok.delete() }
         }
         call.resolve(JSObject().put("ids", ids))
     }
@@ -759,8 +758,8 @@ class PiperNativePlugin : Plugin() {
                                 FileOutputStream(out).use { z.copyTo(it) }
                             }
                         }
-                        if (!voiceReady(id, tmp))
-                            throw IllegalStateException("فایل‌های مدل کامل نیستند؛ برای Matcha وجود vocoder نیز الزامی است")
+                        if (findOnnx(tmp) == null || !File(findRoot(tmp), "tokens.txt").exists())
+                            throw IllegalStateException("فایل مدل کامل نیست")
                         if (dst.exists() && !dst.renameTo(bak)) throw IllegalStateException("جایگزینی صدا ممکن نشد")
                         if (!tmp.renameTo(dst)) { if (bak.exists()) bak.renameTo(dst); throw IllegalStateException("جایگزینی صدا ممکن نشد") }
                         okMark(id).writeText("1")
@@ -801,17 +800,8 @@ class PiperNativePlugin : Plugin() {
                 if (!okMark(id).exists()) { call.resolve(JSObject().put("state", "missing")); return@execute }
                 val d = voiceDir(id)
                 val o = findOnnx(d)
-                if (o == null || !voiceReady(id, d)) {
-                    val why = when {
-                        o == null -> "فایل مدل آکوستیک ONNX موجود نیست"
-                        !File(findRoot(d), "tokens.txt").isFile -> "tokens.txt موجود نیست"
-                        isMatchaId(id) && matchaVocoder(d) == null -> "Vocoder مدل Matcha موجود یا کامل نیست"
-                        else -> "ساختار یا اندازهٔ فایل‌های مدل معتبر نیست"
-                    }
-                    call.resolve(JSObject().put("state", "broken").put("why", why)); return@execute
-                }
-                if (isMatchaId(id) && (modelFlags(o) and 8) == 0) {
-                    call.resolve(JSObject().put("state", "broken").put("why", "متادیتای Matcha در فایل مدل پیدا نشد")); return@execute
+                if (o == null || !File(findRoot(d), "tokens.txt").isFile) {
+                    call.resolve(JSObject().put("state", "broken").put("why", if (o == null) "فایل onnx نیست" else "tokens.txt نیست")); return@execute
                 }
                 val size = o.length()
                 val sf = sumFile(id)
@@ -839,7 +829,7 @@ class PiperNativePlugin : Plugin() {
         io.execute {
             try {
                 if (call.getBoolean("on") == true) { if (ttsId == id) releaseEngine(id); okMark(id).delete() }
-                else if (!okMark(id).exists() && voiceReady(id, voiceDir(id))) okMark(id).writeText("1")
+                else if (!okMark(id).exists() && findOnnx(voiceDir(id)) != null) okMark(id).writeText("1")
                 call.resolve()
             } catch (e: Throwable) { call.reject("repair: ${e.message}") }
         }
@@ -868,46 +858,40 @@ class PiperNativePlugin : Plugin() {
     }
 
     private val VOICE_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
-    private val VOCODER_BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models"
 
-    /** نصب صدا به‌صورت اتمیک: مدل جدید ابتدا در پوشهٔ موقت اعتبارسنجی می‌شود؛ نصب قبلی تا موفقیت کامل حفظ می‌شود. */
+    /** نصب صدا: از assets اگر همراه APK باشد، وگرنه دانلود مستقیم و استخراج هم‌زمان؛ سپس بررسی کامل‌بودن */
     @PluginMethod
     fun download(call: PluginCall) {
         val id = call.getString("id") ?: return call.reject("id")
         if (!Regex("[A-Za-z0-9_-]+").matches(id)) return call.reject("شناسهٔ صدا نامعتبر است")
         io.execute {
             val part = File(root(), "$id.dl")
-            val vocoderPart = File(root(), "$id.vocoder.dl")
-            var modelDownloadCompleted = false
-            var newInstallCommitted = false
-            val dst = voiceDir(id)
-            val tmp = File(dst.parentFile, dst.name + ".installing")
-            val bak = File(dst.parentFile, dst.name + ".previous")
+            var netDone = false
+            // نصب تکراری (مثلاً هم‌زمان با بارگذاری از پوشه): اگر صدا کامل نصب است کاری لازم نیست
+            if (okMark(id).exists() && findOnnx(voiceDir(id)) != null) { call.resolve(); return@execute }
             try {
-                if (okMark(id).exists() && voiceReady(id, dst)) { call.resolve(); return@execute }
-                val fromNet = id !in bundledIds()
-                val emit = { l: Long, t: Long -> notifyListeners("progress", JSObject().put("loaded", l).put("total", t)) }
-                if (fromNet && root().usableSpace < 350_000_000L)
-                    throw IllegalStateException("فضای خالی گوشی کافی نیست (حداقل ۳۵۰ مگابایت)")
-
+                // بدون کپی موقت: جریان asset مستقیم به bz2 و tar می‌رود (نصف فضا و زمان)؛ پیشرفت از روی بایت‌های خوانده‌شده
+                // اگر صدا همراه APK بود از assets؛ وگرنه (حالت پیش‌فرض) بعد از نصب از اینترنت دانلود می‌شود
                 val src: java.io.InputStream
                 val total0: Long
+                val fromNet = id !in bundledIds()
+                val emit = { l: Long, t: Long -> notifyListeners("progress", JSObject().put("loaded", l).put("total", t)) }
+                // فضای خالی: فایل فشرده + استخراج (حدود ۳ برابر حجم صدا)
+                if (fromNet && root().usableSpace < 300_000_000L) throw IllegalStateException("فضای خالی گوشی کافی نیست (حداقل ۳۰۰ مگابایت)")
                 if (!fromNet) {
                     total0 = try { context.assets.openFd("voices/$id.tar.bz2").use { it.length } } catch (e: Throwable) { 70_000_000L }
                     src = context.assets.open("voices/$id.tar.bz2")
                 } else {
-                    val archive = if (isMatchaId(id)) "$id.tar.bz2" else "vits-piper-$id.tar.bz2"
-                    fetchResumable("$VOICE_BASE/$archive", part, emit)
-                    modelDownloadCompleted = true
-                    if (part.length() < 5_000_000L) throw IllegalStateException("فایل مدل دانلودشده ناقص است")
+                    fetchResumable("$VOICE_BASE/vits-piper-$id.tar.bz2", part, emit)
+                    netDone = true
+                    if (part.length() < 5_000_000L) throw IllegalStateException("فایل دانلودشده ناقص یا نامعتبر است؛ دوباره امتحان کنید")
                     total0 = part.length()
                     src = java.io.FileInputStream(part)
                 }
-
-                tmp.deleteRecursively()
-                tmp.mkdirs()
-                var loaded = 0L
-                var lastEmit = 0L
+                if (ttsId == id) releaseEngine(id)
+                val dst = voiceDir(id)
+                dst.deleteRecursively(); dst.mkdirs()
+                var loaded = 0L; var lastEmit = 0L
                 val counting = object : java.io.FilterInputStream(src) {
                     private fun tick(n: Long) {
                         loaded += n
@@ -917,76 +901,19 @@ class PiperNativePlugin : Plugin() {
                     override fun read(): Int { val b = super.read(); if (b >= 0) tick(1L); return b }
                     override fun read(b: ByteArray, off: Int, len: Int): Int { val n = super.read(b, off, len); if (n > 0) tick(n.toLong()); return n }
                 }
-                counting.use { extract(it, tmp) }
+                counting.use { extract(it, dst) }
                 emit(loaded, loaded)
-
-                if (isMatchaId(id)) {
-                    val localVocoder = File(tmp, "vocos-22khz-univ.onnx")
-                    if (!localVocoder.isFile || localVocoder.length() < 5_000_000L) {
-                        // یک Vocoder مشترک در APK بسته‌بندی می‌شود؛ برای دانلود درون‌برنامه‌ای از release رسمی Sherpa استفاده می‌شود.
-                        val bundled = copyBundledVocoder(localVocoder)
-                        if (!bundled) {
-                            fetchResumable("$VOCODER_BASE/vocos-22khz-univ.onnx", vocoderPart, emit)
-                            if (vocoderPart.length() < 5_000_000L)
-                                throw IllegalStateException("فایل Vocoder ناقص است")
-                            if (!vocoderPart.renameTo(localVocoder)) {
-                                vocoderPart.copyTo(localVocoder, overwrite = true)
-                                vocoderPart.delete()
-                            }
-                        }
-                    }
-                }
-
-                if (!voiceReady(id, tmp))
-                    throw IllegalStateException("اعتبارسنجی مدل ناموفق بود؛ مدل ONNX، tokens.txt یا Vocoder کامل نیست")
-                val acoustic = findOnnx(tmp) ?: throw IllegalStateException("فایل مدل ONNX پیدا نشد")
-                val flags = modelFlags(acoustic)
-                if ((flags and 1) == 0 || (isMatchaId(id) && (flags and 8) == 0))
-                    throw IllegalStateException("متادیتای مدل با موتور Sherpa-ONNX سازگار نیست")
-
-                if (ttsId == id) releaseEngine(id)
-                bak.deleteRecursively()
-                if (dst.exists() && !dst.renameTo(bak))
-                    throw IllegalStateException("پوشهٔ صدای قبلی قابل پشتیبان‌گیری نیست")
-                if (!tmp.renameTo(dst)) {
-                    if (bak.exists()) bak.renameTo(dst)
-                    throw IllegalStateException("انتقال مدل نصب‌شده ناموفق بود")
-                }
-                newInstallCommitted = true
-                flagCache.clear() // مسیر/اندازهٔ مدل ممکن است پس از جایگزینی عوض شده باشد.
+                if (findOnnx(dst) == null || !File(findRoot(dst), "tokens.txt").exists())
+                    throw IllegalStateException("فایل‌های مدل کامل نیست")
                 okMark(id).writeText("1")
-                bak.deleteRecursively()
                 part.delete()
-                vocoderPart.delete()
                 call.resolve()
             } catch (e: Throwable) {
-                tmp.deleteRecursively()
-                if (newInstallCommitted) {
-                    dst.deleteRecursively()
-                    if (bak.exists()) bak.renameTo(dst)
-                    okMark(id).delete()
-                }
-                // فایل مدل ناقصِ شبکه برای ادامه نگه داشته می‌شود؛ فایل کاملِ نامعتبر پاک می‌شود.
-                if (modelDownloadCompleted) part.delete()
-                // نصب قبلی عمداً دست‌نخورده باقی می‌ماند.
+                voiceDir(id).deleteRecursively()
+                if (netDone) part.delete()   // فایل کامل ولی خراب → دفعهٔ بعد از صفر؛ قطعی شبکه → فایل ناقص برای ادامه می‌ماند
                 call.reject("نصب ناموفق: ${e.message}")
             }
         }
-    }
-
-    private fun copyBundledVocoder(target: File): Boolean {
-        val candidates = listOf("voices/vocos-22khz-univ.onnx", "voices/matcha-vocoder.onnx")
-        for (asset in candidates) {
-            try {
-                context.assets.open(asset).use { input ->
-                    target.parentFile?.mkdirs()
-                    FileOutputStream(target).use { output -> input.copyTo(output) }
-                }
-                if (target.isFile && target.length() > 5_000_000L) return true
-                target.delete()
-            } catch (_: Throwable) { target.delete() }
-        }
-        return false
     }
 
     /** دانلود با ادامه از نقطهٔ قطع (Range) و تلاش مجدد خودکار؛ فایل ناقص در part می‌ماند */
@@ -1057,55 +984,19 @@ class PiperNativePlugin : Plugin() {
         }
     }
 
-    /** پوشهٔ حاوی tokens.txt؛ ساختار آرشیوهای رسمی Matcha و Piper می‌تواند یک یا چند سطح تو‌در‌تو داشته باشد. */
+    /** پوشه‌ای که tokens.txt در آن است (معمولاً dst/vits-piper-<id>/) */
     private fun findRoot(dir: File): File {
-        if (File(dir, "tokens.txt").isFile) return dir
-        return try {
-            dir.walkTopDown().maxDepth(4).firstOrNull { it.isDirectory && File(it, "tokens.txt").isFile } ?: dir
-        } catch (_: Throwable) { dir }
+        if (File(dir, "tokens.txt").exists()) return dir
+        dir.listFiles()?.filter { it.isDirectory }?.forEach { d -> if (File(d, "tokens.txt").exists()) return d }
+        return dir
     }
-
-    /** فقط مدل آکوستیک را برمی‌گرداند؛ فایل Vocoder هم ONNX است و نباید اشتباهاً به‌عنوان TTS model انتخاب شود. */
-    private fun findOnnx(dir: File): File? {
-        val r = findRoot(dir)
-        val files = r.listFiles()?.filter {
-            it.isFile && it.name.endsWith(".onnx", ignoreCase = true) &&
-                !it.name.contains("vocoder", ignoreCase = true) &&
-                !it.name.startsWith("vocos", ignoreCase = true) &&
-                !it.name.startsWith("hifigan", ignoreCase = true)
-        } ?: emptyList()
-        return files.firstOrNull { it.name == "model.onnx" }
-            ?: files.firstOrNull { it.name.contains("matcha", ignoreCase = true) }
-            ?: files.firstOrNull()
-    }
-
-    private fun isMatchaId(id: String): Boolean =
-        id == "matcha-tts-fa_en-musa" || id == "matcha-tts-fa_en-khadijah"
-
-    private fun matchaVocoder(dir: File): File? {
-        val candidates = listOf(
-            File(dir, "vocos-22khz-univ.onnx"),
-            File(findRoot(dir), "vocos-22khz-univ.onnx")
-        )
-        return candidates.firstOrNull { it.isFile && it.length() > 5_000_000L }
-    }
-
-    private fun voiceReady(id: String, dir: File): Boolean {
-        if (!dir.isDirectory) return false
-        val r = findRoot(dir)
-        val model = findOnnx(dir) ?: return false
-        if (model.length() < 5_000_000L || !File(r, "tokens.txt").isFile || File(r, "tokens.txt").length() < 100L)
-            return false
-        if (!isMatchaId(id)) return true
-        if (matchaVocoder(dir) == null) return false
-        val flags = modelFlags(model)
-        return (flags and 1) != 0 && (flags and 8) != 0
-    }
+    private fun findOnnx(dir: File): File? =
+        findRoot(dir).listFiles()?.firstOrNull { it.name.endsWith(".onnx") }
 
     // ---------- بررسی سازگاری مدل با sherpa-onnx (جلوگیری از بسته‌شدن ناگهانی برنامه) ----------
     // اگر مدل متادیتای sherpa را نداشته باشد یا espeak لازم باشد و نباشد، خود sherpa برنامه را با exit می‌بندد
     // و try/catch جلوی آن را نمی‌گیرد؛ پس قبل از ساخت موتور خودمان بررسی می‌کنیم.
-    private val flagCache = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val flagCache = HashMap<String, Int>()
 
     private fun indexOf(h: ByteArray, end: Int, p: ByteArray): Int {
         var i = 0; val last = end - p.size
@@ -1118,10 +1009,10 @@ class PiperNativePlugin : Plugin() {
         return -1
     }
 
-    /** بیت ۱: sample_rate  |  بیت ۲: characters  |  بیت ۴: piper/coqui  |  بیت ۸: matcha-tts */
+    /** بیت ۱: sample_rate  |  بیت ۲: characters  |  بیت ۴: piper یا coqui */
     private fun scanFlags(f: File, from: Long): Int {
-        val pats = listOf("sample_rate", "characters", "piper", "coqui", "matcha-tts").map { it.toByteArray(Charsets.ISO_8859_1) }
-        val bits = intArrayOf(1, 2, 4, 4, 8)
+        val pats = listOf("sample_rate", "characters", "piper", "coqui").map { it.toByteArray(Charsets.ISO_8859_1) }
+        val bits = intArrayOf(1, 2, 4, 4)
         var res = 0
         java.io.RandomAccessFile(f, "r").use { raf ->
             raf.seek(from)
@@ -1139,12 +1030,11 @@ class PiperNativePlugin : Plugin() {
         return res
     }
 
-    @Synchronized
     private fun modelFlags(onnx: File): Int {
         val key = onnx.absolutePath + "|" + onnx.length()
         flagCache[key]?.let { return it }
         val len = onnx.length()
-        val good = { x: Int -> (x and 1) != 0 && (x and 14) != 0 }
+        val good = { x: Int -> (x and 1) != 0 && (x and 6) != 0 }
         var f = scanFlags(onnx, maxOf(0L, len - 4_000_000L))   // متادیتا معمولاً انتهای فایل است
         if (!good(f) && len > 4_000_000L) f = scanFlags(onnx, 0L)
         flagCache[key] = f
@@ -1164,39 +1054,29 @@ class PiperNativePlugin : Plugin() {
         val r = findRoot(voiceDir(id))
         val onnx = findOnnx(voiceDir(id)) ?: throw IllegalStateException("مدل پیدا نشد؛ دوباره نصب کنید")
         val flags = modelFlags(onnx)
-        if ((flags and 1) == 0 || (flags and 14) == 0)
+        if ((flags and 1) == 0 || (flags and 6) == 0)
             throw IllegalStateException("این مدل برای sherpa-onnx آماده نشده (متادیتا ندارد)؛ مدل دیگری برای آن لازم است")
         val ownEspeak = File(r, "espeak-ng-data")
         val espeak: File? = if (ownEspeak.isDirectory) ownEspeak else sharedEspeak(id)
-        val matchaModel = isMatchaId(id) || (flags and 8) != 0
-        // Matcha فارسی هم مثل Piper به IPA نیاز دارد؛ آوانگاری بیرونی با espeak-ng/fa انجام می‌شود.
-        val needPhon = matchaModel || (flags and 2) == 0 || (flags and 4) != 0
+        // مدل‌های حرفی (characters) آوانگار نمی‌خواهند؛ بقیه (piper/coqui) متنشان باید قبل از sherpa آوانگاری شود (sherpa ≥ 2.0 خودش نمی‌کند)
+        val needPhon = (flags and 2) == 0 || (flags and 4) != 0
         if (needPhon) ensurePhonemizer(espeak)
-        val threads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4)
-        val modelConfig = if (matchaModel) {
-            val vocoder = matchaVocoder(voiceDir(id))
-                ?: throw IllegalStateException("Vocoder مدل Matcha نصب نیست؛ صدا را دوباره دانلود کنید")
-            val matcha = OfflineTtsMatchaModelConfig(
-                acousticModel = onnx.absolutePath,
-                vocoder = vocoder.absolutePath,
-                tokens = File(r, "tokens.txt").absolutePath,
-                // در Sherpa 2.x این فیلد deprecated است؛ ورودی از مسیر phonemeCodepoints داده می‌شود.
-                dataDir = "",
-                noiseScale = ns,
-                lengthScale = 1.0f,
-            )
-            OfflineTtsModelConfig(matcha = matcha, numThreads = threads, debug = false, provider = "cpu")
-        } else {
-            val vits = OfflineTtsVitsModelConfig(
-                model = onnx.absolutePath,
-                tokens = File(r, "tokens.txt").absolutePath,
-                // noiseScale/noiseScaleW: کمتر = یکنواخت‌تر و پایدارتر، بیشتر = پرحالت‌تر ولی ناپایدارتر
-                noiseScale = ns,
-                noiseScaleW = nw,
-            )
-            OfflineTtsModelConfig(vits = vits, numThreads = threads, debug = false, provider = "cpu")
-        }
-        val cfg = OfflineTtsConfig(model = modelConfig, maxNumSentences = 1)
+        val vits = OfflineTtsVitsModelConfig(
+            model = onnx.absolutePath,
+            tokens = File(r, "tokens.txt").absolutePath,
+            // noiseScale/noiseScaleW: کمتر = یکنواخت‌تر و پایدارتر، بیشتر = پرحالت‌تر ولی ناپایدارتر
+            noiseScale = ns,
+            noiseScaleW = nw,
+        )
+        val cfg = OfflineTtsConfig(
+            model = OfflineTtsModelConfig(
+                vits = vits,
+                numThreads = Runtime.getRuntime().availableProcessors().coerceIn(2, 4),
+                debug = false,
+                provider = "cpu",
+            ),
+            maxNumSentences = 1,
+        )
         // assetManager = null → مدل از مسیر فایل خوانده می‌شود
         val t = OfflineTts(assetManager = null, config = cfg)
         tts = t; ttsId = id; ttsKey = key; sampleRate = t.sampleRate()
