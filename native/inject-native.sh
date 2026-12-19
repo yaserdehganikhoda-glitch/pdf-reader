@@ -134,27 +134,60 @@ else
 fi
 
 # 3b) صداهای فارسی: به‌طور پیش‌فرض داخل APK نیستند و بعد از نصب از داخل برنامه دانلود می‌شوند.
-# برای همراه‌کردن (اختیاری): VOICES="fa_IR-gyro-medium ..." bash native/inject-native.sh
+# برای همراه‌کردن (اختیاری): VOICES="fa_IR-gyro-medium matcha-tts-fa_en-musa" bash native/inject-native.sh
 VOICES="${VOICES:-}"
 VBASE="https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
+VOCODER_BASE="https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models"
 VDIR=android/app/src/main/assets/voices
 if [ -n "$VOICES" ]; then
-mkdir -p "$VDIR"
-GOT=0
-for V in $VOICES; do
-  F="vits-piper-$V.tar.bz2"; OKV=0; P=""
-  for try in 1 2; do
-    if P="$(dl "$VBASE/$F" "$F")" && tar tjf "$P" > "/tmp/$F.lst" 2>/dev/null \
-       && grep -q "tokens.txt" "/tmp/$F.lst" && grep -q "\.onnx" "/tmp/$F.lst"; then OKV=1; break; fi
-    rm -f "$CACHE/$F"
+  mkdir -p "$VDIR"
+  GOT=0
+  NEED_MATCHA=0
+  for V in $VOICES; do
+    if [[ "$V" == matcha-tts-fa_en-musa || "$V" == matcha-tts-fa_en-khadijah ]]; then
+      NEED_MATCHA=1
+      F="$V.tar.bz2"; OKV=0; P=""
+      for try in 1 2; do
+        if P="$(dl "$VBASE/$F" "$F")" && tar tjf "$P" > "/tmp/$F.lst" 2>/dev/null \
+           && grep -Eq '(^|/)tokens\.txt$' "/tmp/$F.lst" \
+           && grep -Eq '(^|/)model\.onnx$' "/tmp/$F.lst"; then OKV=1; break; fi
+        rm -f "$CACHE/$F"
+      done
+      if [ "$OKV" = 1 ]; then
+        cp "$P" "$VDIR/$V.tar.bz2"
+        GOT=$((GOT+1)); echo "Matcha acoustic model ok: $V"
+      else
+        echo "WARN: آرشیو رسمی Matcha دانلود یا اعتبارسنجی نشد: $V"
+      fi
+    else
+      F="vits-piper-$V.tar.bz2"; OKV=0; P=""
+      for try in 1 2; do
+        if P="$(dl "$VBASE/$F" "$F")" && tar tjf "$P" > "/tmp/$F.lst" 2>/dev/null \
+           && grep -Eq '(^|/)tokens\.txt$' "/tmp/$F.lst" && grep -Eq '\.onnx$' "/tmp/$F.lst"; then OKV=1; break; fi
+        rm -f "$CACHE/$F"
+      done
+      if [ "$OKV" = 1 ]; then
+        cp "$P" "$VDIR/$V.tar.bz2"; GOT=$((GOT+1)); echo "voice ok: $V"
+      else
+        echo "WARN: صدا دانلود/تأیید نشد: $V"
+      fi
+    fi
   done
-  if [ "$OKV" = 1 ]; then
-    cp "$P" "$VDIR/$V.tar.bz2"; GOT=$((GOT+1)); echo "voice ok: $V"
-  else
-    echo "WARN: صدا دانلود/تأیید نشد: $V"
+  if [ "$NEED_MATCHA" = 1 ]; then
+    VF="$VDIR/vocos-22khz-univ.onnx"
+    if [ ! -s "$VF" ]; then
+      VP="$(dl "$VOCODER_BASE/vocos-22khz-univ.onnx" "vocos-22khz-univ.onnx")" || VP=""
+      if [ -n "$VP" ] && [ -s "$VP" ] && [ "$(stat -c%s "$VP")" -gt 5000000 ]; then
+        cp "$VP" "$VF"
+      else
+        rm -f "$VF"
+        echo "ERROR: Vocoder مشترک Matcha دریافت/اعتبارسنجی نشد" >&2
+        exit 1
+      fi
+    fi
+    [ -s "$VF" ] && [ "$(stat -c%s "$VF")" -gt 5000000 ] || { echo "ERROR: Vocoder Matcha ناقص است" >&2; exit 1; }
   fi
-done
-[ "$GOT" -ge 1 ] || { echo "هیچ صدایی داخل APK قرار نگرفت"; exit 1; }
+  [ "$GOT" -ge 1 ] || { echo "هیچ صدایی داخل APK قرار نگرفت"; exit 1; }
 else
   echo "voices: داخل APK گذاشته نشد (دانلود بعد از نصب)"
 fi
