@@ -1481,6 +1481,16 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 .lib-i.ld .lib-open{border-color:var(--accent);animation:libLd 1.1s ease-in-out infinite}
 :root[data-fx="perf"] .lib-i.ld .lib-open,:root[data-fx="flat"] .lib-i.ld .lib-open{animation:none;box-shadow:inset 0 0 0 2px var(--accent)}
 @media (prefers-reduced-motion:reduce){.lib-i.ld .lib-open{animation:none;box-shadow:inset 0 0 0 2px var(--accent)}}
+#odGr{display:grid;gap:6px}
+.odgr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 8px;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.odpv{grid-column:1/-1;font-size:.76rem;line-height:1.8;color:var(--muted);overflow-wrap:anywhere}
+.odpv del{color:#e5484d}
+.odpv ins{color:var(--accent);text-decoration:none;font-weight:700}
+.odgr.done{opacity:.6}
+.odgt{min-width:0;overflow-wrap:anywhere;font-size:.9rem}
+.odgt .x{color:#e5484d}
+.odgt .r{color:var(--accent)}
+.odgt small{color:var(--muted);font-size:.72rem}
 </style>
 </head>
 <body data-apptab="read">
@@ -1545,7 +1555,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
             </div>
             <div class="tpanel" id="tpanel-text" role="tabpanel" aria-labelledby="ttab-text" data-tp="text">
 <p class="tlbl">تنظیمات متن</p>
-<div class="cfgrow c2"><button type="button" class="tile t-a" data-go="text" data-only="#txtbox,#fixbox" data-title="صفحه‌ها و گزارش گفتار" data-sub="بازهٔ خواندن و تصحیح"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span><span class="tx"><b>صفحه‌ها و گزارش گفتار</b><small>بازهٔ خواندن و تصحیح</small></span></button><button type="button" class="tile t-a" data-go="text" data-only="#dictBox" data-title="واژه‌نامهٔ تلفظ" data-sub="افزودن، جست‌وجو و ویرایش"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/></svg></span><span class="tx"><b>واژه‌نامهٔ تلفظ</b><small>افزودن، جست‌وجو و ویرایش</small></span></button><button type="button" class="tile t-b" data-go="text" data-only="#ocrBox,#offbox,#ocrFxBox" data-title="OCR و آفلاین" data-sub="خواندن تصویر و فایل‌ها"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg></span><span class="tx"><b>OCR و آفلاین</b><small>خواندن تصویر و فایل‌ها</small></span></button><button type="button" class="tile t-a" data-go="text" data-only="#lgBox" data-title="دفتر اصلاحات صفحه" data-sub="متن اصلی ← خروجی، گزارش"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><span class="tx"><b>دفتر اصلاحات صفحه</b><small>متن اصلی ← خروجی، گزارش</small></span></button><button type="button" class="tile t-b" data-click="#manBtn"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></span><span class="tx"><b>اسکن دستی</b><small>ناحیه یا کل صفحه</small></span></button><button type="button" class="tile t-a" data-go="text" data-only="#audBox" data-title="مقایسه با نسخهٔ اصلی" data-sub="اشکالات املایی و ثبت"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h3M13 16l2 2 3-3"/></svg></span><span class="tx"><b>مقایسه با نسخهٔ اصلی</b><small>اشکالات املایی و ثبت</small></span></button></div>
+<div class="cfgrow c2"><button type="button" class="tile t-a" data-go="text" data-only="#txtbox,#fixbox" data-title="صفحه‌ها و گزارش گفتار" data-sub="بازهٔ خواندن و تصحیح"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span><span class="tx"><b>صفحه‌ها و گزارش گفتار</b><small>بازهٔ خواندن و تصحیح</small></span></button><button type="button" class="tile t-a" data-go="text" data-only="#dictBox" data-title="واژه‌نامهٔ تلفظ" data-sub="افزودن، جست‌وجو و ویرایش"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h10a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h10"/></svg></span><span class="tx"><b>واژه‌نامهٔ تلفظ</b><small>افزودن، جست‌وجو و ویرایش</small></span></button><button type="button" class="tile t-b" data-go="text" data-only="#ocrBox,#offbox,#ocrFxBox" data-title="OCR و آفلاین" data-sub="خواندن تصویر و فایل‌ها"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg></span><span class="tx"><b>OCR و آفلاین</b><small>خواندن تصویر و فایل‌ها</small></span></button><button type="button" class="tile t-a" data-go="text" data-only="#lgBox" data-title="دفتر اصلاحات صفحه" data-sub="متن اصلی ← خروجی، گزارش"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg></span><span class="tx"><b>دفتر اصلاحات صفحه</b><small>متن اصلی ← خروجی، گزارش</small></span></button><button type="button" class="tile t-a" data-go="text" data-only="#odBox" data-title="تطبیق با نسخهٔ اصلی" data-sub="ثبت اشکالات املایی استخراج"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 12l2 2 4-4"/></svg></span><span class="tx"><b>تطبیق با نسخهٔ اصلی</b><small>ثبت اشکالات املایی استخراج</small></span></button><button type="button" class="tile t-b" data-click="#manBtn"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></span><span class="tx"><b>اسکن دستی</b><small>ناحیه یا کل صفحه</small></span></button></div>
             </div>
             <div class="tpanel" id="tpanel-view" role="tabpanel" aria-labelledby="ttab-view" data-tp="view">
 <p class="tlbl">تنظیمات نمایش</p>
@@ -2053,28 +2063,19 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
           <p class="hint">هر تغییر با مرحله‌اش ثبت می‌شود: «خودکار» = قطعی/یکنواخت‌سازی، «پیشنهادی» = حدس واژگانی یا حذف واژه، «پرخطر» = تغییر ارقام یا بازنویسی نامشابه. «متن اصلی صفحه» ورودی زنجیرهٔ اصلاح (پس از ترتیب‌دهی و حذف سرصفحه) است. این بخش هیچ متنی را تغییر نمی‌دهد.</p>
         </div>
       </details>
-
-      <details class="acc" id="audBox">
-        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h3M13 16l2 2 3-3"/></svg></i><span class="stt"><b>مقایسه با نسخهٔ اصلی PDF</b><small>شناسایی و ثبت اشکالات املایی؛ فقط گزارش</small></span></summary>
+      <details class="acc" id="odBox">
+        <summary><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 12l2 2 4-4"/></svg></i><span class="stt"><b>تطبیق با نسخهٔ اصلی PDF</b><small>گزارش و اصلاح خطای املایی استخراج</small></span></summary>
         <div class="in">
-          <div class="field"><label for="audCand"><span>متن استخراج‌شده</span></label>
-            <select id="audCand"><option value="fin" selected>متن نهایی برنامه (آنچه خوانده می‌شود)</option><option value="ocr">خروجی خام OCR</option></select></div>
-          <div class="field"><label for="audRng"><span>صفحه‌ها</span></label>
-            <select id="audRng"><option value="cur" selected>صفحهٔ جاری</option><option value="all">همهٔ صفحه‌ها</option><option value="range">بازهٔ دلخواه</option></select></div>
-          <div class="two" id="audRg2" hidden>
-            <div class="field"><label for="audFrom"><span>از صفحهٔ</span></label><input type="number" id="audFrom" min="1" inputmode="numeric" placeholder="ابتدا"></div>
-            <div class="field"><label for="audTo"><span>تا صفحهٔ</span></label><input type="number" id="audTo" min="1" inputmode="numeric" placeholder="انتها"></div>
+          <input type="text" id="odPg" inputmode="numeric" autocomplete="off" placeholder="صفحه‌ها: ۵ یا ۱۲-۲۰ یا ۳،۷،۱۰-۱۲ (خالی = همهٔ سند)" aria-label="صفحه‌های مقایسه">
+          <div class="btnrow"><button class="btn" id="odAuto" type="button">بررسی خودکار و گزارش خطای املایی</button></div>
+          <p class="hint" id="odMsg" aria-live="polite"></p>
+          <div id="odFix" hidden>
+            <p class="hint">با اصلاح هر مورد، همهٔ نمونه‌های یکسان یا مشابهِ آن (در کل سند یا صفحه‌های گزارش) اصلاح می‌شود.</p>
+            <div class="btnrow"><button class="btn" id="odFixAll" type="button">اصلاح همهٔ موارد</button><button class="btn" id="odUndo" type="button" hidden>بازگردانی</button></div>
+            <div id="odGr"></div>
           </div>
-          <div class="btnrow">
-            <button class="btn sm primary" id="audGo" type="button">مقایسه و ثبت</button>
-            <button class="btn sm" id="audShow" type="button">نمایش آخرین ثبت</button>
-            <button class="btn sm" id="audCopy" type="button">کپی</button>
-            <button class="btn sm" id="audSave" type="button">ذخیرهٔ فایل</button>
-            <button class="btn sm" id="audClr" type="button">پاک‌کردن ثبت</button>
-          </div>
-          <p class="hint" id="audSt" aria-live="polite"></p>
-          <textarea id="audOut" readonly rows="12" dir="auto" style="width:100%;margin-top:6px;font:11px/1.7 monospace;unicode-bidi:plaintext" aria-label="گزارش اشکالات املایی"></textarea>
-          <p class="hint">هر صفحه با «نسخهٔ اصلی» سنجیده می‌شود: اگر متن درست آن صفحه را در کادر «مرجع چندصفحه‌ای» (بخش پیشرفته، قالب «--- 12 ---») گذاشته باشید همان مرجع است، وگرنه لایهٔ متنی سالم PDF. صفحه‌های اسکنی بدون هیچ‌کدام رد می‌شوند. دو متن واژه‌به‌واژه ترازبندی می‌شوند و هر اشکال با نوعش (نقطه/هم‌شکل، حرف اشتباه یا افتاده/اضافه، رقم، واژهٔ چسبیده یا جداشده، واژهٔ افتاده یا اضافه)، شمارهٔ واژه و جایگزینی حرف‌ها ثبت می‌شود. نقطه‌گذاری، اعراب، کشیده و ي/ك نادیده‌اند؛ نیم‌فاصله/فاصله، سرصفحه/پاصفحه و ناحیه‌های بزرگِ ناهمخوان جدا گزارش می‌شوند و جزو شمارش نیستند. «✓قطعی» یعنی واژهٔ مرجع در فرهنگ‌واژه هست و واژهٔ متن نیست؛ «⚠مرجع‌مشکوک» برعکس. هیچ متنی تغییر نمی‌کند و نتیجه برای همین سند ذخیره می‌شود.</p>
+          <div class="btnrow" id="odLrn" hidden><span class="hint" id="odLrnT"></span><button class="btn sm" id="odLrnClr" type="button">پاک‌کردن</button></div>
+          <textarea id="odRep" readonly rows="14" dir="auto" hidden style="width:100%;font:11px/1.7 monospace;unicode-bidi:plaintext" aria-label="گزارش خطای املایی"></textarea>
         </div>
       </details>
 </div>
@@ -7564,7 +7565,7 @@ if (KB) { o = await kbRun(T, B, plane, TW, th, tws, ord, i); tkn('recInfer', tr1
           }
           var rt0 = img && img.rt; img = null;
           if (rr.ep) ocrEp = rr.ep; ocrPerfAdd(rr, rt0, pn, rwait); wAdd(rr.tm && rr.tm.sumTW); ln.nd = (ln.nd | 0) + 1;
-          if (ocrRe) delete ocrRe[pn]; pages[pn] = rr.page || ''; if (pages[pn]) newP[pn] = 1; ocrMeta[pn] = { w: pages[pn] ? 'ok' : (rr.why && rr.why !== 'ok' ? rr.why : 'filtered'), v: ocrVer(), q: rr.q || 0, ld: rr.ld || 0, dl: rr.dl || null, ed: rr.ed || null }; if (rr.ld) lowN += rr.ld; ln.cur = 0; if (rr.geo && rr.geo.L && rr.geo.L.length) geo[pn] = rr.geo; else delete geo[pn]; delete inflight[pn]; done++; donT.push(Date.now()); if (donT.length > 40) donT.shift(); ocrDirty = true; ocrDirtyC[pn] = 1;
+          if (ocrRe) delete ocrRe[pn]; pages[pn] = (typeof odLearnApply === 'function' ? odLearnApply(rr.page || '') : (rr.page || '')); if (pages[pn]) newP[pn] = 1; ocrMeta[pn] = { w: pages[pn] ? 'ok' : (rr.why && rr.why !== 'ok' ? rr.why : 'filtered'), v: ocrVer(), q: rr.q || 0, ld: rr.ld || 0, dl: rr.dl || null, ed: rr.ed || null }; if (rr.ld) lowN += rr.ld; ln.cur = 0; if (rr.geo && rr.geo.L && rr.geo.L.length) geo[pn] = rr.geo; else delete geo[pn]; delete inflight[pn]; done++; donT.push(Date.now()); if (donT.length > 40) donT.shift(); ocrDirty = true; ocrDirtyC[pn] = 1;
           if (done % 3 === 0 && Date.now() - lastSv > Math.min(20000, Object.keys(pages).length * 20)) ocrFlush();   /* کتاب بزرگ: فاصلهٔ ذخیره بلندتر (جلوگیری از O(n²))؛ پنهان‌شدن برنامه فوراً ذخیره می‌کند */
           if (!playing && !ocrStop && doc === pdfDoc && !document.hidden && (done === 1 || (done % 6 === 0 && Date.now() - lastProc > Math.min(60000, 5000 + done * 200)))) { lastProc = Date.now(); process(true, null, true); ocrInfo(); }   /* هر ۶ صفحه و حداقل ۵ثانیه یک‌بار، هرگز در پس‌زمینه؛ نسخهٔ کامل فقط در پایان OCR یا تغییر گزینه (T-02) */
           ocrPerfK('post', performance.now() - ln.te);
@@ -9993,7 +9994,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r223 · 2026-12-20 · spell-v3 · sfx-v1 · aud-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1', npBuild = '';
+  var APP_BUILD = 'html-r227 · 2026-12-20 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13433,6 +13434,428 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#lgGo').onclick = function(){ lgRun(false); };
   $('#lgOrig').onclick = function(){ lgRun(true); };
   $('#lgCopy').onclick = function(){ var t = $('#lgOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { navigator.clipboard.writeText(t.value).catch(fb); } catch (e) { fb(); } };
+  /* ===== r225: تطبیق با نسخهٔ اصلی PDF (od) — یک کادر صفحه‌ها و یک دکمه؛ مرجع هر صفحه خودکار (لایهٔ متنی سالم ← قرائت مستقل OCR از تصویر چاپی)؛ خروجی = گزارش خطای املایی ===== */
+  var OD_TY = { sub: 'حرف اشتباه', del: 'حرف افتاده', ins: 'حرف اضافه', swp: 'جابه‌جایی حرف', mix: 'چند حرف ناهمخوان', num: 'عدد', sp: 'فاصله / چسبیدگی', miss: 'واژهٔ افتاده', ext: 'واژهٔ اضافه', blk: 'واژه(های) ناهمخوان', ort: 'نگارش (نیم‌فاصله، ي/ك)' };
+  var OD_SURE = { sub: 1, del: 1, ins: 1, swp: 1, mix: 1, sp: 1 };   /* انواعی که بررسی فرهنگ‌واژه (lx) برایشان معنا دارد */
+  var OD_MAXPG = 300;                                                /* سقف ثبت در هر صفحه؛ بیشتر از آن یعنی ترازبندی بی‌معناست (ترتیب/ستون متفاوت) */
+  var od = { key: '', items: [], pages: {}, groups: [], pl: '', bak: null, busy: false, stop: false, noLearn: false, lrn: null };
+  function odPers(s){ return String(s == null ? '' : s).replace(/[\u064A\u0649]/g, '\u06CC').replace(/\u0643/g, '\u06A9'); }
+  function odSt(t){ var e = $('#odMsg'); if (e) e.textContent = t || ''; }
+  function odKey(w){ return cerNorm(w).replace(/ /g, ''); }
+  function odSim(a, b){ var m = Math.max(a.length, b.length); return m ? 1 - cerDist(a, b) / m : 1; }
+  function odToks(text){                                             /* واژه‌ها با جای دقیق در متن (بدون علائم کنار واژه)؛ کلید = شکل یکسان‌شدهٔ cerNorm */
+    var t = String(text == null ? '' : text).replace(/[\u001e\u001f]/g, ' '), out = [], re = /\S+/g, m, raw, a, b, w, k;
+    while ((m = re.exec(t))) {
+      raw = m[0]; a = raw.match(/^[^\p{L}\p{N}\p{M}]*/u)[0].length;
+      if (a >= raw.length) continue;
+      b = raw.length - raw.match(/[^\p{L}\p{N}\p{M}]*$/u)[0].length;
+      w = raw.slice(a, b); k = odKey(w);
+      if (k) out.push({ w: w, k: k, s: m.index + a, e: m.index + b });
+    }
+    return out;
+  }
+  function odOrt(rw, hw){                                            /* کلیدها برابرند؛ فقط نیم‌فاصله یا ي/ك عربی فرق دارد */
+    var z1 = (rw.match(/\u200C/g) || []).length, z2 = (hw.match(/\u200C/g) || []).length;
+    if (z1 !== z2) return z1 > z2 ? 'نیم‌فاصله افتاده' : 'نیم‌فاصلهٔ اضافه';
+    if (/[\u064A\u0643\u0649]/.test(hw) && !/[\u064A\u0643\u0649]/.test(rw)) return 'ي/ك عربی';
+    return '';
+  }
+  function odPair(r, h){                                             /* دو واژهٔ ناهمخوان ← نوع خطای حرفی */
+    var rc = Array.from(r.k), hc = Array.from(h.k), ops = cerAlign(rc, hc), ch = [], i, a, ty, lab = '';
+    for (i = 0; i < ops.length; i++) if (ops[i][0] !== 'm') ch.push(ops[i]);
+    if (/[\u06F0-\u06F9]/.test(r.k + h.k)) return { ty: 'num', lab: '', d: ch.length };
+    if (ch.length === 1) {
+      a = ch[0];
+      if (a[0] === 's') { ty = 'sub'; lab = rc[a[1]] + '→' + hc[a[2]]; }
+      else if (a[0] === 'd') { ty = 'del'; lab = '−' + rc[a[1]]; }
+      else { ty = 'ins'; lab = '+' + hc[a[2]]; }
+    } else if (ch.length === 2 && ch[0][0] === 's' && ch[1][0] === 's' && ch[1][1] === ch[0][1] + 1 && ch[1][2] === ch[0][2] + 1 && rc[ch[0][1]] === hc[ch[1][2]] && rc[ch[1][1]] === hc[ch[0][2]]) { ty = 'swp'; lab = rc[ch[0][1]] + rc[ch[1][1]] + '↔' + hc[ch[0][2]] + hc[ch[1][2]]; }
+    else { ty = 'mix'; lab = nf.format(ch.length) + ' حرف'; }
+    return { ty: ty, lab: lab, d: ch.length };
+  }
+  function odKnown(w){ try { return !!ocrSpell.known(normCh(w)); } catch (e) { return null; } }
+  function odLex(rt, ht, ty){                                        /* u: واژهٔ استخراجی ناشناخته و واژهٔ اصلی شناخته (اشکال قطعی‌تر) · k: هر دو شناخته (جایگزینی واژهٔ معتبر) · r: مرجع مشکوک · x: نامعلوم */
+    var a, b;
+    if (ty === 'sp') {
+      if (rt.length === 1 && ht.length > 1) { a = odKnown(rt[0].w); if (a === null) return ''; return a && !ht.every(function(x){ return odKnown(x.w); }) ? 'u' : 'x'; }
+      if (ht.length === 1 && rt.length > 1) { a = odKnown(ht[0].w); if (a === null) return ''; return !a && rt.every(function(x){ return odKnown(x.w); }) ? 'u' : 'x'; }
+      return 'x';
+    }
+    if (rt.length !== 1 || ht.length !== 1 || !OD_SURE[ty]) return '';
+    a = odKnown(rt[0].w); b = odKnown(ht[0].w);
+    if (a === null || b === null) return '';
+    return a && !b ? 'u' : a && b ? 'k' : !a && b ? 'r' : 'x';
+  }
+  function odCtx(H, ext, a, b){                                      /* [پیش، خود واژه‌ها، پس] از متن استخراجی */
+    var c = Math.max(a, b), s0 = Math.max(0, a - 5), e0 = Math.min(H.length, c + 5);
+    return [a > s0 ? ext.slice(H[s0].s, H[a - 1].e).replace(/\s+/g, ' ') : '', b > a ? ext.slice(H[a].s, H[b - 1].e).replace(/\s+/g, ' ') : '', e0 > c ? ext.slice(H[c].s, H[e0 - 1].e).replace(/\s+/g, ' ') : ''];
+  }
+  function odEdge(a, b, cnt, tot){ return cnt >= 2 && cnt <= 8 && (a < 4 || b >= tot - 4); }   /* سرصفحه/پاصفحه: گروه کوتاهِ ۲ تا ۸ واژه‌ای در آغاز/پایان صفحه؛ یک واژهٔ تنها یا ناحیهٔ بزرگ اشکال عادی است */
+  function odIsNum(t){ return /^[\u06F0-\u06F9]+$/.test(t.k); }
+  function odRefine(rt, ht){                                         /* ناحیهٔ درهم (مثلاً چسبیدگی + غلط حرفی کنار هم): ترازبندی واژه‌ای با هزینهٔ شباهت؛ گام‌ها: [تعداد واژهٔ اصل، تعداد واژهٔ استخراجی] */
+    var n = rt.length, m = ht.length, D = [], B = [], i, j, k, v, c, st = [], rk = rt.map(function(x){ return x.k; }), hk = ht.map(function(x){ return x.k; });
+    function relax(i2, j2, c, mv){ if (c < D[i2][j2] - 1e-9) { D[i2][j2] = c; B[i2][j2] = mv; } }
+    for (i = 0; i <= n; i++) { D.push(new Array(m + 1).fill(Infinity)); B.push(new Array(m + 1)); }
+    D[0][0] = 0;
+    for (i = 0; i <= n; i++) for (j = 0; j <= m; j++) {
+      v = D[i][j]; if (v === Infinity) continue;
+      if (i < n && j < m) relax(i + 1, j + 1, v + 1 - odSim(rk[i], hk[j]), [1, 1]);
+      for (k = 2; k <= 3; k++) {
+        if (i + k <= n && j < m) { c = odSim(rk.slice(i, i + k).join(''), hk[j]); if (c >= 0.6) relax(i + k, j + 1, v + 1 - c + 0.08 * (k - 1), [k, 1]); }
+        if (i < n && j + k <= m) { c = odSim(rk[i], hk.slice(j, j + k).join('')); if (c >= 0.6) relax(i + 1, j + k, v + 1 - c + 0.08 * (k - 1), [1, k]); }
+      }
+      if (i < n) relax(i + 1, j, v + 1, [1, 0]);
+      if (j < m) relax(i, j + 1, v + 1, [0, 1]);
+    }
+    i = n; j = m;
+    while (i > 0 || j > 0) { k = B[i][j]; st.push(k); i -= k[0]; j -= k[1]; }
+    return st.reverse();
+  }
+  function odRegion(R, H, Rg, Hg, nxt, ext, out){
+    var rt = Rg.map(function(x){ return R[x]; }), ht = Hg.map(function(x){ return H[x]; }), rj = rt.map(function(x){ return x.k; }).join(''), hj = ht.map(function(x){ return x.k; }).join(''),
+        rs = rt.map(function(x){ return x.w; }).join(' '), hs = ht.map(function(x){ return x.w; }).join(' '), a = Hg.length ? Hg[0] : nxt, b = Hg.length ? Hg[Hg.length - 1] + 1 : nxt,
+        endPos = ext.replace(/\s+$/, '').length, s = ht.length ? ht[0].s : (nxt < H.length ? H[nxt].s : endPos), e = ht.length ? ht[ht.length - 1].e : s,
+        ed = 0, i, ok, pr, ctx = odCtx(H, ext, a, b), err = 0, steps, ri, hi, g, st, r2, h2, rs2, hs2, gi, hx2, last, grp;
+    function put(ty, lab, r3, h3, s2, e2, c2, x){ var it = { ty: ty, lab: lab || '', r: r3, h: h3, s: s2, e: e2, c: c2 }; if (h3 !== ext.slice(s2, e2)) it.hx = ext.slice(s2, e2); for (var k in x) it[k] = x[k]; out.push(it); }
+    function missAt(ra, rb, hl){                                     /* واژه‌های افتادهٔ Rg[ra..rb) پیش از واژهٔ محلی hl */
+      var rr = Rg.slice(ra, rb).map(function(x){ return R[x]; }), gx = hl < Hg.length ? Hg[hl] : nxt, p2 = gx < H.length ? H[gx].s : endPos, edg = odEdge(Rg[ra], Rg[rb - 1], rr.length, R.length) || rr.every(odIsNum) ? 1 : 0;
+      put('miss', '', rr.map(function(x){ return x.w; }).join(' '), '', p2, p2, odCtx(H, ext, gx, gx), { nx: gx < H.length ? H[gx].w : '', pv: gx > 0 ? H[gx - 1].w : '', ed: edg });
+      return edg ? 0 : rr.length;
+    }
+    function extAt(ha, hb){                                          /* واژه‌های اضافهٔ Hg[ha..hb) */
+      var hh = Hg.slice(ha, hb).map(function(x){ return H[x]; }), edg = odEdge(Hg[ha], Hg[hb - 1], hh.length, H.length) || hh.every(odIsNum) ? 1 : 0;
+      put('ext', '', '', hh.map(function(x){ return x.w; }).join(' '), hh[0].s, hh[hh.length - 1].e, odCtx(H, ext, Hg[ha], Hg[hb - 1] + 1), { ed: edg });
+      return edg ? 0 : hh.length;
+    }
+    if (!ht.length) return missAt(0, rt.length, 0);                  /* واژه(های) افتاده */
+    if (!rt.length) return extAt(0, ht.length);                      /* واژهٔ اضافه */
+    if (rj === hj) {                                                 /* همان حرف‌ها با تقسیم متفاوت */
+      put('sp', rt.length > ht.length ? 'واژه‌ها چسبیده‌اند' : 'واژه جدا افتاده', rs, hs, s, e, ctx, { lx: odLex(rt, ht, 'sp') });
+      return Math.max(rt.length, ht.length);
+    }
+    if (rt.length === ht.length) {                                   /* جفت‌به‌جفت اگر هر جفت به‌هم شبیه باشد */
+      ok = true; for (i = 0; i < rt.length; i++) if (odSim(rt[i].k, ht[i].k) < 0.34) { ok = false; break; }
+      if (ok) {
+        for (i = 0; i < rt.length; i++) { pr = odPair(rt[i], ht[i]); put(pr.ty, pr.lab, rt[i].w, ht[i].w, ht[i].s, ht[i].e, odCtx(H, ext, Hg[i], Hg[i] + 1), { d: pr.d, lx: odLex([rt[i]], [ht[i]], pr.ty) }); }
+        return rt.length;
+      }
+    }
+    if (rt.length > 40 || ht.length > 40) { put('blk', '', rs, hs, s, e, ctx, { d: cerDist(rj, hj) }); return Math.max(rt.length, ht.length); }
+    steps = odRefine(rt, ht); ri = 0; hi = 0; grp = null;
+    for (gi = 0; gi < steps.length; gi++) {                          /* گام‌های متوالیِ افتاده/اضافه یک مورد می‌شوند */
+      g = steps[gi];
+      if (g[1] === 0) { if (grp && grp.k === 'm') grp.n++; else { grp = { k: 'm', ra: ri, hl: hi, n: 1 }; } if (gi + 1 >= steps.length || steps[gi + 1][1] !== 0) { err += missAt(grp.ra, grp.ra + grp.n, grp.hl); grp = null; } ri += g[0]; continue; }
+      if (g[0] === 0) { if (grp && grp.k === 'e') grp.n++; else { grp = { k: 'e', ha: hi, n: 1 }; } if (gi + 1 >= steps.length || steps[gi + 1][0] !== 0) { err += extAt(grp.ha, grp.ha + grp.n); grp = null; } hi += g[1]; continue; }
+      r2 = rt.slice(ri, ri + g[0]); h2 = ht.slice(hi, hi + g[1]); ri += g[0]; hi += g[1];
+      rs2 = r2.map(function(x){ return x.w; }).join(' '); hs2 = h2.map(function(x){ return x.w; }).join(' ');
+      if (r2.map(function(x){ return x.k; }).join('') === h2.map(function(x){ return x.k; }).join('')) {
+        if (g[0] === 1 && g[1] === 1) continue;                      /* برابرند (فقط شکل نگارش)؛ جزو اشکال نیست */
+        put('sp', r2.length > h2.length ? 'واژه‌ها چسبیده‌اند' : 'واژه جدا افتاده', rs2, hs2, h2[0].s, h2[h2.length - 1].e, odCtx(H, ext, Hg[hi - g[1]], Hg[hi - 1] + 1), { lx: odLex(r2, h2, 'sp') }); err += Math.max(r2.length, h2.length);
+      } else if (g[0] === 1 && g[1] === 1 && odSim(r2[0].k, h2[0].k) >= 0.34) {
+        pr = odPair(r2[0], h2[0]); put(pr.ty, pr.lab, rs2, hs2, h2[0].s, h2[0].e, odCtx(H, ext, Hg[hi - 1], Hg[hi - 1] + 1), { d: pr.d, lx: odLex(r2, h2, pr.ty) }); err += 1;
+      } else {
+        put('blk', '', rs2, hs2, h2[0].s, h2[h2.length - 1].e, odCtx(H, ext, Hg[hi - g[1]], Hg[hi - 1] + 1), { d: cerDist(r2.map(function(x){ return x.k; }).join(''), h2.map(function(x){ return x.k; }).join('')) }); err += Math.max(r2.length, h2.length);
+      }
+    }
+    return err;
+  }
+  function odDiff(ext, ref){                                         /* خروجی: { n: واژهٔ مرجع, e: واژهٔ ناهمخوان (بدون سرصفحه/پاصفحه), it: اشکال‌ها } */
+    var H = odToks(ext), R = odToks(ref), rk = R.map(function(x){ return x.k; }), hk = H.map(function(x){ return x.k; }), ops, out = [], i = 0, j, o, Rg, Hg, nxt, errW = 0, lab;
+    if (!R.length) return { n: 0, e: 0, it: [], big: false };
+    if ((rk.length + 1) * (hk.length + 1) > 6e6) return { n: R.length, e: 0, it: [], big: true };
+    ops = cerAlign(rk, hk);
+    while (i < ops.length) {
+      o = ops[i];
+      if (o[0] === 'm') { lab = odOrt(R[o[1]].w, H[o[2]].w); if (lab) out.push({ ty: 'ort', lab: lab, r: R[o[1]].w, h: H[o[2]].w, s: H[o[2]].s, e: H[o[2]].e, c: odCtx(H, ext, o[2], o[2] + 1) }); i++; continue; }
+      Rg = []; Hg = [];
+      for (j = i; j < ops.length && ops[j][0] !== 'm'; j++) { o = ops[j]; if (o[0] !== 'i') Rg.push(o[1]); if (o[0] !== 'd') Hg.push(o[2]); }
+      nxt = j < ops.length ? ops[j][2] : H.length;
+      errW += odRegion(R, H, Rg, Hg, nxt, ext, out);
+      i = j;
+    }
+    return { n: R.length, e: errW, it: out, big: false };
+  }
+  /* ---- صفحه‌ها، مرجع، ذخیرهٔ گزارش ---- */
+  function odParse(t, n){                                            /* «۵» ، «۱۲-۲۰» ، «۳،۷،۱۰-۱۲»؛ خالی = همهٔ سند؛ null = قالب نادرست */
+    var out = [], seen = {}, parts, i, m, a, b, k;
+    t = String(t || '').replace(/[\u06F0-\u06F9]/g, function(c){ return c.charCodeAt(0) - 1776; }).replace(/[\u0660-\u0669]/g, function(c){ return c.charCodeAt(0) - 1632; }).replace(/[\u2013\u2014\u2212\u06D4~]/g, '-').replace(/\s*-\s*/g, '-').replace(/[\u060C\u061B;\s]+/g, ',').replace(/^,+|,+$/g, '');
+    if (!t) { for (i = 1; i <= n; i++) out.push(i); return out; }
+    parts = t.split(',');
+    for (i = 0; i < parts.length; i++) {
+      m = /^(\d+)(?:-(\d+))?$/.exec(parts[i]); if (!m) return null;
+      a = +m[1]; b = m[2] ? +m[2] : a; if (a > b) { k = a; a = b; b = k; }
+      for (k = Math.max(1, a); k <= b && k <= n; k++) if (!seen[k]) { seen[k] = 1; out.push(k); }
+    }
+    return out.sort(function(x, y){ return x - y; });
+  }
+  function odKeyNow(){ return ocrKey ? 'odg:' + ocrKey.slice(4) : ''; }
+  async function odEnsure(){                                         /* آخرین گزارش و گروه‌های اصلاحِ همین سند */
+    var k = odKeyNow(), v;
+    if (!k) return false;
+    if (od.key === k) return true;
+    od.key = k; od.items = []; od.pages = {}; od.groups = []; od.pl = ''; od.bak = null; $('#odRep').value = ''; $('#odRep').hidden = true;
+    try { v = await kvGet(k); } catch (e) { v = null; }
+    if (od.key !== k || odKeyNow() !== k) return false;
+    if (v && v.v === 4 && Array.isArray(v.items)) { od.items = v.items; od.pages = v.pages || {}; od.groups = v.groups || []; od.pl = v.pl || ''; odShow(); }
+    else odGrRender();
+    return true;
+  }
+  function odSave(){ if (!od.key || od.key !== odKeyNow()) return Promise.resolve(false); return kvSet(od.key, { v: 4, items: od.items.slice(0, 6000), pages: od.pages, groups: od.groups, pl: od.pl, ts: Date.now() }).catch(function(){ return false; }); }
+  function odShow(){ var r = $('#odRep'); r.value = odReport(od.pl); r.hidden = false; odGrRender(); }
+  function odLayerOk(l){ var s = String(l).replace(/\s/g, ''), a = (s.match(/[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]/g) || []).length; return s.length >= 60 && a >= s.length * 0.5 && !bad(l) && !refBad(l) && !numHeavy(l); }
+  function odExt(p){ return ocrPages[p] != null ? String(ocrPages[p]) : cerLayer(p); }
+  function odPut(p, ex, rf){                                         /* مقایسهٔ یک صفحه؛ ثبت‌های پیشین همان صفحه جایگزین می‌شود */
+    var r = odDiff(ex, rf.t);
+    if (r.big) return 0;
+    od.items = od.items.filter(function(x){ return x.p !== p; });
+    r.it.slice(0, OD_MAXPG).forEach(function(x){ x.p = p; x.tr = rf.tr; od.items.push(x); });
+    od.pages[p] = { n: r.n, e: r.e, k: r.it.length, src: rf.src, tr: rf.tr };
+    return 1;
+  }
+  /* قرائت مستقل صفحه‌ها از روی تصویر: همان الگوی سنجش CER؛ نتیجه موقتی است و OCR اصلی و تنظیمات بازگردانده می‌شود */
+  var OD_ALT = { ocrP2: '15', ocrP2V: '2', ocrLmP: '0', ocrLmN: '0' };   /* بدون مدل زبانی (اصلاح واژگانیِ OCR خطا را نپوشاند) + گذر دوم */
+  async function odOcrPass(pns, cfg){
+    var sk = Object.keys(cfg), sv = {}, bak = { p: {}, m: {}, g: {} }, out = {}, doc = pdfDoc, key = ocrKey;
+    sk.forEach(function(q){ try { sv[q] = localStorage.getItem(q); } catch (e) { sv[q] = null; } });
+    pns.forEach(function(q){ bak.p[q] = ocrPages[q]; bak.m[q] = ocrMeta[q]; bak.g[q] = ocrGeo[q]; });
+    try {
+      sk.forEach(function(q){ sset(q, cfg[q]); });
+      pns.forEach(function(q){ delete ocrPages[q]; delete ocrMeta[q]; delete ocrGeo[q]; ocrDirtyC[q] = 1; });
+      dropKeep(); cerSet = {}; pns.forEach(function(q){ cerSet[q] = 1; }); od.noLearn = true;
+      try { await runOcr(); } finally { cerSet = null; od.noLearn = false; }
+      pns.forEach(function(q){ if (ocrPages[q] != null) out[q] = String(ocrPages[q]); });
+    } finally {
+      sk.forEach(function(q){ try { if (sv[q] === null || sv[q] === undefined) localStorage.removeItem(q); else localStorage.setItem(q, sv[q]); } catch (e) {} });
+      if (doc === pdfDoc) {
+        pns.forEach(function(q){
+          if (bak.p[q] != null) { ocrPages[q] = bak.p[q]; if (bak.m[q]) ocrMeta[q] = bak.m[q]; else delete ocrMeta[q]; if (bak.g[q]) ocrGeo[q] = bak.g[q]; else delete ocrGeo[q]; }
+          else { delete ocrPages[q]; delete ocrMeta[q]; delete ocrGeo[q]; }
+          ocrDirtyC[q] = 1;
+        });
+        try { await ocrSaveD(key, ocrPages, ocrGeo, ocrMeta); } catch (e) {}
+      }
+    }
+    return out;
+  }
+  /* ---- اصلاح‌های یادگرفته‌شده: غلط‌های قطعی (واژهٔ نامعتبر) پس از اصلاح، در OCRهای بعدیِ همهٔ سندها خودکار درست می‌شوند ---- */
+  var OD_LK = 'odlearn';
+  function odLearnList(){ var v; try { v = JSON.parse(sget(OD_LK, '[]')); } catch (e) { v = []; } return Array.isArray(v) ? v.filter(function(e){ return e && Array.isArray(e.k) && e.k.length && typeof e.r === 'string' && e.r; }) : []; }
+  function odLearnSave(a){ try { sset(OD_LK, JSON.stringify(a.slice(-500))); } catch (e) {} od.lrn = null; odLearnUi(); }
+  function odLearnApply(t){                                          /* روی خروجی هر صفحهٔ OCR */
+    var R, T, ed;
+    if (od.noLearn || !t) return t;
+    if (!od.lrn) od.lrn = odLearnList().map(function(e){ return { k: e.k, rep: e.r, gl: 1 }; });
+    if (!od.lrn.length) return t;
+    try {
+      T = odToks(t); ed = odScan(T, od.lrn);
+      if (!ed.length) return t;
+      ed.sort(function(x, y){ return y.s - x.s; }).forEach(function(x){ t = t.slice(0, x.s) + x.r.rep + t.slice(x.e); });
+    } catch (e) {}
+    return t;
+  }
+  function odLearnAdd(g){                                            /* فقط غلط قطعی؛ true اگر تازه افزوده شد */
+    var a = odLearnList(), i;
+    if (!g.gl || g.hk.join('').length < 3 || g.hk.every(function(k){ return /^[\u06F0-\u06F9]+$/.test(k); })) return false;
+    for (i = 0; i < a.length; i++) if (a[i].k.join(' ') === g.hk.join(' ')) return false;
+    a.push({ k: g.hk, r: odPers(g.r) }); odLearnSave(a); return true;
+  }
+  function odLearnDel(g){ var a = odLearnList().filter(function(e){ return e.k.join(' ') !== g.hk.join(' '); }); odLearnSave(a); }
+  function odLearnUi(){ var n = odLearnList().length, r = $('#odLrn'); if (!r) return; r.hidden = !n; $('#odLrnT').textContent = 'اصلاح‌های یادگرفته‌شده برای OCRهای بعدی: ' + nf.format(n); }
+  /* ---- اصلاح گروهی: یک «غلط ← درست» با همهٔ نمونه‌های یکسان/مشابه (یکسان‌شده با cerNorm: نیم‌فاصله، ي/ی، اعراب) ---- */
+  function odGroups(){
+    var m = {}, out = [];
+    od.items.forEach(function(x){
+      var hk, rk, key, g;
+      if (x.ed || odSev(x) !== 'a' || !OD_SURE[x.ty] || !x.h || !x.r) return;
+      hk = odToks(x.h).map(function(t){ return t.k; }); rk = odToks(x.r).map(function(t){ return t.k; });
+      if (!hk.length || !rk.length) return;
+      key = hk.join(' ') + '→' + rk.join(' '); g = m[key];
+      if (!g) { g = m[key] = { key: key, h: x.h, r: x.r, hk: hk, n: 0, pg: {}, gl: 1, fx: 0, fn: 0, c: x.c ? [String(x.c[0] || '').slice(-60), String(x.c[2] || '').slice(0, 60)] : null }; out.push(g); }
+      g.n++; g.pg[x.p] = (g.pg[x.p] || 0) + 1; if (x.lx !== 'u') g.gl = 0;   /* gl: واژهٔ استخراجی در فرهنگ نیست ← در کل سند اصلاح شود؛ وگرنه فقط همان نمونه‌های گزارش */
+      x.gk = key;
+    });
+    return out.sort(function(a, b){ return b.n - a.n; }).slice(0, 300);
+  }
+  function odScan(T, rules){                                         /* نمونه‌های هر قاعده در واژه‌های یک صفحه؛ قاعدهٔ بلندتر مقدم */
+    var by = {}, ed = [], i, j, c, hit, k;
+    rules.forEach(function(r){ (by[r.k[0]] || (by[r.k[0]] = [])).push(r); });
+    for (k in by) by[k].sort(function(a, b){ return b.k.length - a.k.length; });
+    for (i = 0; i < T.length;) {
+      hit = null; c = by[T[i].k];
+      if (c) for (j = 0; j < c.length && !hit; j++) { if (i + c[j].k.length <= T.length && c[j].k.every(function(q, x){ return T[i + x].k === q; })) hit = c[j]; }
+      if (hit) { ed.push({ s: T[i].s, e: T[i + hit.k.length - 1].e, r: hit }); i += hit.k.length; } else i++;
+    }
+    return ed;
+  }
+  function odBak(){ return od.bak && od.bak.doc === pdfDoc ? od.bak : (od.bak = { doc: pdfDoc, pages: {}, meta: {}, had: {}, gs: [] }); }
+  async function odFixGroups(gs){
+    var rules = [], n = rawItems.length, p, cur, T, ed, cnt, tot = 0, pgs = 0, skip = 0, allG, b, i, t, pg, lrn = 0;
+    if (od.busy) return; od.busy = true;
+    try {
+      gs.forEach(function(g){ if (!g.fx) rules.push({ g: g, k: g.hk, rep: odPers(g.r), gl: g.gl, got: 0 }); });
+      if (!rules.length) { odSt('همهٔ این موارد پیش‌تر اصلاح شده است.'); return; }
+      allG = rules.some(function(r){ return r.gl; });
+      for (p = 1; p <= n; p++) {
+        if (!allG && !rules.some(function(r){ return r.g.pg[p]; })) continue;
+        cur = ocrPages[p] != null ? String(ocrPages[p]) : cerLayer(p);
+        if (!cur) continue;
+        T = odToks(cur); ed = odScan(T, rules.filter(function(r){ return r.gl || r.g.pg[p]; }));
+        cnt = new Map(); ed.forEach(function(x){ cnt.set(x.r, (cnt.get(x.r) || 0) + 1); });
+        ed = ed.filter(function(x){ if (x.r.gl) return true; if (cnt.get(x.r) === x.r.g.pg[p]) return true; skip++; cnt.set(x.r, -1); return false; });
+        if (ed.length) {
+          b = odBak(); if (!(p in b.pages)) { b.pages[p] = ocrPages[p]; b.meta[p] = ocrMeta[p] ? JSON.parse(JSON.stringify(ocrMeta[p])) : undefined; b.had[p] = ocrPages[p] != null; }
+          t = cur; ed.sort(function(x, y){ return y.s - x.s; }).forEach(function(x){ t = t.slice(0, x.s) + x.r.rep + t.slice(x.e); x.r.got++; });
+          ocrPages[p] = t; try { mfHarMeta(p, t); } catch (e) {}
+          (ocrMeta[p] || (ocrMeta[p] = { w: 'ok', v: ocrVer() })).mn = 1; ocrDirtyC[p] = 1; tot += ed.length; pgs++;
+        }
+        if (p % 8 === 0) { odSt('در حال اصلاح… صفحهٔ ' + nf.format(p) + ' از ' + nf.format(n)); await new Promise(function(q){ setTimeout(q, 0); }); }
+      }
+      b = odBak();
+      rules.forEach(function(r){ if (r.got) { r.g.fx = 1; r.g.fn = r.got; b.gs.push(r.g); od.items.forEach(function(x){ if (x.gk === r.g.key) x.fx = 1; }); if (odLearnAdd(r.g)) { r.g.lr = 1; lrn++; } } });
+      if (tot) { try { await ocrSaveD(ocrKey, ocrPages, ocrGeo, ocrMeta); } catch (e) {} spSoon(); }
+      await odSave(); odShow();
+      odSt(tot ? 'اصلاح شد: ' + nf.format(tot) + ' مورد در ' + nf.format(pgs) + ' صفحه (همهٔ نمونه‌های یکسان/مشابه).' + (skip ? ' ' + nf.format(skip) + ' گروه در برخی صفحه‌ها رد شد (تعداد نمونه‌ها با گزارش نمی‌خواند).' : '') + (lrn ? ' ' + nf.format(lrn) + ' اصلاح برای OCRهای بعدی هم یاد گرفته شد.' : '') + ' «بازگردانی» همه را برمی‌گرداند.' : (skip ? 'این واژه خودش معتبر است و در همان صفحه نمونه‌های دیگری هم دارد؛ برای جلوگیری از خطا اصلاح نشد.' : 'جای این واژه‌ها در متن تغییر کرده است؛ دوباره بررسی خودکار بزنید.'));
+    } catch (e) { odSt('اصلاح ناموفق بود: ' + em(e)); }
+    finally { od.busy = false; }
+  }
+  async function odUndo(){
+    var b = od.bak, p, any = false;
+    if (od.busy || !b || b.doc !== pdfDoc) return;
+    for (p in b.pages) {
+      any = true; p = +p;
+      if (b.had[p]) { ocrPages[p] = b.pages[p]; if (b.meta[p]) ocrMeta[p] = b.meta[p]; else delete ocrMeta[p]; } else { delete ocrPages[p]; delete ocrMeta[p]; }
+      ocrDirtyC[p] = 1;
+    }
+    b.gs.forEach(function(g){ g.fx = 0; g.fn = 0; if (g.lr) { odLearnDel(g); g.lr = 0; } od.items.forEach(function(x){ if (x.gk === g.key) delete x.fx; }); });
+    od.bak = null;
+    if (any) { try { await ocrSaveD(ocrKey, ocrPages, ocrGeo, ocrMeta); } catch (e) {} spSoon(); }
+    await odSave(); odShow(); odSt('اصلاح‌ها بازگردانده شد.');
+  }
+  function odGrRender(){
+    var box = $('#odGr'), wrap = $('#odFix'), row, t, bt, k, pv;
+    if (!box) return;
+    box.textContent = ''; wrap.hidden = !od.groups.length;
+    od.groups.slice(0, 120).forEach(function(g, i){
+      row = document.createElement('div'); row.className = 'odgr' + (g.fx ? ' done' : '');
+      t = document.createElement('span'); t.className = 'odgt';
+      k = document.createElement('bdi'); k.className = 'x'; k.textContent = g.h; t.appendChild(k);
+      t.appendChild(document.createTextNode(' ← '));
+      k = document.createElement('bdi'); k.className = 'r'; k.textContent = g.r; t.appendChild(k);
+      k = document.createElement('small'); k.textContent = ' ×' + nf.format(g.n) + ' · ' + (g.gl ? 'کل سند' : 'صفحه‌های گزارش'); t.appendChild(k);
+      row.appendChild(t);
+      bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn sm'; bt.dataset.i = i;
+      bt.textContent = g.fx ? '✓ ' + nf.format(g.fn) + ' مورد' : 'اصلاح'; bt.disabled = !!g.fx; row.appendChild(bt);
+      if (g.c) {                                                     /* پیش‌نمایش جمله: متن اطراف، غلط خط‌خورده و درست کنارش */
+        pv = document.createElement('bdi'); pv.className = 'odpv';
+        pv.appendChild(document.createTextNode((g.c[0] ? '… ' + g.c[0] + ' ' : '')));
+        k = document.createElement('del'); k.textContent = g.h; pv.appendChild(k);
+        pv.appendChild(document.createTextNode(' '));
+        k = document.createElement('ins'); k.textContent = g.r; pv.appendChild(k);
+        pv.appendChild(document.createTextNode((g.c[1] ? ' ' + g.c[1] + ' …' : '')));
+        row.appendChild(pv);
+      }
+      box.appendChild(row);
+    });
+    $('#odFixAll').disabled = !od.groups.some(function(g){ return !g.fx; });
+    $('#odUndo').hidden = !(od.bak && od.bak.doc === pdfDoc && Object.keys(od.bak.pages).length);
+    odLearnUi();
+  }
+  /* ---- گزارش خطای املایی ---- */
+  function odSev(x){                                                 /* a: اشکال محتمل · b: نیازمند بررسی (مرجع OCR یا مرجع مشکوک) · c: تفاوت نگارشی */
+    if (x.ty === 'ort') return 'c';
+    if (x.lx === 'r') return 'b';
+    if (x.tr === 'o') return x.lx === 'u' ? 'a' : 'b';
+    return 'a';
+  }
+  function odReport(pl){
+    var L2 = [], by, sec = { a: [], b: [], c: [] }, trc = { l: 0, o: 0 }, conf = {}, cnt = {}, ps = {}, n = 0, e = 0, edn = 0, fxn = 0, k;
+    od.items.forEach(function(x){
+      if (x.ed && x.ty !== 'ort') { edn++; return; }
+      var v = odSev(x); sec[v].push(x);
+      if (v !== 'c') cnt[x.ty] = (cnt[x.ty] || 0) + 1;
+      if (v === 'a') { ps[x.p] = (ps[x.p] || 0) + 1; if (x.ty === 'sub' && x.lab) conf[x.lab] = (conf[x.lab] || 0) + 1; }
+    });
+    Object.keys(od.pages).forEach(function(p){ var g = od.pages[p]; n += g.n || 0; e += g.e || 0; trc[g.tr === 'o' ? 'o' : 'l']++; });
+    L2.push('گزارش خطای املایی — مقایسهٔ متن استخراجی با نسخهٔ چاپی');
+    L2.push('سند: ' + (docName || '') + ' · تاریخ: ' + new Date().toLocaleDateString('fa-IR'));
+    L2.push('صفحه‌ها: ' + (pl || '') + ' · مقایسه‌شده ' + nf.format(Object.keys(od.pages).length) + ' (مرجع: لایهٔ متنی PDF ' + nf.format(trc.l) + ' · قرائت مستقل OCR از تصویر ' + nf.format(trc.o) + ')');
+    L2.push('واژهٔ مرجع: ' + nf.format(n) + ' · دقت واژه‌ای: ' + nf.format(n ? +(100 - 100 * Math.min(e, n) / n).toFixed(2) : 100) + '٪');
+    fxn = sec.a.filter(function(x){ return x.fx; }).length;
+    L2.push('اشکال املایی محتمل: ' + nf.format(sec.a.length) + (fxn ? ' (اصلاح‌شده ' + nf.format(fxn) + ')' : '') + ' · نیازمند بررسی: ' + nf.format(sec.b.length) + ' · تفاوت نگارشی (نیم‌فاصله و ي/ك): ' + nf.format(sec.c.length) + (edn ? ' · سرصفحه/پاصفحهٔ نادیده‌گرفته‌شده: ' + nf.format(edn) : ''));
+    k = Object.keys(cnt).sort(function(a, b){ return cnt[b] - cnt[a]; }).map(function(t){ return (OD_TY[t] || t) + ' ' + nf.format(cnt[t]); }); if (k.length) L2.push('نوع اشکال: ' + k.join('، '));
+    k = Object.keys(conf).sort(function(a, b){ return conf[b] - conf[a]; }).slice(0, 12).map(function(t){ return t + ' ×' + nf.format(conf[t]); }); if (k.length) L2.push('خطاهای حرفیِ پرتکرار (درست→استخراجی): ' + k.join('، '));
+    k = Object.keys(ps).sort(function(a, b){ return ps[b] - ps[a]; }).slice(0, 8).map(function(p){ return 'ص ' + nf.format(p) + ' (' + nf.format(ps[p]) + ')'; }); if (k.length) L2.push('پراشکال‌ترین صفحه‌ها: ' + k.join('، '));
+    if (trc.o) L2.push('توضیح: «قرائت مستقل OCR» قطعی نیست؛ در آن صفحه‌ها فقط مواردی «محتمل» شمرده شده که واژهٔ استخراجی در فرهنگ نیست و واژهٔ مرجع هست.');
+    [['a', 'اشکال املایی محتمل'], ['b', 'نیازمند بررسی دستی (مرجع OCR، مرجع مشکوک یا هر دو واژه معتبر)']].forEach(function(S){
+      by = {}; sec[S[0]].forEach(function(x){ (by[x.p] || (by[x.p] = [])).push(x); });
+      L2.push(''); L2.push('═══ ' + S[1] + ' (' + nf.format(sec[S[0]].length) + ') ═══');
+      Object.keys(by).map(Number).sort(function(a, b){ return a - b; }).forEach(function(p){
+        var g = od.pages[p] || {}, i = 0;
+        L2.push('صفحهٔ ' + nf.format(p) + (g.src ? ' — مرجع: ' + g.src : '') + (g.n ? ' — دقت واژه‌ای ' + nf.format(+(100 - 100 * Math.min(g.e || 0, g.n) / g.n).toFixed(1)) + '٪' : ''));
+        by[p].sort(function(a, b){ return a.s - b.s; }).forEach(function(x){
+          i++; L2.push('  ' + nf.format(i) + ') [' + (OD_TY[x.ty] || x.ty) + (x.lab ? ' ' + x.lab : '') + '] اصل «' + (x.r || '—') + '» ← استخراج «' + (x.h || '—') + '»' + (x.fx ? ' ✓اصلاح‌شده' : ''));
+          if (x.c) L2.push('     ' + (x.c[0] ? x.c[0].slice(-60) + ' ' : '') + '«' + (x.c[1] || '﹍') + '» ' + (x.c[2] ? x.c[2].slice(0, 60) : ''));
+        });
+      });
+      if (!sec[S[0]].length) L2.push('موردی نیست.');
+    });
+    return L2.join('\n');
+  }
+  /* ---- اجرای خودکار ---- */
+  function odBusyUi(on){ od.busy = on; $('#odAuto').textContent = on ? 'توقف' : 'بررسی خودکار و گزارش خطای املایی'; }
+  async function odAutoRun(){
+    var ps, i, j, p, fromOcr, rf, l, tA = [], tC = [], grp, bt, out, t, st = { l: 0, o: 0, skip: 0, fail: 0, big: 0 }, t0 = Date.now(), per = 0, pass = 0, pl;
+    if (od.busy) { od.stop = true; if (ocrBusy) { try { runOcr(); } catch (e) {} } return; }
+    if (!pdfDoc) { odSt('ابتدا یک PDF باز کنید.'); return; }
+    if (ocrBusy || (typeof man !== 'undefined' && man.busy)) { odSt('OCR یا اسکن دستی در حال اجراست؛ پس از پایان یا توقفِ آن دوباره بزنید.'); return; }
+    if (!(await odEnsure())) { odSt('ابتدا یک PDF باز کنید.'); return; }
+    ps = odParse($('#odPg').value, rawItems.length);
+    if (!ps) { odSt('قالب صفحه‌ها نادرست است. نمونه: ۵ یا ۱۲-۲۰ یا ۳،۷،۱۰-۱۲ (خالی = همهٔ سند).'); return; }
+    if (!ps.length) { odSt('صفحه‌ای در این بازه نیست.'); return; }
+    pl = $('#odPg').value.trim() || 'همهٔ سند';
+    odBusyUi(true); od.stop = false; od.items = []; od.pages = {}; od.groups = []; od.bak = null;
+    try {
+      for (i = 0; i < ps.length; i++) {
+        p = ps[i];
+        if (!String(odExt(p)).trim()) { st.skip++; continue; }
+        fromOcr = ocrPages[p] != null; l = fromOcr ? cerLayer(p) : '';
+        if (fromOcr && odLayerOk(l)) tA.push({ p: p, rf: { t: l, src: 'لایهٔ متنی PDF', tr: 'l' } }); else tC.push({ p: p, o: fromOcr });
+      }
+      for (i = 0; i < tA.length && !od.stop; i++) {                  /* مرجع = لایهٔ متنی سالم */
+        p = tA[i].p; odSt('مقایسه با لایهٔ متنی: صفحهٔ ' + nf.format(p) + ' (' + nf.format(i + 1) + ' از ' + nf.format(tA.length) + ')…');
+        if (odPut(p, odExt(p), tA[i].rf)) st.l++; else st.big++;
+        if (i % 4 === 3) await new Promise(function(q){ setTimeout(q, 0); });
+      }
+      for (j = 0; j < 2 && !od.stop; j++) {                          /* مرجع = قرائت مستقل از تصویر: صفحه‌های OCR‌شده با حالت دیگر، صفحه‌های لایهٔ متنی با تنظیم جاری */
+        grp = tC.filter(function(x){ return !!x.o === (j === 0); });
+        for (i = 0; i < grp.length && !od.stop; i += 4) {
+          bt = grp.slice(i, i + 4).map(function(x){ return x.p; });
+          odSt('قرائت مستقل از تصویر: صفحه‌های ' + bt.map(function(q){ return nf.format(q); }).join('، ') + ' (' + nf.format(pass + 1) + ' از ' + nf.format(tC.length) + (per ? ' · حدود ' + nf.format(Math.max(1, Math.round(per * (tC.length - pass) / 1000))) + ' ثانیه مانده' : '') + ') — از برنامه خارج نشوید…');
+          try { out = await odOcrPass(bt, j === 0 ? OD_ALT : {}); } catch (e) { out = {}; }
+          bt.forEach(function(q){
+            var x = out[q];
+            if (!x || cerNorm(x).length < 8) { st.fail++; return; }
+            if (odPut(q, odExt(q), { t: x, src: 'قرائت مستقل OCR', tr: 'o' })) st.o++; else st.big++;
+          });
+          pass += bt.length; per = (Date.now() - t0) / pass;
+          if (!st.o && st.fail >= 8) { od.stop = true; odSt('قرائت مستقل OCR نتیجه نداد؛ موتور OCR یا فایل‌های آن در دسترس نیست.'); }
+        }
+      }
+      od.pl = pl; od.bak = null; od.groups = odGroups(); odShow(); await odSave();
+      try { spSoon(); } catch (e) {}
+      if (!(st.l + st.o)) { if (!od.stop) odSt('هیچ صفحه‌ای مقایسه نشد' + (st.skip ? ' (' + nf.format(st.skip) + ' صفحه متنِ استخراجی ندارد؛ ابتدا OCR کنید)' : '') + (st.fail ? ' · قرائت مستقل OCR برای ' + nf.format(st.fail) + ' صفحه نتیجه نداد' : '') + '.'); }
+      else odSt((od.stop ? 'متوقف شد؛ ' : 'تمام شد؛ ') + nf.format(st.l + st.o) + ' صفحه مقایسه شد' + (st.skip ? ' · ' + nf.format(st.skip) + ' صفحه بدون متنِ استخراجی' : '') + (st.fail ? ' · ' + nf.format(st.fail) + ' صفحه قرائت دوم نداشت' : '') + (st.big ? ' · ' + nf.format(st.big) + ' صفحهٔ بسیار بزرگ ردشد' : '') + ' · ' + nf.format(Math.round((Date.now() - t0) / 1000)) + ' ثانیه.');
+    } catch (e) { odSt('بررسی ناموفق بود: ' + em(e)); try { spSoon(); } catch (x) {} }
+    finally { odBusyUi(false); od.stop = false; }
+  }
+  $('#odAuto').onclick = function(){ odAutoRun(); };
+  $('#odGr').addEventListener('click', function(ev){ var b = ev.target.closest ? ev.target.closest('button[data-i]') : null; if (b && od.groups[+b.dataset.i]) odFixGroups([od.groups[+b.dataset.i]]); });
+  $('#odFixAll').onclick = function(){ odFixGroups(od.groups); };
+  $('#odUndo').onclick = function(){ odUndo(); };
+  $('#odLrnClr').onclick = function(){ odLearnSave([]); odSt('اصلاح‌های یادگرفته‌شده پاک شد؛ OCRهای بعدی دیگر خودکار اصلاح نمی‌شوند.'); };
+  try { odLearnUi(); } catch (e) {}
+  $('#odBox').addEventListener('toggle', function(){ if (this.open && pdfDoc) odEnsure(); });
+  (function(){ var t = document.querySelector('.tile[data-only="#odBox"]'); if (t) t.addEventListener('click', function(){ setTimeout(function(){ if (pdfDoc) odEnsure(); }, 60); }); })();
   /* ===== ویرگول‌گذاری هوشمند: وضعیت هر سند، اسکن و اعمال روی صفحهٔ جاری یا همهٔ صفحه‌ها ===== */
   var vgPrev = null, vgBusy = false, VG_RN = { R1: 'منادا', R2: 'بند پیرو', R3: 'اما/ولی/زیرا', R4: 'قید آغازین', R5: 'شمارش', R6: 'معترضه/بدل', R7: '«که»ی توضیحی', R8: 'حذف فعل', R9: 'بله/نه', R10: '«و» میان دو جمله', N1: 'حذف پیش از «را/است»', N2: 'حذف پس از حرف اضافه', N3: 'حذف پس از «و/که/تا»', N4: 'حذف پیش از «که»ی متمم', N6: 'حذف پیش از نقطه' };
   function vgKey(){ return ocrKey ? 'vg:' + ocrKey.slice(4) : ''; }
@@ -13720,300 +14143,6 @@ $('#cerAutoKb').onclick = function(){ cerAutoRun('kb', this); };
   $('#cerAutoCopy').onclick = function(){ var t = $('#cerAutoOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { var p = navigator.clipboard.writeText(t.value); if (p && p.catch) p.catch(fb); } catch (e) { fb(); } };
   $('#cerAutoRef').addEventListener('input', function(){ sset('cerRef:' + ocrKey, this.value); });
   $('#cerAutoRef').addEventListener('focus', function(){ if (!this.value) this.value = sget('cerRef:' + ocrKey, ''); });
-  /* r223: ممیز املایی با نسخهٔ اصلی — متن استخراج‌شدهٔ هر صفحه را با «نسخهٔ اصلی» (مرجع دستی یا لایهٔ متنی سالم PDF) واژه‌به‌واژه ترازبندی می‌کند و هر اشکال را رده‌بندی و ثبت می‌کند. هیچ متنی را تغییر نمی‌دهد. بخش خالص (بدون DOM) برای آزمون با نشانگر جدا شده است. */
-  /*@@AUD:A*/
-  var AUD_Z = '\uE0C0', AUD_RZ = /\uE0C0/g,
-      AUD_DG = ['بپتثنیئ', 'جچحخ', 'دذ', 'رزژ', 'سش', 'صض', 'طظ', 'عغ', 'فق', 'کگ', 'وؤ', 'اآأإ', 'هة'],   /* گروه‌های هم‌شکل/نقطه‌ای: جایگزینی درون یک گروه = «خطای نقطه» */
-      AUD_LB = { dots: 'نقطه/هم‌شکل', letters: 'حرف اشتباه', miss: 'حرف افتاده', extra: 'حرف اضافه', mixed: 'چند اشکال در یک واژه', digit: 'رقم', wsub: 'واژهٔ متفاوت', merged: 'واژهٔ چسبیده', split: 'واژهٔ جداشده', mix: 'ناحیهٔ ترکیبی', wdel: 'واژهٔ افتاده', wins: 'واژهٔ اضافه', zw: 'نیم‌فاصله/فاصله', mg: 'سرصفحه/پاصفحه', big: 'ناحیهٔ ناهمخوان' },
-      AUD_ERR = ['dots', 'letters', 'miss', 'extra', 'mixed', 'digit', 'wsub', 'merged', 'split', 'mix', 'wdel', 'wins'],   /* فقط این‌ها «اشکال املایی» شمرده می‌شوند؛ zw/mg/big جدا گزارش می‌شوند */
-      AUD_ONE = { dots: 1, letters: 1, miss: 1, extra: 1, mixed: 1, digit: 1, wsub: 1 };
-  function audTok(t){   /* واژه‌ها با کلید بدون نیم‌فاصله (k) و شکل نیم‌فاصله‌دار (z)؛ نیم‌فاصله در نرمال‌سازی cerNorm حذف می‌شود، پس موقتاً نشانگر می‌گیرد */
-    var s = cerNorm(String(t == null ? '' : t).replace(/\u200C/g, AUD_Z)), a = s ? s.split(' ') : [], o = [], i, z, k;
-    for (i = 0; i < a.length; i++) {
-      z = a[i].replace(/^\uE0C0+|\uE0C0+$/g, '').replace(/\uE0C0+/g, AUD_Z); k = z.replace(AUD_RZ, '');
-      if (k) o.push({ z: z, k: k });
-    }
-    return o;
-  }
-  function audDz(s){ return s.replace(AUD_RZ, '\u200c'); }
-  function audAlign(a, b){   /* ترازبندی واژه‌ای با جایگزینی کمی گران‌تر از درج/حذف: در هزینهٔ برابر، «واژهٔ برابر» برنده می‌شود (حذف + برابر + درج، نه دو جایگزینی نامربوط) */
-    var m = a.length, n = b.length, W = n + 1, D, i, j, c, ops = [];
-    if ((m + 1) * W > 3e6) return [];
-    D = new Int32Array((m + 1) * W);
-    for (j = 0; j <= n; j++) D[j] = j * 1000;
-    for (i = 1; i <= m; i++) {
-      D[i * W] = i * 1000;
-      for (j = 1; j <= n; j++) {
-        c = D[(i - 1) * W + j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1001);
-        if (D[(i - 1) * W + j] + 1000 < c) c = D[(i - 1) * W + j] + 1000;
-        if (D[i * W + j - 1] + 1000 < c) c = D[i * W + j - 1] + 1000;
-        D[i * W + j] = c;
-      }
-    }
-    i = m; j = n;
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && a[i - 1] === b[j - 1]) { ops.push(['m', i - 1, j - 1]); i--; j--; }
-      else if (i > 0 && j > 0 && D[i * W + j] === D[(i - 1) * W + j - 1] + 1001) { ops.push(['s', i - 1, j - 1]); i--; j--; }
-      else if (i > 0 && D[i * W + j] === D[(i - 1) * W + j] + 1000) { ops.push(['d', i - 1, j]); i--; }
-      else { ops.push(['i', i, j - 1]); j--; }
-    }
-    return ops.reverse();
-  }
-  function audRefine(Rk, Hk){   /* ترازبندی دقیق‌تر درون یک ناحیهٔ کوچک: هزینهٔ جایگزینی با شباهت حرفی تغییر می‌کند تا جفتِ درست (نه جفتِ نامربوط) پیدا شود و واژهٔ برابرِ پنهان در ناحیه جدا شود */
-    var m = Rk.length, n = Hk.length, W = n + 1, D = new Int32Array((m + 1) * W), S = [], i, j, c, ops = [], d;
-    for (i = 0; i < m; i++) { S[i] = []; for (j = 0; j < n; j++) { if (Rk[i] === Hk[j]) S[i][j] = 0; else { d = cerDist(Rk[i], Hk[j]); S[i][j] = 1000 + Math.round(1000 * d / Math.max(Rk[i].length, Hk[j].length)); } } }
-    for (j = 0; j <= n; j++) D[j] = j * 1000;
-    for (i = 1; i <= m; i++) {
-      D[i * W] = i * 1000;
-      for (j = 1; j <= n; j++) {
-        c = D[(i - 1) * W + j - 1] + S[i - 1][j - 1];
-        if (D[(i - 1) * W + j] + 1000 < c) c = D[(i - 1) * W + j] + 1000;
-        if (D[i * W + j - 1] + 1000 < c) c = D[i * W + j - 1] + 1000;
-        D[i * W + j] = c;
-      }
-    }
-    i = m; j = n;
-    while (i > 0 || j > 0) {
-      if (i > 0 && j > 0 && D[i * W + j] === D[(i - 1) * W + j - 1] + S[i - 1][j - 1]) { ops.push([S[i - 1][j - 1] === 0 ? 'm' : 's', i - 1, j - 1]); i--; j--; }
-      else if (i > 0 && D[i * W + j] === D[(i - 1) * W + j] + 1000) { ops.push(['d', i - 1, j]); i--; }
-      else { ops.push(['i', i, j - 1]); j--; }
-    }
-    return ops.reverse();
-  }
-  function audWord(r, h){   /* رده‌بندی یک جفت واژه (مرجع، متن) با ترازبندی حرفی؛ n = فاصلهٔ ویرایشی */
-    var ra = Array.from(r), ha = Array.from(h), ops = cerAlign(ra, ha), sub = 0, ins = 0, del = 0, dots = true, d = [], i, q, x, y, sim, t, nm = function(c){ return c === ' ' ? '␣' : c; };
-    for (i = 0; i < ops.length; i++) {
-      q = ops[i];
-      if (q[0] === 's') { sub++; x = ra[q[1]]; y = ha[q[2]]; d.push(nm(x) + '→' + nm(y)); if (!AUD_DG.some(function(g){ return g.indexOf(x) >= 0 && g.indexOf(y) >= 0; })) dots = false; }
-      else if (q[0] === 'd') { del++; d.push('-' + nm(ra[q[1]])); }
-      else if (q[0] === 'i') { ins++; d.push('+' + nm(ha[q[2]])); }
-    }
-    sim = 1 - (sub + ins + del) / Math.max(ra.length, ha.length, 1);
-    if (/[۰-۹]/.test(r) && /[۰-۹]/.test(h)) t = 'digit';
-    else if (sim < 0.34 && Math.max(ra.length, ha.length) >= 3) t = 'wsub';
-    else if (sub && !ins && !del) t = dots ? 'dots' : 'letters';
-    else if (!sub && del === 1 && !ins) t = 'miss';
-    else if (!sub && ins === 1 && !del) t = 'extra';
-    else t = 'mixed';
-    return { t: t, d: d.slice(0, 10).join(' '), n: sub + ins + del };
-  }
-  function audLex(){ try { var s = ocrSpell.stat && ocrSpell.stat(); return !!(s && s.dSize >= 20000); } catch (e) { return false; } }   /* فرهنگ‌واژهٔ کامل بارگذاری شده؟ وگرنه برچسب اطمینان داده نمی‌شود */
-  function audConf(r, h){ try { var a = ocrSpell.known(r), b = ocrSpell.known(h); return a && !b ? 'hi' : !a && b ? 'lo' : ''; } catch (e) { return ''; } }   /* hi = مرجع شناخته/متن ناشناخته (اشکال قطعی‌تر)؛ lo = برعکس (مرجع مشکوک) */
-  function audCmp(ref, hyp, lex){   /* ← { rn, hn, c:{نوع:شمار}, e:[[نوع، مرجع، متن، شمارهٔ واژه، جزئیات، [پیش، پس]، اطمینان]], dc/n (حرف)، dw/wn (واژه)، cer، wer، st } ؛ CER/WER فقط از اشکال املایی ساخته می‌شود (حاشیه و ناحیهٔ ناهمخوان کنار می‌روند) و بدون ماتریس حرفیِ کل صفحه محاسبه می‌شود */
-    var R = audTok(ref), H = audTok(hyp), rn = R.length, hn = H.length, o = { rn: rn, hn: hn, c: {}, e: [], cer: null, wer: null, dc: 0, n: 0, dw: 0, wn: 0, st: 'ok' }, rk, hk, ops, regs = [], cur = null, k, q, zc = 0, mc = 0, mw, raw = 0, ex = 0, exw = 0,
-        add = function(t, w){ o.c[t] = (o.c[t] || 0) + (w || 1); },
-        len = function(L){ return L.reduce(function(a, x){ return a + x.k.length; }, 0); },
-        cx = function(a, b){ return [R[a - 1] ? audDz(R[a - 1].z) : '', R[b + 1] ? audDz(R[b + 1].z) : '']; },
-        push = function(t, r, h, at, d, a, b, cf){ o.e.push([t, r, h, at + 1, d || '', cx(a, b), cf || '']); },
-        cut = function(s){ return s.length > 70 ? s.slice(0, 70) + '…' : s; },
-        zwm = function(ri, hi){ if (R[ri].z !== H[hi].z) { add('zw'); if (zc++ < 10) push('zw', audDz(R[ri].z), audDz(H[hi].z), ri, '', ri, ri); } },
-        kj = function(L){ return L.map(function(x){ return x.k; }); },
-        pair = function(ri, hi){   /* یک جفت واژهٔ جایگزین‌شده */
-          var w = audWord(R[ri].k, H[hi].k), t = w.t, cf = lex && t !== 'digit' && t !== 'wsub' && R[ri].k.length >= 3 && H[hi].k.length >= 3 ? audConf(R[ri].k, H[hi].k) : '';
-          o.dc += w.n; o.dw += 1; add(t); push(t, audDz(R[ri].z), audDz(H[hi].z), ri, t === 'wsub' ? '' : w.d, ri, ri, cf);
-        };
-    if (!rn || !hn) { o.st = rn ? 'nohyp' : 'noref'; return o; }
-    rk = kj(R); hk = kj(H);
-    ops = audAlign(rk, hk);
-    if (!ops.length) { o.st = 'big'; return o; }
-    ops.forEach(function(q){ if (q[0] !== 'm') raw++; });
-    if (rn >= 5 && raw / rn >= 0.5) { o.st = 'unrel'; o.wer = raw / rn; return o; }   /* نیمی از واژه‌ها ناهمخوان = احتمالاً صفحهٔ دیگر/ترتیب متفاوت/لایهٔ خراب؛ فهرست‌کردنش نویز است */
-    o.n = len(R); o.wn = rn;
-    for (k = 0; k < ops.length; k++) {
-      q = ops[k];
-      if (q[0] === 'm') { if (cur) { regs.push(cur); cur = null; } zwm(q[1], q[2]); continue; }
-      if (!cur) cur = { at: q[1], R: [], H: [], ops: [] };
-      cur.ops.push(q);
-      if (q[0] !== 'i') cur.R.push(q[1]);
-      if (q[0] !== 'd') cur.H.push(q[2]);
-    }
-    if (cur) regs.push(cur);
-    mw = Math.min(12, Math.max(3, Math.round(rn * 0.12)));   /* پنجرهٔ حاشیه: ۱۲٪ واژه‌های صفحه (۳ تا ۱۲ واژه) */
-    function classify(g, refined){
-      var Rt = g.R.map(function(i){ return R[i]; }), Ht = g.H.map(function(i){ return H[i]; }), nR = Rt.length, nH = Ht.length, a = nR ? g.R[0] : g.at, b = nR ? g.R[nR - 1] : g.at - 1,
-          rs = kj(Rt).join(''), hs = kj(Ht).join(''), rz = Rt.map(function(x){ return audDz(x.z); }).join(' '), hz = Ht.map(function(x){ return audDz(x.z); }).join(' '), w, t, ro, subs, cur2, gR, runD, runI, pi, flush;
-      if (!nR) { if (nH > 8) { add('big'); push('big', '', cut(hz), g.at, '0/' + nH, g.at, g.at - 1); } else { add('wins', nH); o.dc += len(Ht); o.dw += nH; push('wins', '', cut(hz), g.at, '', g.at, g.at - 1); } return; }
-      if (!nH) {
-        if (nR <= mw + 2 && (a === 0 || b === rn - 1) && (nR >= 2 || /^[۰-۹]+$/.test(Rt[0].k))) { add('mg', nR); ex += len(Rt); exw += nR; if (mc++ < 3) push('mg', cut(rz), '', a, '', a, b); }   /* بخش افتادهٔ چسبیده به لبهٔ صفحه = سرصفحه، پاصفحه یا شمارهٔ صفحه؛ عمداً از متن نهایی برداشته می‌شود */
-        else if (nR > 8) { add('big'); ex += len(Rt); exw += nR; push('big', cut(rz), '', a, nR + '/0', a, b); }   /* بلوک بلند افتاده = پاورقی/ستون/ترتیب، نه املا */
-        else { add('wdel', nR); o.dc += len(Rt); o.dw += nR; push('wdel', cut(rz), '', a, '', a, b); }
-        return;
-      }
-      if (rs === hs) {   /* همان حرف‌ها با تقسیم‌بندی دیگر */
-        t = rz.replace(/\u200c/g, ' ') === hz.replace(/\u200c/g, ' ') ? 'zw' : nH < nR ? 'merged' : 'split';
-        add(t); if (t !== 'zw') o.dw += Math.max(nR, nH);
-        if (t !== 'zw' || zc++ < 10) push(t, cut(rz), cut(hz), a, '', a, b);
-        return;
-      }
-      if (Math.max(nR, nH) > 8) { add('big'); ex += len(Rt); exw += nR; push('big', cut(rz), cut(hz), a, nR + '/' + nH, a, b); return; }
-      if (!refined) {   /* بازترازبندی درون ناحیه با هزینهٔ شباهت: ممکن است واژهٔ برابر یا جفتِ بهتری پیدا کند */
-        ro = audRefine(kj(Rt), kj(Ht)); subs = []; cur2 = null;
-        gR = function(x){ return x < nR ? g.R[x] : g.R[nR - 1] + 1; };
-        ro.forEach(function(q){
-          if (q[0] === 'm') { if (cur2) { subs.push(cur2); cur2 = null; } zwm(g.R[q[1]], g.H[q[2]]); return; }
-          if (!cur2) cur2 = { at: q[0] === 'i' ? gR(q[1]) : g.R[q[1]], R: [], H: [], ops: [] };
-          if (q[0] === 's') { cur2.R.push(g.R[q[1]]); cur2.H.push(g.H[q[2]]); cur2.ops.push(['s', g.R[q[1]], g.H[q[2]]]); }
-          else if (q[0] === 'd') { cur2.R.push(g.R[q[1]]); cur2.ops.push(['d', g.R[q[1]], 0]); }
-          else { cur2.H.push(g.H[q[2]]); cur2.ops.push(['i', gR(q[1]), g.H[q[2]]]); }
-        });
-        if (cur2) subs.push(cur2);
-        if (!(subs.length === 1 && subs[0].R.length === nR && subs[0].H.length === nH)) { subs.forEach(function(h){ classify(h, true); }); return; }
-        g = subs[0];
-      }
-      if (!g.ops.some(function(q){ return q[0] !== 's'; })) { g.ops.forEach(function(q){ pair(q[1], q[2]); }); return; }   /* فقط جایگزینی */
-      w = audWord(rs, hs);
-      if (w.n <= 0.35 * Math.max(rs.length, hs.length)) {   /* حرف‌ها تقریباً یکی‌اند: چسبیده/جداشده همراه با خطای حرف */
-        w = audWord(kj(Rt).join(' '), kj(Ht).join(' '));
-        add('mix'); o.dc += w.n; o.dw += Math.max(nR, nH); push('mix', cut(rz), cut(hz), a, w.d, a, b);
-        return;
-      }
-      runD = []; runI = []; pi = 0;
-      flush = function(){   /* جایگزینی‌ها جفت می‌شوند؛ واژه‌های افتاده/اضافهٔ پیوسته یک ثبت */
-        if (runD.length) { add('wdel', runD.length); o.dw += runD.length; o.dc += runD.reduce(function(s2, q2){ return s2 + R[q2].k.length; }, 0); push('wdel', cut(runD.map(function(q2){ return audDz(R[q2].z); }).join(' ')), '', runD[0], '', runD[0], runD[runD.length - 1]); runD = []; }
-        if (runI.length) { add('wins', runI.length); o.dw += runI.length; o.dc += runI.reduce(function(s2, q2){ return s2 + H[q2].k.length; }, 0); push('wins', '', cut(runI.map(function(q2){ return audDz(H[q2].z); }).join(' ')), pi, '', pi, pi - 1); runI = []; }
-      };
-      g.ops.forEach(function(q){
-        if (q[0] === 's') { flush(); pair(q[1], q[2]); }
-        else if (q[0] === 'd') runD.push(q[1]);
-        else { if (!runI.length) pi = q[1]; runI.push(q[2]); }
-      });
-      flush();
-    }
-    regs.forEach(function(g){ classify(g, false); });
-    o.n -= ex; o.wn -= exw;
-    o.cer = o.n > 0 ? o.dc / o.n : null; o.wer = o.wn > 0 ? o.dw / o.wn : null;
-    o.e.sort(function(x, y){ return x[3] - y[3]; });
-    return o;
-  }
-  function audSum(pg){   /* جمع‌بندی همهٔ صفحه‌ها */
-    var s = { np: 0, rn: 0, hn: 0, c: {}, err: 0, dc: 0, n: 0, dw: 0, wn: 0, unrel: [], conf: {}, wr: {}, pe: [] }, p, x, k, i, r, ds, e;
-    for (p in pg) {
-      x = pg[p];
-      if (x.st === 'unrel') { s.unrel.push(+p); continue; }
-      if (x.st !== 'ok') continue;
-      s.np++; s.rn += x.rn; s.hn += x.hn; s.dc += x.dc; s.n += x.n; s.dw += x.dw; s.wn += x.wn;
-      for (k in x.c) s.c[k] = (s.c[k] || 0) + x.c[k];
-      e = 0; AUD_ERR.forEach(function(t){ e += x.c[t] || 0; }); if (e) s.pe.push([+p, e]);
-      for (i = 0; i < x.e.length; i++) {
-        r = x.e[i];
-        if (!AUD_ONE[r[0]]) continue;
-        (r[4] ? r[4].split(' ') : []).forEach(function(c){ s.conf[c] = (s.conf[c] || 0) + 1; });
-        k = r[1] + ' ← ' + r[2]; s.wr[k] = (s.wr[k] || 0) + 1;
-      }
-    }
-    AUD_ERR.forEach(function(t){ s.err += s.c[t] || 0; });
-    return s;
-  }
-  function audText(res, maxL){   /* گزارش متنی قابل‌کپی؛ maxL = سقف سطرها */
-    var s = audSum(res.pages), L = [], ps = Object.keys(res.pages).map(Number).sort(function(a, b){ return a - b; }), lb = function(t){ return AUD_LB[t] || t; },
-        pc = function(a, b){ return b ? (100 * a / b).toFixed(2) + '٪' : '—'; },
-        top = function(m, min, n){ return Object.keys(m).filter(function(k){ return m[k] >= min; }).sort(function(a, b){ return m[b] - m[a]; }).slice(0, n).map(function(k){ return k + '×' + m[k]; }); },
-        line = function(r){ return '#' + r[3] + ' ' + lb(r[0]) + ': «' + (r[1] || '—') + '» ← «' + (r[2] || '—') + '»' + (r[4] && r[0] !== 'big' ? ' [' + r[4] + ']' : '') + (r[0] === 'big' ? ' (' + r[4] + ' واژه)' : '') + (r[6] === 'hi' ? ' ✓قطعی' : r[6] === 'lo' ? ' ⚠مرجع‌مشکوک' : '') + (r[5] && (r[5][0] || r[5][1]) ? ' | …' + r[5][0] + ' ⟨…⟩ ' + r[5][1] : ''); },
-        zl = [], ml = [], i, x, e, t, parts = [], tp;
-    L.push('ممیز املایی با نسخهٔ اصلی — ' + (res.ver || '') + ' | ' + (res.doc || '') + ' | ' + (res.ts ? new Date(res.ts).toISOString().slice(0, 16).replace('T', ' ') : ''));
-    L.push('مرجع: ' + (res.ref || '—') + ' | متن استخراج‌شده: ' + (res.cand === 'ocr' ? 'خروجی خام OCR' : 'متن نهایی برنامه') + ' | صفحه‌های درخواستی: ' + (res.rng || '—') + (res.stopped ? ' | ناتمام (متوقف شد)' : ''));
-    L.push('مقایسه‌شده: ' + s.np + ' صفحه' + (s.unrel.length ? ' | ناهمخوان (CER ≥ ۵۰٪؛ فهرست نشد): ' + s.unrel.join(',') : '') + ((res.noref || []).length ? ' | بدون مرجع: ' + res.noref.length + ' صفحه' + (res.noref.length <= 30 ? ' (' + res.noref.join(',') + ')' : '') : '') + ((res.nohyp || []).length ? ' | بدون متن استخراج‌شده: ' + res.nohyp.length + ' صفحه' + (res.nohyp.length <= 30 ? ' (' + res.nohyp.join(',') + ')' : '') : ''));
-    L.push('واژهٔ مرجع: ' + s.rn + ' | اشکال املایی: ' + s.err + ' (' + pc(s.err, s.rn) + ' واژه‌ها) | CER ' + pc(s.dc, s.n) + ' | WER ' + pc(s.dw, s.wn));
-    AUD_ERR.forEach(function(k){ if (s.c[k]) parts.push(lb(k) + ' ' + s.c[k]); });
-    L.push('نوع اشکال: ' + (parts.length ? parts.join('، ') : 'هیچ'));
-    L.push('خارج از شمارش: نیم‌فاصله/فاصله ' + (s.c.zw || 0) + '، سرصفحه/پاصفحه ' + (s.c.mg || 0) + ' واژه، ناحیهٔ ناهمخوان ' + (s.c.big || 0));
-    tp = top(s.conf, 2, 16); if (tp.length) L.push('پرتکرارترین خطای حرف (مرجع→متن): ' + tp.join(' '));
-    tp = top(s.wr, 2, 12); if (tp.length) L.push('پرتکرارترین واژه‌های اشتباه (مرجع ← متن): ' + tp.join(' ؛ '));
-    s.pe.sort(function(a, b){ return b[1] - a[1]; }); if (s.pe.length) L.push('بیشترین اشکال: ' + s.pe.slice(0, 10).map(function(x){ return 'p' + x[0] + '=' + x[1]; }).join(' '));
-    for (i = 0; i < ps.length; i++) {
-      x = res.pages[ps[i]]; if (x.st !== 'ok') continue;
-      e = 0; AUD_ERR.forEach(function(k){ e += x.c[k] || 0; });
-      x.e.forEach(function(r){ if (r[0] === 'zw') zl.push('  p' + ps[i] + ' ' + line(r)); else if (r[0] === 'mg') ml.push('  p' + ps[i] + ' ' + line(r)); });
-      if (!e && !x.c.big) continue;
-      L.push('');
-      L.push('--- صفحهٔ ' + ps[i] + ' (' + (x.s === 'M' ? 'مرجع دستی' : 'لایهٔ متنی') + ' · CER ' + (x.cer == null ? '—' : (100 * x.cer).toFixed(1) + '٪') + ' · ' + e + ' اشکال)' + (x.tr ? ' — فهرست کوتاه‌شده' : '') + ' ---');
-      x.e.forEach(function(r){ if (r[0] !== 'zw' && r[0] !== 'mg') L.push('  ' + line(r)); });
-    }
-    if (zl.length || ml.length) { L.push(''); L.push('--- خارج از شمارش (نمونه) ---'); zl.slice(0, 40).forEach(function(v){ L.push(v); }); ml.slice(0, 20).forEach(function(v){ L.push(v); }); }
-    if (maxL && L.length > maxL) { t = L.length; L.length = maxL; L.push('… ' + (t - maxL) + ' سطر دیگر؛ فهرست کامل را با «ذخیرهٔ فایل» بگیرید.'); }
-    return L.join('\n');
-  }
-  function audLayerOK(t){   /* لایهٔ متنی سالم: فارسی‌غالب، بدون کدگذاری خراب (همان محک سنجش خودکار، اما صفحه‌های کوتاه هم مجازند) */
-    var s = String(t || ''), z = s.replace(/\s/g, ''), a, l;
-    if (z.length < 80) return false;
-    a = (s.match(/[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]/g) || []).length; l = (s.match(/[A-Za-z]/g) || []).length;
-    return a >= 60 && a >= 3 * l && !bad(s) && !refBad(s) && !numHeavy(s);
-  }
-  /*@@AUD:/A*/
-  /* r223: رابط ممیز املایی (کادر #audBox): مرجع هر صفحه = متن دستی «--- 12 ---» (همان کادر سنجش خودکار) یا لایهٔ متنی سالم PDF؛ متن استخراج‌شده = متن نهایی برنامه یا خروجی خام OCR. نتیجه برای هر سند در localStorage ثبت می‌شود و هیچ متنی تغییر نمی‌کند */
-  (function(){
-    var busy = false, stopF = false, last = null, box = $('#audBox');
-    if (!box) return;
-    var say = function(t){ var e = $('#audSt'); if (e) e.textContent = t || ''; },
-        put = function(t){ var e = $('#audOut'); if (e) e.value = t || ''; },
-        key = function(){ return 'aud:' + (ocrKey || docName || 'doc'); },
-        tick = function(){ return new Promise(function(r){ setTimeout(r, 0); }); },
-        stamp = function(r){ return r && r.ts ? new Date(r.ts).toISOString().slice(0, 16).replace('T', ' ') : ''; };
-    function load(){ try { var s = sget(key(), ''); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
-    function save(res){
-      var s, k = key();
-      try {
-        s = JSON.stringify(res);
-        if (s.length > 700000) { Object.keys(res.pages).forEach(function(p){ var e = res.pages[p].e; if (e && e.length > 25) { res.pages[p].e = e.slice(0, 25); res.pages[p].tr = 1; } }); res.trim = 1; s = JSON.stringify(res); }
-        if (s.length > 900000) { sset(k, ''); return false; }
-        sset(k, s);
-        return sget(k, '').length === s.length;
-      } catch (e) { return false; }
-    }
-    async function run(){
-      var b = $('#audGo'), b0 = 'مقایسه و ثبت', cand = $('#audCand').value, rg = $('#audRng').value, n = rawItems.length, doc = pdfDoc, pages = [], man, txt, p, i, a, z, r, ref = {}, noref = [], nohyp = [], fin = {}, rp, pg = {}, x, hy, lex, res, nm = 0, nl = 0, t0 = Date.now(), ok, s;
-      if (busy) { stopF = true; return; }
-      if (!pdfDoc || !n) { say('ابتدا PDF را باز کنید.'); return; }
-      if (ocrBusy) { say('OCR در حال اجراست؛ پس از پایان دوباره امتحان کنید.'); return; }
-      if (rg === 'cur') pages = [Math.min(n, Math.max(1, vgCur()))];
-      else { a = rg === 'all' ? 1 : Math.max(1, +$('#audFrom').value || 1); z = rg === 'all' ? n : Math.min(n, +$('#audTo').value || n); for (p = a; p <= z; p++) pages.push(p); }
-      if (!pages.length) { say('بازهٔ صفحه‌ها نادرست است.'); return; }
-      txt = ($('#cerAutoRef').value || '').trim() || sget('cerRef:' + ocrKey, '');
-      man = cerParse(txt);
-      busy = true; stopF = false; b.textContent = 'توقف'; put('');
-      try {
-        for (i = 0; i < pages.length && !stopF; i++) {
-          p = pages[i];
-          if (man[p] && cerNorm(man[p]).length >= 20) { ref[p] = { t: man[p], s: 'M' }; nm++; }
-          else { r = cerLayer(p); if (audLayerOK(r)) { ref[p] = { t: r, s: 'L' }; nl++; } else noref.push(p); }
-          if (i % 30 === 29) { say('بررسی مرجع صفحه‌ها… ' + nf.format(i + 1) + ' از ' + nf.format(pages.length)); await tick(); if (doc !== pdfDoc) { say('سند عوض شد؛ مقایسه متوقف شد.'); return; } }
-        }
-        rp = Object.keys(ref).map(Number).sort(function(u, v){ return u - v; });
-        if (!rp.length) { say(stopF ? 'متوقف شد.' : 'هیچ‌یک از این صفحه‌ها مرجع ندارند: لایهٔ متنی سالم نیست (اسکن یا کدگذاری خراب). متن درست صفحه‌ها را با قالب «--- 12 ---» در کادر «مرجع چندصفحه‌ای» (بخش پیشرفته) بچسبانید.'); return; }
-        if (cand === 'fin' && !stopF) { say('ساخت متن نهایی ' + nf.format(rp.length) + ' صفحه با زنجیرهٔ متن برنامه…'); try { fin = await cerPost(rp); } catch (e) { fin = {}; } }
-        if (doc !== pdfDoc) { say('سند عوض شد؛ مقایسه متوقف شد.'); return; }
-        lex = audLex();
-        for (i = 0; i < rp.length && !stopF; i++) {
-          p = rp[i]; hy = cand === 'fin' ? fin[p] : ocrPages[p];
-          if (hy == null || !String(hy).replace(/\s/g, '')) { nohyp.push(p); continue; }
-          x = audCmp(ref[p].t, hy, lex); x.s = ref[p].s; pg[p] = x;
-          if (i % 5 === 4) { say('مقایسهٔ صفحه ' + nf.format(p) + ' (' + nf.format(i + 1) + ' از ' + nf.format(rp.length) + ')…'); await tick(); if (doc !== pdfDoc) { say('سند عوض شد؛ مقایسه متوقف شد.'); return; } }
-        }
-        res = { v: 1, ver: APP_BUILD, ts: Date.now(), doc: docName || '', key: ocrKey || '', cand: cand, ref: nm && nl ? 'دستی (' + nm + ' صفحه) + لایهٔ متنی (' + nl + ' صفحه)' : nm ? 'دستی' : 'لایهٔ متنی PDF', rng: rg === 'cur' ? 'صفحهٔ ' + pages[0] : pages[0] + '–' + pages[pages.length - 1] + ' (' + pages.length + ' صفحه)', pages: pg, noref: noref, nohyp: nohyp, stopped: stopF };
-        ok = save(res); last = res; s = audSum(res.pages);
-        put(audText(res, 700));
-        say((stopF ? 'متوقف شد (نتیجهٔ ناتمام). ' : 'پایان. ') + nf.format(s.np) + ' صفحه مقایسه شد؛ ' + nf.format(s.err) + ' اشکال املایی' + (s.unrel.length ? '؛ ' + nf.format(s.unrel.length) + ' صفحهٔ ناهمخوان' : '') + (noref.length ? '؛ ' + nf.format(noref.length) + ' صفحه بدون مرجع' : '') + ' — ' + (ok ? 'ثبت شد' : 'ثبت ماندگار نشد (حجم زیاد)؛ «ذخیرهٔ فایل» را بزنید') + ' · ' + Math.round((Date.now() - t0) / 1000) + ' ثانیه.');
-      } catch (e) { say('خطا در مقایسه: ' + String((e && e.message) || e).slice(0, 160)); }
-      finally { busy = false; stopF = false; b.textContent = b0; }
-    }
-    $('#audGo').onclick = run;
-    $('#audRng').onchange = function(){ $('#audRg2').hidden = this.value !== 'range'; };
-    $('#audShow').onclick = function(){
-      var r = load(), s;
-      if (!r) { put(''); say('برای این سند ثبتی نیست.'); return; }
-      last = r; s = audSum(r.pages); put(audText(r, 700));
-      say('ثبت ذخیره‌شده (' + stamp(r) + '): ' + nf.format(s.np) + ' صفحه، ' + nf.format(s.err) + ' اشکال املایی.');
-    };
-    $('#audCopy').onclick = function(){ var t = $('#audOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { var p = navigator.clipboard.writeText(t.value); if (p && p.catch) p.catch(fb); } catch (e) { fb(); } };
-    $('#audSave').onclick = function(){
-      var r = last || load(), nm;
-      if (!r) { say('ثبتی برای ذخیره نیست؛ ابتدا مقایسه کنید.'); return; }
-      nm = String(docName || 'doc').replace(/\.pdf$/i, '').replace(/[^\p{L}\p{N}_-]+/gu, '_').slice(0, 40) || 'doc';
-      try { msDl(new Blob([audText(r, 0) + '\n\nJSON: ' + JSON.stringify(r)], { type: 'text/plain;charset=utf-8' }), 'aud-' + nm + '.txt'); say('فایل «aud-' + nm + '.txt» ذخیره شد.'); } catch (e) { say('ذخیرهٔ فایل نشد؛ «کپی» را بزنید.'); }
-    };
-    $('#audClr').onclick = function(){ sset(key(), ''); last = null; put(''); say('ثبت این سند پاک شد.'); };
-    box.addEventListener('toggle', function(){ var r; if (box.open && !$('#audOut').value) { r = load(); if (r) { last = r; put(audText(r, 700)); say('آخرین ثبت این سند (' + stamp(r) + ') نمایش داده شد.'); } } });
-  })();
   $('#natRetryBtn').onclick = function(){ var r = $('#natAutoRes'); try { r.textContent = window.ocrNative(1) + ' — یک OCR کوتاه (۳ تا ۵ صفحه) اجرا کنید و گزارش «سرعت OCR (JSON)» را بگیرید.'; } catch (e) { r.textContent = 'خطا: ' + String((e && e.message) || e).slice(0, 120); } };   /* r80: پاک‌کردن پرچم خرابی بومی بدون کنسول */
   $('#natAutoBtn').onclick = async function(){   /* r28: اجرای ocrNatAuto از رابط (بدون کنسول) */
     var b = this, r = $('#natAutoRes'); if (b.disabled) return; b.disabled = true;
