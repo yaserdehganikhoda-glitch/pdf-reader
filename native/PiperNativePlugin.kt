@@ -453,7 +453,7 @@ class PiperNativePlugin : Plugin() {
 
     @PluginMethod
     fun ping(call: PluginCall) {
-        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r31 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
+        call.resolve(JSObject().put("ok", true).put("player", true).put("build", "kt-r32 · sherpa-" + ENGINE_VER + " · phon-" + phonTag()).put("media", true).put("ndm", NeuralDenoise.available(context)))
     }
 
     @PluginMethod
@@ -1347,7 +1347,7 @@ class PiperNativePlugin : Plugin() {
                     for (i in 0 until partsArr.length()) {
                         val o = partsArr.getJSONObject(i)
                         items.add(Pair(o.optString("t", ""), o.optDouble("s", sp.toDouble()).toFloat().coerceIn(0.4f, 2.5f)))
-                        itemGaps.add(o.optDouble("g", gap.toDouble()).toFloat().coerceIn(0f, 1.5f))
+                        itemGaps.add(o.optDouble("g", gap.toDouble()).toFloat().coerceIn(0f, 8f))
                     }
                 } else { items.add(Pair(text, sp)); itemGaps.add(gap) }
                 // r17: حذف‌نویز عصبی (DPDFNet 48kHz) پیش از فیلتر کلاسیک: سطح ۲ ← ۸۵٪، سطح ۳ ← کامل؛ سطح ۰/۱ بی‌اثر. اگر مدل/کتابخانه نبود ndMix=0 و فقط فیلتر کلاسیک اجرا می‌شود.
@@ -2071,7 +2071,7 @@ class PiperNativePlugin : Plugin() {
     fun playerQueue(call: PluginCall) {
         val h = call.getInt("handle") ?: return call.reject("handle")
         val pcm = pcmStore[h] ?: return call.reject("NO_HANDLE")
-        val gap = (call.getInt("gapMs") ?: 0).coerceIn(0, 3000)
+        val gap = (call.getInt("gapMs") ?: 0).coerceIn(0, 8000)
         val qrIn = call.getFloat("rate")
         val qr = if (qrIn != null) effRate(qrIn.coerceIn(0.4f, 2.5f)) else -1f
         val item = PlItem(h, pcm, gap, qr)
