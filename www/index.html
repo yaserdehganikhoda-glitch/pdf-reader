@@ -10007,7 +10007,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r228 · 2026-12-22 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1', npBuild = '';
+  var APP_BUILD = 'html-r229 · 2026-12-22 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -10635,14 +10635,32 @@ function svLvT(id, sg){   /* هدف تراز بلندی: میانهٔ ۱۵ تک�
   return Math.round((s[(s.length - 1) >> 1] + s[s.length >> 1]) * 5) / 10;
 }
 function hsHpWhy(h){ return h ? (h.nan > 0 ? 'مقدار نامعتبر (NaN/Inf) در صدا' : hsPcmWhy(h)) : ''; }   /* h: آمار PCM بومی (hs) */
-function hsWhy(c, b){   /* دلیل مشکوک‌بودن طول؛ '' = سالم */
-  var Ln = (c.text.match(/[\p{L}\p{N}]/gu) || []).length, dur = (b.size - 44) / ((b.sr || 22050) * 2), cps;
-  if (Ln < 3) return '';
-  if (!(dur >= 0.15)) return 'خروجی خالی یا بسیار کوتاه';
-  if (hsDev !== null && isFinite(hsDev)) return hsDev > 0.6 ? 'طول بیش از ۶۰٪ بلندتر از پیش‌بینی (کشیده/گیرکرده)' : hsDev < -0.6 ? 'طول بیش از ۶۰٪ کوتاه‌تر از پیش‌بینی (بریده/جاافتاده)' : '';
-  if (Ln < 12) return '';
-  cps = Ln / dur;
-  return cps > 45 ? 'سرعت غیرعادی بالا (بریده)' : (cps < 3.5 && dur > 3) ? 'سرعت غیرعادی پایین (کشیده)' : '';
+function hsCps(c, b){   /* r229: سرعت گفتار بدون مکث‌های برنامه‌ریزی‌شدهٔ میان جمله‌ها */
+  var Ln = (c.text.match(/[\p{L}\p{N}]/gu) || []).length, dur = (b.size - 44) / ((b.sr || 22050) * 2), P = c.parts || [], pz = 0, i;
+  for (i = 0; i < P.length - 1; i++) pz += +P[i].g || 0;
+  var sp = Math.max(0.15, dur - pz);
+  return { Ln: Ln, dur: dur, sp: sp, cps: Ln / sp };
+}
+var HSC = {};
+function hsKey(c, vid){ return vid + '|' + paceSpeed(c.text); }   /* تاریخچهٔ جدا برای هر گوینده و سرعت ساخت */
+function hsCpsAdd(c, b, vid){
+  var q = hsCps(c, b), k = hsKey(c, vid), a = HSC[k] || (HSC[k] = []);
+  if (q.Ln >= 12 && isFinite(q.cps)) { a.push(q.cps); if (a.length > 15) a.shift(); }
+}
+function hsWhy(c, b, vid){   /* دلیل مشکوک‌بودن طول؛ '' = سالم */
+  var q = hsCps(c, b), a = HSC[hsKey(c, vid)], s, dev;
+  if (q.Ln < 3) return '';
+  if (!(q.dur >= 0.15)) return 'خروجی خالی یا بسیار کوتاه';
+  if (q.Ln < 12) return '';
+  if (q.Ln / q.dur > 45) return 'سرعت غیرعادی بالا (بریده)';
+  if (q.cps < 3.5 && q.sp > 3) return 'سرعت غیرعادی پایین (کشیده)';
+  if (a && a.length >= 8) {   /* r229: مقایسه با میانهٔ ۱۵ تکهٔ اخیر همان گوینده */
+    s = a.slice().sort(function(x, y){ return x - y; });
+    dev = (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2 / q.cps - 1;
+    if (dev > 0.6) return 'طول بیش از ۶۰٪ بلندتر از پیش‌بینی (کشیده/گیرکرده)';
+    if (dev < -0.6) return 'طول بیش از ۶۰٪ کوتاه‌تر از پیش‌بینی (بریده/جاافتاده)';
+  }
+  return '';
 }
 function hsRelease(b){ try { if (b && b.nh) NP.release({ handle: b.nh }).catch(function(){}); } catch (e) {} }
 /* ---- r137: ناظر هوشمند — ناظرهای تازه فقط اندازه‌گیری و ثبت می‌کنند؛ تنها دخالت: سبک‌سازی حافظه در حالت بحرانی و به‌تعویق‌انداختن کارهای پس‌زمینه در داغی ---- */
@@ -10918,25 +10936,25 @@ function hsGuard(c, v, b, ak){
   svTx(c);
   if (!b || c.start < 0 || !hsOn()) return b;
   if (!b.nh) {   /* PCM در JS هست (بدون پخش بومی): طول + بریدگی/بی‌صدایی */
-    hsDev = null; why = hsWhy(c, b);
+    why = hsWhy(c, b, v.id); hsCpsAdd(c, b, v.id);
     return (why ? Promise.resolve(why) : b.arrayBuffer().then(function(ab){ var q = hsPcm(new Int16Array(ab, 44, (ab.byteLength - 44) >> 1), 1 / 32768), w0 = hsPcmWhy(q); qs = q; if (!w0) { if (b.hp && isFinite(b.hp.a0)) {   /* r159: مسیر wav هم مثل بومی a0 پیش از تراز را ثبت کند (ar پس از تراز حلقهٔ بازخورد می‌سازد) */
            q.a0 = b.hp.a0; q.g = b.hp.g; q._sg = b.hp._sg; } svLoud(v.id, c, q); } return w0; })).then(function(w){   /* r158: بلندی فقط برای تکهٔ سالم ثبت می‌شود */
       if (!w) return b;
       HS.bad++;
       if (!hsRbOk()) { HS.kept++; hsLog('تکهٔ ' + c.start + ': ' + w + ' ← ساخت مجدد انجام نشد (سقف ۴ بار در دقیقه)'); hsEv(c, b, 'b', w, 'cap', qs); hsShow(); return b; }
       hsLog('تکهٔ ' + c.start + ': ' + w + ' ← ساخت مجدد «' + hsTx(c) + '»'); hsShow();
-      return hsLadder(c, v, w, function(b2){ if (!b2 || b2.nh) return 'نتیجهٔ ساخت مجدد نامعتبر'; hsDev = null; return hsWhy(c, b2); }, b).then(function(r){
+      return hsLadder(c, v, w, function(b2){ if (!b2 || b2.nh) return 'نتیجهٔ ساخت مجدد نامعتبر'; return hsWhy(c, b2, v.id); }, b).then(function(r){
         if (r.b) { HS.fixed++; hsEv(c, b, 'b', w, 'fixed' + (r.fb ? '@' + r.fb : ''), qs, r.b, ''); if (r.fb) hsLog('تکهٔ ' + c.start + ': با پلهٔ ' + r.fb + ' درست شد'); try { if (ak) achPut(ak, r.b, { v: v.id, sr: r.b.sr, np: r.b.np }); } catch (x) {} hsShow(); return r.b; }   /* r192: نسخهٔ سالم جای نسخهٔ خالیِ کش‌شده می‌نشیند */
         HS.kept++; hsEv(c, b, 'b', w, 'kept', qs, r.last, r.w); hsShow(); return b;
       });
     }).catch(function(e){ hsEv(c, b, 'b', '', 'err', qs, null, String((e && e.message) || e).slice(0, 80)); return b; });
   }
-  b._gv = gvFactor(c, b, v.id); b._dev = hsDev; why = hsWhy(c, b) || hsHpWhy(b.hp); svPzSt(b.pz);
+  b._gv = gvFactor(c, b, v.id); b._dev = hsDev; why = hsWhy(c, b, v.id) || hsHpWhy(b.hp); hsCpsAdd(c, b, v.id); svPzSt(b.pz);
   if (!why) { svLoud(v.id, c, b.hp); return b; }   /* r158: تکهٔ مشکوکِ در آستانهٔ جایگزینی وارد تاریخچهٔ بلندی/کف نویز نمی‌شود */
   HS.bad++;
   if (!hsRbOk()) { HS.kept++; hsLog('تکهٔ ' + c.start + ': ' + why + ' ← ساخت مجدد انجام نشد (سقف ۴ بار در دقیقه)'); hsEv(c, b, 'n', why, 'cap', b.hp); hsShow(); return b; }
   hsLog('تکهٔ ' + c.start + ': ' + why + ' ← ساخت مجدد «' + hsTx(c) + '»'); hsShow();
-  return hsLadder(c, v, why, function(b2){ if (!b2 || !b2.nh) return 'نتیجهٔ ساخت مجدد نامعتبر'; b2._gv = gvFactor(c, b2, v.id); b2._dev = hsDev; return hsWhy(c, b2) || hsHpWhy(b2.hp); }, b).then(function(r){
+  return hsLadder(c, v, why, function(b2){ if (!b2 || !b2.nh) return 'نتیجهٔ ساخت مجدد نامعتبر'; b2._gv = gvFactor(c, b2, v.id); b2._dev = hsDev; return hsWhy(c, b2, v.id) || hsHpWhy(b2.hp); }, b).then(function(r){
     if (!r.b) { HS.kept++; hsLog('تکهٔ ' + c.start + ': پس از همهٔ پله‌های ساخت مجدد هم مشکوک (' + r.w + ')'); hsEv(c, b, 'n', why, 'kept', b.hp, r.last, r.w); hsShow(); return b; }
     HS.fixed++; hsEv(c, b, 'n', why, 'fixed' + (r.fb ? '@' + r.fb : ''), b.hp, r.b, ''); if (r.fb) hsLog('تکهٔ ' + c.start + ': با پلهٔ ' + r.fb + ' درست شد'); hsShow();
     if (r.b.nh !== b.nh) hsRelease(b);
@@ -12929,7 +12947,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
   $('#vstyle').value = sget('vstyle', 'natural'); if (!STYLES[$('#vstyle').value]) $('#vstyle').value = 'natural';
   $('#vstyle').onchange = function(){ sset('vstyle', this.value); changed(); warmPiper(); };
   $('#nzNat').value = ['0', '1', '2', '3'].indexOf(sget('nzNat', '2')) >= 0 ? sget('nzNat', '2') : '2';
-  $('#nzNat').onchange = function(){ sset('nzNat', this.value); changed(); warmPiper(); };   /* r161 */
+  $('#nzNat').onchange = function(){ sset('nzNat', this.value); };   /* r161 */
   $('#emoLvl').value = ['0', '1', '2'].indexOf(sget('emoLvl', '0')) >= 0 ? sget('emoLvl', '0') : '0';
   $('#emoLvl').onchange = function(){ sset('emoLvl', this.value); changed(); };
   ['vclean', 'vclarity'].forEach(function(id){
@@ -13019,7 +13037,7 @@ function changed(){ if (CHH.n) { CHH.p = 1; return; } clearCache(); restartIfPla
       .catch(function(e){ achMsg('ورودی ناموفق بود: ' + em(e)); }).then(function(){ ach.busy = false; });
   };
   setTimeout(function(){ achTrim(); }, 5000);
-  $('#smartPace').onchange = function(){ sset('smartPace', this.checked ? '1' : '0'); changed(); warmPiper(); };
+  $('#smartPace').onchange = function(){ sset('smartPace', this.checked ? '1' : '0'); };
   $('#enh').onchange = function(){ sset('enh', this.checked ? '1' : '0'); changed(); };
   /* ===== r42: صفحهٔ مجزای واژه‌نامهٔ تلفظ — آمار، افزودن سریع، فهرست جست‌وجوپذیر، ابزارها و آزمون ===== */
   var dx = { lim: 40, q: '', tm: 0, tt: 0, undo: null, edit: false, stale: false, clr: 0 };
