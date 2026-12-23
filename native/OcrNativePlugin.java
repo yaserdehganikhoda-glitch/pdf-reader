@@ -284,6 +284,7 @@ public class OcrNativePlugin extends Plugin {
                             o.put("dims", new org.json.JSONArray(java.util.Arrays.toString(dm)));
                             o.put("k", K);
                             o.put("ms", ms);
+                            o.put("ep", S.ep);
                             o.put("rm", S.rm);                                  // r85: مدل واقعاً اجراشده
                             if (!S.why.isEmpty()) o.put("rmw", S.why);
                             o.put("idx", Base64.encodeToString(ib.array(), Base64.NO_WRAP));
