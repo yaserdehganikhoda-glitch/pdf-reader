@@ -1900,7 +1900,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
             <div style="margin-top:12px">
               <p class="hint">سنجش خودکار: متن مرجع چند صفحه را یک‌بار با قالب «--- 12 ---» (شمارهٔ صفحه بین دو خط تیره، متن درست در خطوط بعدی) بچسبانید؛ برای همین سند ذخیره می‌شود. اگر خالی باشد از لایهٔ متنی PDF استفاده می‌شود. همهٔ حالت‌ها خودکار اجرا می‌شوند؛ فقط نتیجه را کپی کنید. نتایج OCR این صفحه‌ها پس از پایان به حالت قبل برمی‌گردد. «گیت INT8» مدل rec را در دو حالت fp32 و int8 می‌سنجد و فقط اگر ΔCER ≤ ۰٫۳٪ و ΔWER ≤ ۱٪ (و سرعت بهتر) باشد INT8 را فعال می‌کند؛ نیازمند فایل ocr/paddle/arabic_PP-OCRv5_mobile_rec_int8.onnx.</p>
               <textarea id="cerAutoRef" dir="auto" rows="4" style="width:100%" placeholder="--- 12 ---&#10;متن درست صفحهٔ ۱۲&#10;--- 13 ---&#10;متن درست صفحهٔ ۱۳" aria-label="مرجع چندصفحه‌ای"></textarea>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" id="cerAutoP2">سنجش خودکار: گذر دوم (۳ حالت)</button><button type="button" class="btn sm" id="cerAutoLm">سنجش خودکار: مدل زبانی (۴ حالت)</button><button type="button" class="btn sm" id="cerAutoI8">گیت INT8 (fp32 در برابر int8)</button><button type="button" class="btn sm" id="cerAutoCopy">کپی نتیجه</button></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button type="button" class="btn sm" id="cerAutoP2">سنجش خودکار: گذر دوم (۳ حالت)</button><button type="button" class="btn sm" id="cerAutoLm">سنجش خودکار: مدل زبانی (۴ حالت)</button><button type="button" class="btn sm" id="cerAutoI8">گیت INT8 (fp32 در برابر int8)</button><button type="button" class="btn sm" id="cerAutoTh">آزمون نخ‌ها (A/B، ۲۰ صفحه)</button><button type="button" class="btn sm" id="cerAutoCopy">کپی نتیجه</button></div>
               <textarea id="cerAutoOut" readonly rows="9" style="width:100%;direction:ltr;font:11px monospace;margin-top:6px" aria-label="نتیجهٔ سنجش خودکار"></textarea>
             </div>
           </div>
@@ -6173,7 +6173,7 @@ function jbWrapW(ls, old){
       }
       te = performance.now(); dd = natU8(v.u); te = performance.now() - te; r = await P.rec({ b: v.b, tw: v.tw, th: th, ep: ex.ep, ith: ex.ith, spin: ex.spin, mp: ex.mp, rm: i8use() ? 'int8' : '', data: dd }); dd = null;
       tb = performance.now(); ix = natB(r.idx); vl = natB(r.val); tb = performance.now() - tb; if (ocrPerf) { ocrPerf.rEnc = (ocrPerf.rEnc || 0) + te; ocrPerf.rDec = (ocrPerf.rDec || 0) + tb; }
-      if (ocrPerf) { ocrPerf.nc = (ocrPerf.nc | 0) + 1; if (r.rm !== undefined && r.rm !== null) ocrPerf.nrm = String(r.rm).slice(0, 12); if (r.rmw) ocrPerf.nrmw = String(r.rmw).slice(0, 260); ocrPerf.nms = (ocrPerf.nms || 0) + (performance.now() - t0); ocrPerf.nin = (ocrPerf.nin || 0) + (+r.ms || 0); }
+      if (ocrPerf) { ocrPerf.nc = (ocrPerf.nc | 0) + 1; if (r.rm !== undefined && r.rm !== null) ocrPerf.nrm = String(r.rm).slice(0, 12); if (r.ep) ocrPerf.nep = String(r.ep); if (r.rmw) ocrPerf.nrmw = String(r.rmw).slice(0, 260); ocrPerf.nms = (ocrPerf.nms || 0) + (performance.now() - t0); ocrPerf.nin = (ocrPerf.nin || 0) + (+r.ms || 0); }
       ln.ow.post('natres', { id: v.id, dims: r.dims, idx: ix.buffer, val: vl.buffer }, [ix.buffer, vl.buffer]);
     } catch (e) { try { ln.ow.post('natres', { id: v.id, err: String((e && e.message) || e).slice(0, 120) }); } catch (x) { window.__elogR && window.__elogR('c702', 'ln.ow.post(natres  id v.id err Str : ' + String((x && x.message) || x).slice(0, 80));} }
   }
@@ -7379,7 +7379,7 @@ function jbWrapW(ls, old){
         return { m: m, tr: tr, rt: performance.now() - trn };
       };
       var renderPage = function(pn){ var r = rch.then(function(){ return renderRaw(pn); }); rch = r.catch(function(){}); return r; };   /* رندرها پشت‌سرهم (بوم مشترک) */
-      if (!playing && sget('ocrNat', '') !== '0' && !natBadNow() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) { try { var ntag = 't2:' + (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0), ntt = (sget('ocrNatTuned', '') || '').split('='); if (!(ntt[0] === ntag && +ntt[1] && Date.now() - +ntt[1] < 2592e6) && Date.now() - (+sget('ocrNatTuneTry', '0') || 0) > 864e5 && thermal() < 2 && !(headroom() >= 0.8)) { status('بهینه‌سازی یک‌باره‌ی موتور OCR برای این گوشی (حدود نیم دقیقه)…'); if (await window.ocrNatQuick()) sset('ocrNatTuned', ntag + '=' + Date.now()); else sset('ocrNatTuneTry', String(Date.now())); } } catch (x) { sset('ocrNatTuneTry', String(Date.now())); } }   /* r82: تنظیم خودکار بومی؛ هر ۳۰ روز یا با تغییر گوشی؛ با گرمای زیاد یا هنگام پخش صدا انجام نمی‌شود */
+      if (!cerSet && !playing && sget('ocrNat', '') !== '0' && !natBadNow() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) { try { var ntag = 't2:' + (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0), ntt = (sget('ocrNatTuned', '') || '').split('='); if (!(ntt[0] === ntag && +ntt[1] && Date.now() - +ntt[1] < 2592e6) && Date.now() - (+sget('ocrNatTuneTry', '0') || 0) > 864e5 && thermal() < 2 && !(headroom() >= 0.8)) { status('بهینه‌سازی یک‌باره‌ی موتور OCR برای این گوشی (حدود نیم دقیقه)…'); if (await window.ocrNatQuick()) sset('ocrNatTuned', ntag + '=' + Date.now()); else sset('ocrNatTuneTry', String(Date.now())); } } catch (x) { sset('ocrNatTuneTry', String(Date.now())); } }   /* r82: تنظیم خودکار بومی؛ هر ۳۰ روز یا با تغییر گوشی؛ با گرمای زیاد یا هنگام پخش صدا انجام نمی‌شود */
       var natOn = sget('ocrNat', '') !== '0' && !natBadNow() && !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative), natFail = false;
       ocrNatSt = natOn ? 'on' : (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative ? 'off' : (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() ? 'none' : ''));
       var mkPr = function(ln, pn, kk){                             /* گزارش پیشرفت Worker ← ترد اصلی (با کاهش نرخ به‌روزرسانی) */
@@ -8552,7 +8552,7 @@ function jbWrapW(ls, old){
       if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} }
       if (loadTask) { try { loadTask.destroy(); } catch (e) {} }
       pdfDoc = null;
-      loadTask = pdfjsLib.getDocument({ data: buf, cMapUrl: new URL('lib/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('lib/standard_fonts/', location.href).href });
+      loadTask = pdfjsLib.getDocument({ isEvalSupported: false, data: buf, cMapUrl: new URL('lib/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('lib/standard_fonts/', location.href).href });
       var doc = await loadTask.promise; buf = null;
       if (lt !== loadTok) { try { doc.destroy(); } catch (e) {} return; }
       pdfDoc = doc; document.body.classList.add('has-doc'); hideHome(); try { if (typeof hMsg === 'function') hMsg(''); } catch (e) {}   /* r181: پیام خطای قدیمیِ کتابخانه پاک شود */
@@ -9901,7 +9901,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r232 · 2026-12-23 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1', npBuild = '';
+  var APP_BUILD = 'html-r234 · 2026-12-23 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13969,6 +13969,32 @@ function odOrt(rw, hw){                                            /* کلیده
     if (!r) { O = optsFix(opts()); r = lgFins(ps, n, ocrHarMap(), ocrEdMap()); }
     return r || {};
   }
+  /* r234: آزمون A/B نخ‌ها؛ A دوبار اجرا می‌شود (ابتدا و انتها) تا رانش دمایی معلوم شود */
+  function thArms(){ var b = natCfg(), m = function(n, c){ return [n, +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, c]; }; return [m('A فعلی', b), m('B spin=0', Object.assign({}, b, { spin: 0 })), m('C xnn ith=1', Object.assign({}, b, { ep: 'xnn', ith: 1, spin: 0 })), m('A تکرار', b)]; }
+  async function thCool(base, say, label){   /* دست‌کم ۶۰ث و تا برگشت دما به حالت شروع؛ سقف ۱۰ دقیقه */
+    var t0 = Date.now(), wl = null, e;
+    try { wl = await navigator.wakeLock.request('screen'); } catch (x) { window.__elogR && window.__elogR('th1', 'wakeLock: ' + x); }
+    for (;;) {
+      e = Math.round((Date.now() - t0) / 1000);
+      if (cerStopF || e >= 600 || (e >= 60 && thermal() <= base.t && headroom() <= base.h + 0.05)) break;
+      say(label + ' خنک‌سازی ' + e + 'ث — دما ' + thermal() + ' — صفحه روشن بماند');
+      await new Promise(function(r){ setTimeout(r, 1000); });
+    }
+    try { if (wl) wl.release(); } catch (x) { window.__elogR && window.__elogR('th2', 'release: ' + x); }
+  }
+  function thGate(res, arms, stopped){
+    var t = 'آزمون نخ‌ها:', a = res[0], z = res[3], best = 0, base, drift, gain, ok, end = function(msg){ return { o: { best: best, msg: msg }, txt: t + '\n' + msg }; };
+    res.forEach(function(r, j){ t += '\n' + r.m + ' ' + JSON.stringify(arms[j][3]) + ' | ep=' + r.ep + ' | nc=' + r.nc + ' | کل ' + r.wall + ' s/صفحه' + (r.hid ? ' | ⚠ پس‌زمینه' : '') + (r.bad ? ' | ⚠ موتور بومی خطا داد' : ''); });
+    if (stopped || res.length < 4) return end('ناتمام؛ تنظیمی عوض نشد.');
+    ok = function(j){ var r = res[j]; return r.nc > 0 && !r.hid && !r.bad && !r.fail.length && (arms[j][3].ep !== 'xnn' || r.ep === 'xnnpack') && r.ccer != null && a.ccer != null && r.ccer - a.ccer <= 0.1; };
+    if (!ok(0) || !ok(3)) return end('اجرای کنترل (A) معتبر نیست؛ تنظیمی عوض نشد.');
+    base = Math.min(a.wall, z.wall); drift = 100 * Math.abs(a.wall - z.wall) / base;
+    [1, 2].forEach(function(j){ if (ok(j) && (!best || res[j].wall < res[best].wall)) best = j; });
+    gain = best ? 100 * (1 - res[best].wall / base) : 0;
+    if (!best || gain < Math.max(5, drift)) { best = 0; return end('برنده‌ای نیست (رانش ' + drift.toFixed(1) + '٪)؛ تنظیم فعلی می‌ماند.'); }
+    sset('ocrNatCfg', JSON.stringify(arms[best][3])); sset('ocrNatTuned', 't2:' + (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0) + '=' + Date.now());
+    return end('✅ ' + res[best].m + ' ثبت شد: ' + gain.toFixed(1) + '٪ سریع‌تر (رانش ' + drift.toFixed(1) + '٪).');
+  }
   async function cerAutoRun(kind, btn){
     var out = $('#cerAutoOut'), say = function(t){ out.value = t; }, b0 = btn.textContent;
     if (cerBusy) { cerStopF = true; try { if (ocrBusy) runOcr(); } catch (e) {} return; }
@@ -13976,21 +14002,27 @@ function odOrt(rw, hw){                                            /* کلیده
     if (ocrBusy || man.busy) { say('OCR یا اسکن دستی در حال اجراست؛ ابتدا تمام یا متوقفش کنید.'); return; }
     var doc = pdfDoc, key = ocrKey, txt = $('#cerAutoRef').value.trim() || sget('cerRef:' + key, ''), refs = cerParse(txt), src = 'دستی', pns, c, i, k, p, mo, pj, res = [], bak = { p: {}, m: {}, g: {} }, sk = ['ocrP2', 'ocrP2V', 'ocrLmP', 'ocrLmN', 'ocrInt8', 'ocrKb'], sv = {}, t0 = Date.now(), modes, fl, ag, pc, lf, f0, dga, d1, v1, sc0, vp0, cw, tw0, tx, cl, th0, rawPg, rawAll = [], cm, smp;
     pns = Object.keys(refs).map(Number).filter(function(q){ return q >= 1 && q <= rawItems.length && cerNorm(refs[q]).length >= 20; }).sort(function(x, y){ return x - y; });
+    if (kind === 'th' && (!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) || sget('ocrNat', '') === '0' || natBadNow() || playing)) { say('این آزمون فقط با موتور بومی فعال و بدون پخش صدا اجرا می‌شود.'); return; }
+    if (kind === 'th' && pns.length < 20) pns = [];
     if (!pns.length) {
       src = 'لایهٔ متنی PDF'; refs = {}; c = [];
       for (i = 1; i <= rawItems.length; i++) { fl = cerLayer(i); if (fl.replace(/\s/g, '').length >= 400 && !bad(fl) && !refBad(fl) && !numHeavy(fl) && cerFa(fl)) { c.push(i); refs[i] = fl; } }
       if (c.length < 3) { say('لایهٔ متنی سالم فقط ' + c.length + ' صفحه است (حداقل ۳)؛ مرجع دستی با قالب «--- 12 ---» برای ۸–۲۰ صفحه بچسبانید.'); return; }
-      pns = []; for (i = 0; i < 4 && i < c.length; i++) pns.push(c[Math.floor(i * c.length / Math.min(4, c.length))]);
+      if (kind === 'th') { if (c.length < 20) { say('حداقل ۲۰ صفحه با لایهٔ متنی سالم لازم است؛ این PDF ' + c.length + ' صفحه دارد.'); return; } k = Math.floor((c.length - 20) / 2); pns = c.slice(k, k + 20); }
+      else { pns = []; for (i = 0; i < 4 && i < c.length; i++) pns.push(c[Math.floor(i * c.length / Math.min(4, c.length))]); }
     }
     if (!pns.length) { say('مرجعی نیست: متن مرجع را با قالب «--- 12 ---» بچسبانید (لایهٔ متنی سالم هم در PDF نیست؛ شاید انکودینگ فونت خراب است).'); return; }
-    modes = kind === 'i8'
+    modes = kind === 'th' ? thArms() : kind === 'i8'
       ? [['fp32 (پایه)', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '0'], ['int8', +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, '1']]
       : kind === 'lm'
       ? [['lm 1.0/-0.7 (پیش‌فرض)', 0, 1, '', ''], ['lm 0/0 (بدون مدل زبانی)', 0, 1, '0', '0'], ['lm 0.5/-0.4', 0, 1, '0.5', '-0.4'], ['lm 0.7/-0.5', 0, 1, '0.7', '-0.5']]
       : [['p2=0', 0, 1], ['p2=15', 15, 1], ['p2=15x2', 15, 2]];
 if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8 پیدا نشد: ' + PADF8 + '\nابتدا workflow «quantize-ocr» را اجرا و فایل را کنار ocr/paddle بگذارید (راهنما: ocr-r84-int8.md).'); return; } }
     cerBusy = true; cerStopF = false; btn.textContent = 'توقف سنجش';
+    var base = { t: thermal(), h: headroom() }, thx = null, thHid = false, onHid = function(){ if (document.hidden) thHid = true; }, tw1;
+    if (kind === 'th') sk.push('ocrNatCfg', 'ocrLanesMax', 'ocrLaneBest');
     try { sk.forEach(function(q){ sv[q] = localStorage.getItem(q); }); } catch (e) { window.__elogR && window.__elogR('c8212', 'sk.forEach(function(q) svq  localS : ' + String((e && e.message) || e).slice(0, 80));}
+    if (kind === 'th') { sset('ocrThBak', JSON.stringify(sv)); sset('ocrLanesMax', '1'); }
     pns.forEach(function(q){ bak.p[q] = ocrPages[q]; bak.m[q] = ocrMeta[q]; bak.g[q] = ocrGeo[q]; });
     try {
       /* r75: گرم‌کردن رندر. نخستین رندر یک صفحهٔ سنگین (رمزگشاهای WASM و فونت‌های pdf.js) کند است و در سنجش قبلی صفحهٔ ۱۷۱ در حالت اول رندر-تایم‌اوت شد؛ حالت‌های بعدی با همان صفحه ۰٫۲ثانیه رندر می‌شدند */
@@ -14006,13 +14038,16 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
       }
       for (i = 0; i < modes.length && !cerStopF && doc === pdfDoc; i++) {
         mo = modes[i];
-        if (i > 0) { for (cl = 25; cl > 0 && !cerStopF && doc === pdfDoc; cl--) { say('(' + (i + 1) + '/' + modes.length + ') خنک‌سازی ' + cl + 'ث — دما ' + thermal() + ' — از برنامه خارج نشوید…'); await new Promise(function(r){ setTimeout(r, 1000); }); } if (cerStopF || doc !== pdfDoc) break; }   /* گام ۳: مکث بین حالت‌ها (اثر تروتل روی زمان) */
+        if (kind === 'th') { await thCool(base, say, '(' + (i + 1) + '/' + modes.length + ')'); if (cerStopF || doc !== pdfDoc) break; }
+      else if (i > 0) { for (cl = 25; cl > 0 && !cerStopF && doc === pdfDoc; cl--) { say('(' + (i + 1) + '/' + modes.length + ') خنک‌سازی ' + cl + 'ث — دما ' + thermal() + ' — از برنامه خارج نشوید…'); await new Promise(function(r){ setTimeout(r, 1000); }); } if (cerStopF || doc !== pdfDoc) break; }   /* گام ۳: مکث بین حالت‌ها (اثر تروتل روی زمان) */
         th0 = thermal();
         say('(' + (i + 1) + '/' + modes.length + ') ' + mo[0] + ' — صفحه‌ها: ' + pns.join(',') + ' — از برنامه خارج نشوید…');
-        sset('ocrP2', String(mo[1])); sset('ocrP2V', String(mo[2])); if (kind === 'lm') { sset('ocrLmP', mo[3]); sset('ocrLmN', mo[4]); } if (kind === 'i8') sset('ocrInt8', mo[3]);
+        sset('ocrP2', String(mo[1])); sset('ocrP2V', String(mo[2])); if (kind === 'lm') { sset('ocrLmP', mo[3]); sset('ocrLmN', mo[4]); } if (kind === 'i8') sset('ocrInt8', mo[3]); if (kind === 'th') sset('ocrNatCfg', JSON.stringify(mo[3]));
         pns.forEach(function(q){ delete ocrPages[q]; delete ocrMeta[q]; delete ocrGeo[q]; ocrDirtyC[q] = 1; });
         dropKeep(); cerSet = {}; pns.forEach(function(q){ cerSet[q] = 1; });
-        try { await runOcr(); } finally { cerSet = null; }
+        thHid = document.hidden; document.addEventListener('visibilitychange', onHid); tw1 = Date.now();
+      try { await runOcr(); } finally { cerSet = null; document.removeEventListener('visibilitychange', onHid); }
+      thx = { wall: +((Date.now() - tw1) / 1000 / pns.length).toFixed(2), hid: thHid, nc: (ocrPerf && ocrPerf.nc) | 0, ep: (ocrPerf && ocrPerf.nep) || '?', bad: natBadNow() };
         pj = null; try { pj = JSON.parse(ocrPerfJson()); } catch (e) { window.__elogR && window.__elogR('c8235', 'pj  JSON.parse(ocrPerfJson()) : ' + String((e && e.message) || e).slice(0, 80));}
         lf = {}; try { Object.keys(ocrLastFail || {}).forEach(function(q){ lf[q] = String(ocrLastFail[q]).slice(0, 70); }); } catch (e) {}
         f0 = pns.filter(function(q){ return ocrPages[q] == null; });
@@ -14033,11 +14068,13 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
 pns.forEach(function(q){ if (ocrPages[q] != null && pq[q] != null) { var rp = cerOne(pq[q], refs[q]); pa.d += rp.dc; pa.n += rp.n; pa.wd += rp.dw; pa.wn += rp.wn; pcr[q] = +(100 * rp.dc / Math.max(1, rp.n)).toFixed(1); } });
 d1 = null; if (dga) d1 = { reg: dga.reg, spc: dga.spc, top: Object.keys(dga.conf).sort(function(x, y){ return dga.conf[y] - dga.conf[x]; }).slice(0, 16).map(function(x){ return x + '×' + dga.conf[x]; }), pg: dga.pg };
         res.push({ m: mo[0], cer: ag.n ? +(100 * ag.d / ag.n).toFixed(2) : null, wer: ag.wn ? +(100 * ag.wd / ag.wn).toFixed(2) : null, cns: ag.nn ? +(100 * ag.dn / ag.nn).toFixed(2) : null, wz: ag.zn ? +(100 * ag.dz / ag.zn).toFixed(2) : null, ppm: pj ? (pj.ppmClean != null ? pj.ppmClean : pj.ppm) : null, sPg: pj && pj.ms && pj.ms.total ? +(pj.ms.total.avg / 1000).toFixed(2) : null, p2n: pj && pj.acc ? pj.acc.p2n : null, p2w: pj && pj.acc ? pj.acc.p2w : null, binN: pj && pj.acc ? pj.acc.binN : null, binW: pj && pj.acc ? pj.acc.binW : null, q: pj && pj.acc ? pj.acc.qAvg : null, unk: pj && pj.acc ? pj.acc.lexUnknownPct : null, orP: pj && pj.acc ? pj.acc.orP : null, th0: th0, th: pj ? pj.thermMax : null, hr: pj ? pj.hrMax : null, nchk: pj && pj.ms && pj.ms.natChk ? +(pj.ms.natChk.n * pj.ms.natChk.avg / 1000).toFixed(2) : 0, pin: pj && pj.pinit && pj.pinit.length ? pj.pinit[pj.pinit.length - 1] : null, iv: pj && pj.ms && pj.ms.iv ? Math.round(pj.ms.iv.avg) : null, pg: pc, fail: fl, i8e: kind === 'i8' ? i8Eff(pj) : '', i8w: kind === 'i8' && !i8Eff(pj) ? i8Why(pj) : '', rt: f0, why: lf, dg: d1, st: cerStages(pj), smp: (ag.n && ag.d / ag.n >= 0.3) ? smp : null }); rawAll.push(rawPg);
-res[res.length - 1].pcer = pa.n ? +(100 * pa.d / pa.n).toFixed(2) : null; res[res.length - 1].pwer = pa.wn ? +(100 * pa.wd / pa.wn).toFixed(2) : null; res[res.length - 1].ppg = pcr;   /* r220 */
+if (kind === 'th') Object.assign(res[res.length - 1], thx);
+      res[res.length - 1].pcer = pa.n ? +(100 * pa.d / pa.n).toFixed(2) : null; res[res.length - 1].pwer = pa.wn ? +(100 * pa.wd / pa.wn).toFixed(2) : null; res[res.length - 1].ppg = pcr;   /* r220 */
       }
     } catch (e) { say('خطا در سنجش: ' + ((e && e.message) || e)); }
     cerSet = null; dropKeep(); cerBusy = false; btn.textContent = b0;
     try { sk.forEach(function(q){ if (sv[q] === null || sv[q] === undefined) localStorage.removeItem(q); else localStorage.setItem(q, sv[q]); }); } catch (e) {}
+    if (kind === 'th') sset('ocrThBak', '');
     if (doc === pdfDoc) {
       pns.forEach(function(q){ if (bak.p[q] != null) { ocrPages[q] = bak.p[q]; if (bak.m[q]) ocrMeta[q] = bak.m[q]; else delete ocrMeta[q]; if (bak.g[q]) ocrGeo[q] = bak.g[q]; else delete ocrGeo[q]; } else { delete ocrPages[q]; delete ocrMeta[q]; delete ocrGeo[q]; } ocrDirtyC[q] = 1; });
       try { await ocrSaveD(key, ocrPages, ocrGeo, ocrMeta); process(true); } catch (e) { window.__elogR && window.__elogR('c8258', 'await ocrSaveD(key ocrPages ocrGeo : ' + String((e && e.message) || e).slice(0, 80));}
@@ -14046,7 +14083,7 @@ res[res.length - 1].pcer = pa.n ? +(100 * pa.d / pa.n).toFixed(2) : null; res[re
     cm = pns.filter(function(q){ return rawAll.length && rawAll.every(function(rp){ return rp[q]; }); });   /* گام ۳: CER/WER فقط روی صفحه‌هایی که در همهٔ حالت‌ها خوانده شده‌اند (مقایسهٔ جفتی) */
     res.forEach(function(r, j){ var a = { dc: 0, n: 0, dw: 0, wn: 0 }; cm.forEach(function(q){ var x = rawAll[j][q]; a.dc += x.dc; a.n += x.n; a.dw += x.dw; a.wn += x.wn; }); r.ccer = a.n ? +(100 * a.dc / a.n).toFixed(2) : null; r.cwer = a.wn ? +(100 * a.dw / a.wn).toFixed(2) : null; });
     res.forEach(function(r, j){ r.dc = j === 0 || r.ccer == null || res[0].ccer == null ? null : +(r.ccer - res[0].ccer).toFixed(2); });
-    var gt = kind === 'i8' ? i8Gate(res, cm.length, cerStopF) : null;
+    var gt = kind === 'i8' ? i8Gate(res, cm.length, cerStopF) : kind === 'th' ? thGate(res, modes, cerStopF) : null;
     tx = 'CER-AUTO ' + APP_BUILD + (cerStopF ? ' (ناتمام)' : '') + '\nمرجع: ' + src + ' | صفحه‌ها: ' + pns.join(',') + (cm.length < pns.length ? ' | مشترک: ' + (cm.join(',') || '—') : '') + ' | ' + Math.round((Date.now() - t0) / 1000) + 's\nحالت | CER% | WER% | CERc% | WERc% | Δc | CERns% | WERz% | s/صفحه | ppm | دما شروع/بیشینه·hr | natChk s | pinit ms | iv ms | p2w/p2n | bin w/n | q | unk% | orP\n';
     res.forEach(function(r){ tx += r.m + ' | ' + r.cer + ' | ' + r.wer + ' | ' + r.ccer + ' | ' + r.cwer + ' | ' + (r.dc == null ? '-' : r.dc) + ' | ' + r.cns + ' | ' + r.wz + ' | ' + r.sPg + ' | ' + r.ppm + ' | ' + r.th0 + '/' + r.th + '·' + r.hr + ' | ' + r.nchk + ' | ' + r.pin + ' | ' + r.iv + ' | ' + r.p2w + '/' + r.p2n + ' | ' + r.binW + '/' + r.binN + ' | ' + r.q + ' | ' + r.unk + ' | ' + r.orP + (r.rt.length ? ' | تلاش دوباره: ' + r.rt.join(',') : '') + (r.fail.length ? ' | ناموفق: ' + r.fail.join(',') : '') + (r.rt.length && Object.keys(r.why).length ? ' | علت: ' + JSON.stringify(r.why) : '') + '\n'; });
     tx += 'CER% هر صفحه: ' + pns.map(function(q){ return 'p' + q + '=' + res.map(function(r){ return r.pg[q] == null ? '-' : r.pg[q]; }).join('/'); }).join(' ');
@@ -14066,6 +14103,8 @@ tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Obje
   $('#cerAutoP2').onclick = function(){ cerAutoRun('p2', this); };
   $('#cerAutoLm').onclick = function(){ cerAutoRun('lm', this); };
   $('#cerAutoI8').onclick = function(){ cerAutoRun('i8', this); };
+  $('#cerAutoTh').onclick = function(){ cerAutoRun('th', this); };
+  try { (function(b){ if (!b) return; Object.keys(b).forEach(function(q){ if (b[q] == null) localStorage.removeItem(q); else localStorage.setItem(q, b[q]); }); localStorage.removeItem('ocrThBak'); })(JSON.parse(localStorage.getItem('ocrThBak') || 'null')); } catch (e) { window.__elogR && window.__elogR('th3', 'ocrThBak: ' + e); }   /* آزمون نیمه‌کاره (بستن برنامه): برگرداندن تنظیمات */
   $('#cerAutoCopy').onclick = function(){ var t = $('#cerAutoOut'); var fb = function(){ try { t.select(); document.execCommand('copy'); } catch (x) {} }; try { var p = navigator.clipboard.writeText(t.value); if (p && p.catch) p.catch(fb); } catch (e) { fb(); } };
   $('#cerAutoRef').addEventListener('input', function(){ sset('cerRef:' + ocrKey, this.value); });
   $('#cerAutoRef').addEventListener('focus', function(){ if (!this.value) this.value = sget('cerRef:' + ocrKey, ''); });
@@ -14927,7 +14966,7 @@ tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Obje
     });
   }
   function thRender(buf){
-    var task = pdfjsLib.getDocument({ data: new Uint8Array(buf), cMapUrl: new URL('lib/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('lib/standard_fonts/', location.href).href }),
+    var task = pdfjsLib.getDocument({ isEvalSupported: false, data: new Uint8Array(buf), cMapUrl: new URL('lib/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('lib/standard_fonts/', location.href).href }),
         kill = setTimeout(function(){ try { task.destroy(); } catch (e) {} }, 20000), doc = null;
     return task.promise.then(function(d){
       doc = d; return d.getPage(1);
