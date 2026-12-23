@@ -9947,7 +9947,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r235 · 2026-12-23 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1', npBuild = '';
+  var APP_BUILD = 'html-r236 · 2026-12-23 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -14017,16 +14017,15 @@ function odOrt(rw, hw){                                            /* کلیده
   }
   /* r234: آزمون A/B نخ‌ها؛ A دوبار اجرا می‌شود (ابتدا و انتها) تا رانش دمایی معلوم شود */
   function thArms(){ var b = natCfg(), m = function(n, c){ return [n, +sget('ocrP2', '0') || 0, +sget('ocrP2V', '1') || 1, c]; }; return [m('A فعلی', b), m('B spin=0', Object.assign({}, b, { spin: 0 })), m('C xnn ith=1', Object.assign({}, b, { ep: 'xnn', ith: 1, spin: 0 })), m('A تکرار', b)]; }
-  async function thCool(base, say, label){   /* دست‌کم ۶۰ث و تا برگشت دما به حالت شروع؛ سقف ۱۰ دقیقه */
-    var t0 = Date.now(), wl = null, e;
-    try { wl = await navigator.wakeLock.request('screen'); } catch (x) { window.__elogR && window.__elogR('th1', 'wakeLock: ' + x); }
+  function thScreen(on){ try { window.NativeThermal.keepScreen(on); } catch (x) { window.__elogR && window.__elogR('th1', 'keepScreen: ' + x); } }
+  async function thCool(base, say, label){   /* دست‌کم ۶۰ث و تا برگشت دما به حالت شروع (اگر معلوم بود)؛ سقف ۱۰ دقیقه */
+    var t0 = Date.now(), e;
     for (;;) {
       e = Math.round((Date.now() - t0) / 1000);
-      if (cerStopF || e >= 600 || (e >= 60 && thermal() <= base.t && headroom() <= base.h + 0.05)) break;
-      say(label + ' خنک‌سازی ' + e + 'ث — دما ' + thermal() + ' — صفحه روشن بماند');
+      if (cerStopF || e >= 600 || (e >= 60 && (base.t < 0 || thermal() <= base.t) && (base.h < 0 || headroom() <= base.h + 0.05))) break;
+      say(label + ' خنک‌سازی ' + e + 'ث — دما ' + thermal() + ' — از برنامه خارج نشوید');
       await new Promise(function(r){ setTimeout(r, 1000); });
     }
-    try { if (wl) wl.release(); } catch (x) { window.__elogR && window.__elogR('th2', 'release: ' + x); }
   }
   function thGate(res, arms, stopped){
     var t = 'آزمون نخ‌ها:', a = res[0], z = res[3], best = 0, base, drift, gain, ok, end = function(msg){ return { o: { best: best, msg: msg }, txt: t + '\n' + msg }; };
@@ -14038,7 +14037,7 @@ function odOrt(rw, hw){                                            /* کلیده
     [1, 2].forEach(function(j){ if (ok(j) && (!best || res[j].wall < res[best].wall)) best = j; });
     gain = best ? 100 * (1 - res[best].wall / base) : 0;
     if (!best || gain < Math.max(5, drift)) { best = 0; return end('برنده‌ای نیست (رانش ' + drift.toFixed(1) + '٪)؛ تنظیم فعلی می‌ماند.'); }
-    sset('ocrNatCfg', JSON.stringify(arms[best][3])); sset('ocrNatTuned', 't2:' + (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0) + '=' + Date.now());
+    sset('ocrNatCfg', JSON.stringify(arms[best][3])); sset('ocrNatTuned', 't2:' + (navigator.hardwareConcurrency || 0) + ':' + (navigator.deviceMemory || 0) + '=' + (Date.now() + 31536e6));   /* یک سال: تنظیم خودکار ۳۰روزه نتیجهٔ آزمون را بازنویسی نکند */
     return end('✅ ' + res[best].m + ' ثبت شد: ' + gain.toFixed(1) + '٪ سریع‌تر (رانش ' + drift.toFixed(1) + '٪).');
   }
   async function cerAutoRun(kind, btn){
@@ -14048,7 +14047,7 @@ function odOrt(rw, hw){                                            /* کلیده
     if (ocrBusy || man.busy) { say('OCR یا اسکن دستی در حال اجراست؛ ابتدا تمام یا متوقفش کنید.'); return; }
     var doc = pdfDoc, key = ocrKey, txt = $('#cerAutoRef').value.trim() || sget('cerRef:' + key, ''), refs = cerParse(txt), src = 'دستی', pns, c, i, k, p, mo, pj, res = [], bak = { p: {}, m: {}, g: {} }, sk = ['ocrP2', 'ocrP2V', 'ocrLmP', 'ocrLmN', 'ocrInt8', 'ocrKb'], sv = {}, t0 = Date.now(), modes, fl, ag, pc, lf, f0, dga, d1, v1, sc0, vp0, cw, tw0, tx, cl, th0, rawPg, rawAll = [], cm, smp;
     pns = Object.keys(refs).map(Number).filter(function(q){ return q >= 1 && q <= rawItems.length && cerNorm(refs[q]).length >= 20; }).sort(function(x, y){ return x - y; });
-    if (kind === 'th' && (!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) || sget('ocrNat', '') === '0' || natBadNow() || playing)) { say('این آزمون فقط با موتور بومی فعال و بدون پخش صدا اجرا می‌شود.'); return; }
+    if (kind === 'th' && (!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.OcrNative) || sget('ocrNat', '') === '0' || natBadNow() || playing || !(window.NativeThermal && window.NativeThermal.keepScreen))) { say('این آزمون فقط در APK جدید، با موتور بومی فعال و بدون پخش صدا اجرا می‌شود.'); return; }
     if (kind === 'th' && pns.length < 20) pns = [];
     if (!pns.length) {
       src = 'لایهٔ متنی PDF'; refs = {}; c = [];
@@ -14068,7 +14067,7 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
     var base = { t: thermal(), h: headroom() }, thx = null, thHid = false, onHid = function(){ if (document.hidden) thHid = true; }, tw1;
     if (kind === 'th') sk.push('ocrNatCfg', 'ocrLanesMax', 'ocrLaneBest');
     try { sk.forEach(function(q){ sv[q] = localStorage.getItem(q); }); } catch (e) { window.__elogR && window.__elogR('c8212', 'sk.forEach(function(q) svq  localS : ' + String((e && e.message) || e).slice(0, 80));}
-    if (kind === 'th') { sset('ocrThBak', JSON.stringify(sv)); sset('ocrLanesMax', '1'); }
+    if (kind === 'th') { sset('ocrThBak', JSON.stringify(sv)); sset('ocrLanesMax', '1'); thScreen(true); }
     pns.forEach(function(q){ bak.p[q] = ocrPages[q]; bak.m[q] = ocrMeta[q]; bak.g[q] = ocrGeo[q]; });
     try {
       /* r75: گرم‌کردن رندر. نخستین رندر یک صفحهٔ سنگین (رمزگشاهای WASM و فونت‌های pdf.js) کند است و در سنجش قبلی صفحهٔ ۱۷۱ در حالت اول رندر-تایم‌اوت شد؛ حالت‌های بعدی با همان صفحه ۰٫۲ثانیه رندر می‌شدند */
@@ -14082,6 +14081,7 @@ if (kind === 'i8') { i8Have = null; if (!(await i8Probe())) { say('فایل int8
           p.cleanup(); cw.width = 0; cw = null;
         } catch (e) { if (cw) { try { cw.width = 0; } catch (x) {} cw = null; } }
       }
+      if (kind === 'th' && !cerStopF && doc === pdfDoc) { say('(گرم‌کردن) OCR دو صفحه (اعتبارسنجی موتور بومی)…'); cerSet = {}; pns.slice(0, 2).forEach(function(q){ cerSet[q] = 1; delete ocrPages[q]; delete ocrMeta[q]; delete ocrGeo[q]; }); dropKeep(); try { await runOcr(); } finally { cerSet = null; } }
       for (i = 0; i < modes.length && !cerStopF && doc === pdfDoc; i++) {
         mo = modes[i];
         if (kind === 'th') { await thCool(base, say, '(' + (i + 1) + '/' + modes.length + ')'); if (cerStopF || doc !== pdfDoc) break; }
@@ -14118,7 +14118,7 @@ if (kind === 'th') Object.assign(res[res.length - 1], thx);
       res[res.length - 1].pcer = pa.n ? +(100 * pa.d / pa.n).toFixed(2) : null; res[res.length - 1].pwer = pa.wn ? +(100 * pa.wd / pa.wn).toFixed(2) : null; res[res.length - 1].ppg = pcr;   /* r220 */
       }
     } catch (e) { say('خطا در سنجش: ' + ((e && e.message) || e)); }
-    cerSet = null; dropKeep(); cerBusy = false; btn.textContent = b0;
+    cerSet = null; dropKeep(); cerBusy = false; btn.textContent = b0; if (kind === 'th') thScreen(false);
     try { sk.forEach(function(q){ if (sv[q] === null || sv[q] === undefined) localStorage.removeItem(q); else localStorage.setItem(q, sv[q]); }); } catch (e) {}
     if (kind === 'th') sset('ocrThBak', '');
     if (doc === pdfDoc) {
