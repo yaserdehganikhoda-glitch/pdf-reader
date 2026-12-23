@@ -3653,6 +3653,34 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     return out;
   }
   /* ===== ترتیب خوانش صفحات چندستونی با مختصات X و Y: ستون راست کامل، سپس ستون چپ (XY-cut؛ عنوان و پاورقی عبوری نوار جدا می‌شوند) ===== */
+  /* r235: شعر دومصراعی و جدول «دو ستون متن» نیستند؛ ردیف‌به‌ردیف خوانده می‌شوند. شعر با قافیه شناخته می‌شود، جدول با خانه‌های کوتاه. */
+  function rowGroups(rows, segs, mf){
+    var txt = function(sg){ return sg.it.slice().sort(function(p, q){ return q.transform[4] - p.transform[4]; }).map(function(i){ return i.str; }).join('').normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '').replace(/\u0640/g, '').replace(/[\u064A\u0649]/g, '\u06CC').replace(/\u0643/g, '\u06A9'); };
+    var info = rows.map(function(r){ if (r.s.length < 2) return null; r.s.sort(function(p, q){ return q.bbox.x0 - p.bbox.x0; }); return r.s.map(txt); });
+    var num = /^\p{N}+$/u, i = 0, j, n, k, run, table, poem, pairs, ends, top;
+    while (i < rows.length) {
+      if (!info[i]) { i++; continue; }
+      n = info[i].length;
+      for (j = i + 1; j < rows.length && info[j] && info[j].length === n && rows[j - 1].y - rows[j].y < mf * 4; j++);
+      k = j - i; run = info.slice(i, j);
+      var within = function(m){ return run.every(function(c){ return c.every(function(x){ return x.length <= m; }); }); };
+      table = k >= 3 && (within(10) || (within(20) && run[0].some(function(_, col){ return run.filter(function(c){ return num.test(c[col]); }).length >= k * 0.6; })));
+      poem = false;
+      if (!table && n === 2 && k >= 2 && run.every(function(c){ return c[0].length >= 8 && c[1].length >= 8 && c[0].length <= 45 && c[1].length <= 45; })) {
+        ends = {}; top = 0; pairs = 0;
+        run.forEach(function(c){ var l = c[1].slice(-2); if (c[0].slice(-2) === l) pairs++; ends[l] = (ends[l] || 0) + 1; if (ends[l] > top) top = ends[l]; });
+        poem = pairs >= Math.ceil(k * 0.6) || (k >= 4 && top >= Math.ceil(k * 0.75));
+      }
+      if (table || poem) rows.slice(i, j).forEach(function(r){
+        var m = { it: [], bbox: { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity } };
+        r.s.forEach(function(g){ var b = m.bbox, c = g.bbox; m.it = m.it.concat(g.it); b.x0 = Math.min(b.x0, c.x0); b.x1 = Math.max(b.x1, c.x1); b.y0 = Math.min(b.y0, c.y0); b.y1 = Math.max(b.y1, c.y1); segs.splice(segs.indexOf(g), 1); });
+        if (poem) m.split = r.s[0].bbox.x0;
+        m.punct = '.';   /* مکث پایان بیت/ردیف (و ویرگول میان دو مصراع) تا مرحلهٔ چسباندن سطرها آن‌ها را یکی نکند */
+        segs.push(m);
+      });
+      i = j;
+    }
+  }
   function colOrder(a){
     var fs = a.map(fsOf).sort(function(p, q){ return p - q; }), mf = fs[fs.length >> 1] || 10, rows = [], segs = [], out = [];
     var rtl = a.filter(function(it){ return RTLCH.test(it.str); }).length * 2 >= a.length;
@@ -3661,17 +3689,18 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       if (r && Math.abs(r.y - it.transform[5]) < fsOf(it) * 0.7) r.a.push(it); else rows.push({ y: it.transform[5], a: [it] });
     });
     rows.forEach(function(r){                                       /* هر ردیف در فاصله‌های بزرگ افقی (شیار ستون‌ها) به پاره‌سطر شکسته می‌شود */
-      var cur = null;
+      var cur = null; r.s = [];
       r.a.sort(function(p, q){ return p.transform[4] - q.transform[4]; }).forEach(function(it){
         var x0 = it.transform[4], x1 = x0 + (it.width || 0), f = fsOf(it);
         if (cur && x0 - cur.bbox.x1 < mf * 1.8) { cur.it.push(it); if (x1 > cur.bbox.x1) cur.bbox.x1 = x1; if (-(r.y + f) < cur.bbox.y0) cur.bbox.y0 = -(r.y + f); }
-        else { cur = { it: [it], bbox: { x0: x0, x1: x1, y0: -(r.y + f), y1: -r.y } }; segs.push(cur); }
+        else { cur = { it: [it], bbox: { x0: x0, x1: x1, y0: -(r.y + f), y1: -r.y } }; segs.push(cur); r.s.push(cur); }
       });
     });
+    if (rtl) rowGroups(rows, segs, mf);
     ocrOrder(segs, rtl ? 'rtl' : 'ltr', true).forEach(function(sg){
       if (!sg.it) return;
       sg.it.sort(function(p, q){ return rtl ? q.transform[4] - p.transform[4] : p.transform[4] - q.transform[4]; });
-      sg.it.forEach(function(it, k){ out.push(Object.assign({}, it, { hasEOL: k === sg.it.length - 1 })); });
+      sg.it.forEach(function(it, k){ var nx = sg.it[k + 1], end = !nx || (sg.split !== undefined && it.transform[4] >= sg.split && nx.transform[4] < sg.split), o = Object.assign({}, it, { hasEOL: end }); if (end && sg.punct && !/[.!?؟…،,؛;:]\s*$/.test(o.str)) o.str += nx ? '،' : sg.punct; out.push(o); });
     });
     return out;
   }
@@ -4456,10 +4485,24 @@ var ocrSpell = (function(){
     return txw && txw.alive() ? txw : null;
   }
   
+  /* r235: برخی PDFهای راست‌به‌چپ پرانتز را آینه‌ای ثبت می‌کنند («)۱(»). فقط وقتی شواهدِ کل سند آن را نشان دهد وارونه می‌شود. */
+  function fixMirrored(pages){
+    var ok = 0, bad = 0, pair = function(l, o, c){ var d = 0, n = 0, i, ch; for (i = 0; i < l.length; i++) { ch = l.charAt(i); if (o.indexOf(ch) >= 0) d++; else if (c.indexOf(ch) >= 0 && d) { d--; n++; } } return n; };
+    pages.forEach(function(t){ String(t).split('\n').forEach(function(l){
+      if (!/[()\[\]]/.test(l)) return;
+      ok += pair(l, '([', ')]'); bad += pair(l, ')]', '([');
+      if (/^\s*[\p{L}\p{N}]{1,3}\s?\((?=\s)/u.test(l)) bad++;
+    }); });
+    if (bad < 2 || bad <= ok * 2) return pages;
+    var sw = { '(': ')', ')': '(', '[': ']', ']': '[' };
+    return pages.map(function(t){ return String(t).replace(/[()\[\]]/g, function(c){ return sw[c]; }); });
+  }
   function pgPrep(n, edOf){                                         /* F-06 (r97): مرحلهٔ مشترک Worker و processSync — متن خام صفحه‌ها، تشخیص صفحهٔ خراب، need و حذف سرصفحه/پاصفحه */
     var emp = [], badp = [], inR = function(p){ return (!O.from || p >= O.from) && (!O.to || p <= O.to); };
     var pg = rawItems.map(function(it, i){ return ocrPages[i + 1] != null ? ocrPages[i + 1] : joinItems(O.pos ? lineSort(it) : it); });
     if (O.enc !== 'none') pg = pg.map(function(t, i){ return ocrPages[i + 1] != null ? t : O.enc === 'auto' ? pickDir(pickEnc(t)) : reenc(t, O.enc); });
+    var mir = fixMirrored(pg.map(function(t, i){ return ocrPages[i + 1] != null ? '' : t; }));
+    pg = pg.map(function(t, i){ return ocrPages[i + 1] != null ? t : mir[i]; });
     pg.forEach(function(t, i){ if (ocrPages[i + 1] != null) return; if (t.replace(/\s/g, '').length < 3) emp.push(i + 1); else if (bad(t)) badp.push(i + 1); });
     if (badp.length > n * 0.3) { badp = []; emp = []; pg.forEach(function(t, i){ if (ocrPages[i + 1] == null) badp.push(i + 1); }); }
     var imgp = emp.filter(function(p){ return rawImg[p]; }), pure = emp.filter(function(p){ return !rawImg[p]; });
@@ -5552,7 +5595,8 @@ function jbWrapW(ls, old){
         if (/[)\]}»”’"']/.test(next)) return run;                                             /* علامت پیش از بستن پرانتز/نقل‌قول */
         if (/[«“(\[]/.test(next)) after = ' ';
         else if (!LT.test(next)) after = a ? ' ' : '';
-        else if (ch === '.' && !b && !a) {                                                    /* «a.txt»، «U.S.A»، «3.5»: چسبیده بماند مگر پایان جمله */
+        else if (ch === '.' && !b && !a && /(?:^|[^\p{L}])\p{L}\u200d?$/u.test(str.slice(Math.max(0, off - 3), off)) && /^\p{L}(?![\p{L}\u200c])/u.test(str.slice(off + m.length, off + m.length + 3))) after = '';   /* r235: «ه.ق»، «ق.م» */
+    else if (ch === '.' && !b && !a) {                                                    /* «a.txt»، «U.S.A»، «3.5»: چسبیده بماند مگر پایان جمله */
           after = (/[\u0600-\u06FF]/.test(next) || (/[A-Z]/.test(next) && /[a-z\u0600-\u06FF\d)]/.test(prev))) ? ' ' : '';
         }
         else if (ch === ':' && !a && !AR.test(prev)) after = '';                              /* «key:value» */
@@ -5736,7 +5780,9 @@ function jbWrapW(ls, old){
       ls.forEach(function(l, i){ if (l) { if (fi < 0) fi = i; la = i; } });
       /* خط فقط‌عددی فقط وقتی شمارهٔ صفحه است که اولین یا آخرین خط غیرخالی صفحه باشد */
       /* r163: در مسیر OCR، شمارهٔ صفحهٔ چاپی که آخرین خط غیرخالی است ولی کمی بیرون ناحیهٔ هندسی ۱۲٪ افتاده («۲۴» پیش از صفحهٔ بعد) هم حذف شود؛ فقط ۱–۴ رقم و ≤ تعداد صفحه‌ها+۳۰ تا سال («۱۳۹۸») و شمارهٔ فصل نیفتد (ممیزی «بینش» S7) */
-      return ls.filter(function(l, i){ return !(run[p][i] || (E[p][i] && l && l.length < 80 && (cnt[key(l)] >= th || ((i === fi || i === la) && l.length <= 8 && /^[-–\s\d۰-۹٠-٩]+$/.test(l)))) || (ed && ed[p] && i === la && l && /^[\d۰-۹٠-٩]{1,4}$/.test(l) && +l.replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 0x6F0; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 0x660; }) <= pg.length + 30)); }).join('\n');
+      var gone = function(j){ var x = ls[j]; return run[p][j] || (!numOnly(x) && x.length < 80 && cnt[key(x)] >= th); };
+      var edge = function(i){ var u = i - 1, d = i + 1; while (u >= 0 && !ls[u]) u--; while (d < ls.length && !ls[d]) d++; return i === fi || i === la || (ed && ed[p]) || (u === fi && gone(u)) || (d === la && gone(d)); };
+      return ls.filter(function(l, i){ return !(run[p][i] || (E[p][i] && l && l.length < 80 && ((cnt[key(l)] >= th && (!numOnly(l) || edge(i))) || ((i === fi || i === la) && l.length <= 8 && /^[-–\s\d۰-۹٠-٩]+$/.test(l)))) || (ed && ed[p] && i === la && l && /^[\d۰-۹٠-٩]{1,4}$/.test(l) && +l.replace(/[۰-۹]/g, function(c){ return c.charCodeAt(0) - 0x6F0; }).replace(/[٠-٩]/g, function(c){ return c.charCodeAt(0) - 0x660; }) <= pg.length + 30)); }).join('\n');
     }).map(dstrip);
   }
   var RTLCH = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/;
@@ -8801,7 +8847,7 @@ function jbWrapW(ls, old){
   }
   /* r232: عدد داخل پرانتز — نشانهٔ پانویس حذف می‌شود؛ شمارهٔ ماده/بند/معادله، فهرست (۱)(۲) و «(۱۲) نفر» خوانده می‌شود */
   var REF_NOUN = /(?<![\p{L}])(?:ماده|تبصره|بند|معادله|رابطه|فرمول|شکل|جدول|نمودار|اصل|فقره|شماره|پیوست|قضیه|ردیف|گزینه|مثال)(?:[\u200c ]?(?:های|ها|ی|ٔ))?\s*$/u;
-  var REF_UNIT = /^\s*(?:نفر|تن|سال|ماه|روز|ساعت|عدد|مورد|درصد|ریال|تومان|متر|کیلو)(?![\p{L}\u200c])/u;
+  var REF_UNIT = /^\s*(?:نفر|تن|عدد|مورد|درصد|ریال|تومان|متر|کیلو)(?![\p{L}\u200c])/u;
   function refKeep(m, off, str){
     if (m.indexOf('[') >= 0) return ' ';
     var pre = str.slice(Math.max(0, off - 30), off), post = str.slice(off + m.length, off + m.length + 12);
@@ -8811,20 +8857,20 @@ function jbWrapW(ls, old){
     return ' ';
   }
   /* r232: «…» فقط وقتی «غیره» است که پیش از آن واقعاً فهرست باشد (دو ویرگول با قلم‌های کوتاهِ بی‌فعل، یا «…، … و …») */
-  var NOT_ITEM = /^(?:من|تو|او|ما|شما|آنها|آن‌ها|خب|خوب|راستش|نه|آره|بله|آه|آخ|وای|ای|ولی|اما|پس|البته|یعنی|حالا|که|بعد|حتی|فقط|اگر|چون)$/;
+  var NOT_ITEM = /^(?:من|تو|او|ما|شما|آنها|آن‌ها|خب|خوب|راستش|نه|آره|بله|آه|آخ|وای|ای|ولی|اما|پس|البته|یعنی|حالا|که|بعد|حتی|فقط|اگر|چون|همه|هیچ|همین|همان)$/;
   function listTail(pr){
     var p = pr.split(/[.!?؟؛;:«»"“”]/).pop().split(/\s*[،,]\s*/).map(function(x){ return x.trim(); });
     var andTail = /\sو$/.test(p[p.length - 1]);
     if (andTail) p[p.length - 1] = p[p.length - 1].replace(/\s+و$/, '');
     if (p.length < (andTail ? 2 : 3)) return false;
     var it = andTail ? p.slice(-1) : p.slice(-2);
-    return it.every(function(x){ var w = x.split(/\s+/), z = w[w.length - 1]; return !!x && w.length <= 3 && !NOT_ITEM.test(w[0]) && !PZ_VERB.test(z) && !/(?:(?<!مر)دم|(?<!گن)دند|تم|دیم|تیم|تند)$/.test(z); }) && (it.length < 2 || it[0] !== it[1]);
+    return it.every(function(x){ var w = x.split(/\s+/), z = w[w.length - 1]; return !!x && w.length <= 3 && !NOT_ITEM.test(w[0]) && !NOT_ITEM.test(z) && !PZ_VERB.test(z) && !vgVerb(z) && !/(?:(?<!مر)دم|(?<!گن)دند|تم|دیم|تیم|تند)$/.test(z); }) && (it.length < 2 || it[0] !== it[1]);
   }
   /* r232: «م» پس از عدد در سیاق اندازه = متر، وگرنه پس از چهار رقم = میلادی */
-  var RE_MEASURE = /(?<![\p{L}])(?:ارتفاع|بلندی|طول|عرض|پهنا|عمق|فاصله|مسافت|قطر|شعاع|قد)ِ?(?![\p{L}])[^.؟!؛]*$/u;
+  var RE_MEASURE = /(?<![\p{L}])(?:ارتفاع|بلندی|عرض|پهنا|عمق|فاصله|مسافت|قطر|شعاع|قد|(?<!در )طول)ِ?(?![\p{L}])(?:(?!(?<![\p{L}])(?:سال|دهه|قرن|سده|تاریخ|متولد|عمر|دوران|جنگ|تا|از))[^.؟!؛\d])*$/u;
   function mAbbr(m, n, off, str){
     var pre = str.slice(Math.max(0, off - 40), off), dot = m.slice(-1) === '.' ? '.' : '';
-    if ((RE_MEASURE.test(pre) && !/(?:سال|متولد|سده|قرن|تاریخ)\s*$/.test(pre)) || /^\s*(?:ارتفاع|طول|عرض|عمق)(?![\p{L}])/u.test(str.slice(off + m.length))) return n + ' متر' + (dot || ' ');
+    if (RE_MEASURE.test(pre) || /^\s*(?:ارتفاع|طول|عرض|عمق)(?![\p{L}])/u.test(str.slice(off + m.length))) return n + ' متر' + (dot || ' ');
     return /^\d{4}$/.test(n) ? n + ' میلادی ' : m;
   }
   var FRD = ['', 'دهم', 'صدم', 'هزارم'], REF_PRE = /(?:آیه|آیۀ|سوره|بند|ماده|فصل|صفحه|مزمور|باب|فقره|شماره|جلد|یوحنا|متی|مرقس|لوقا|پیدایش|لاویان|تثنیه|مزامیر|اشعیا|ارمیا|حزقیال|رومیان|قرنتیان|غلاطیان|افسسیان|عبرانیان|مکاشفه)[\u0654\u200c]*\s*$/;
@@ -9901,7 +9947,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r234 · 2026-12-23 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1', npBuild = '';
+  var APP_BUILD = 'html-r235 · 2026-12-23 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -13915,7 +13961,7 @@ function odOrt(rw, hw){                                            /* کلیده
     return o;
   }
   function cerFa(t){ var x = String(t), a = (x.match(/[\u0621-\u064A\u066E-\u06D3\u06FA-\u06FF]/g) || []).length, l = (x.match(/[A-Za-z]/g) || []).length; return a >= 300 && a >= 5 * l; }   /* r216: صفحهٔ مرجعِ خودکار باید فارسی‌غالب باشد؛ جلد/حق نشر لاتین ترتیب خواندن و ISBN وارونه دارد و CER را به‌خاطر مرجع بالا می‌برد */
-  function cerLayer(p){ try { var it = rawItems[p - 1], t; if (!it) return ''; t = joinItems(O.pos ? lineSort(it) : it); if (O.enc !== 'none') t = O.enc === 'auto' ? pickDir(pickEnc(t)) : reenc(t, O.enc); return t || ''; } catch (e) { return ''; } }
+  function cerLayer(p){ try { var it = rawItems[p - 1], t; if (!it) return ''; t = joinItems(O.pos ? lineSort(it) : it); if (O.enc !== 'none') t = O.enc === 'auto' ? pickDir(pickEnc(t)) : reenc(t, O.enc); return t ? fixMirrored([t])[0] : ''; } catch (e) { return ''; } }
   /* r121: WERz now also joins \u0646?\u0645\u06cc prefix and \u0647\u0627/\u0647\u0627\u06cc/\u0647\u0627\u06cc\u06cc suffix on BOTH sides, so space-vs-join is not counted as a word error */
   function cerNormZ(t){ return cerNorm(String(t == null ? '' : t).replace(/\u200C/g, ' ')).replace(/(^| )(\u0646?\u0645\u06cc) (?=[\u0621-\u06D3])/g, '$1$2').replace(/ (\u0647\u0627|\u0647\u0627\u06cc|\u0647\u0627\u06cc\u06cc)(?= |$)/g, '$1'); }   /* r75: نیم‌فاصله ← فاصله، تا اثر نیم‌فاصله روی WER جدا دیده شود (WERz) */
   function cerOne(hyp, ref){
