@@ -43,6 +43,14 @@ public class MainActivity extends BridgeActivity {
                     return Float.isNaN(h) ? -1f : h;
                 } catch (Throwable e) { return -1f; }
             }
+            /* r235: روشن ماندن صفحه در آزمون‌های طولانی OCR */
+            @JavascriptInterface
+            public void keepScreen(final boolean on) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    int f = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+                    if (on) getWindow().addFlags(f); else getWindow().clearFlags(f);
+                } });
+            }
             /* r23: تعداد هسته‌های «غیر-LITTLE»: همهٔ هسته‌هایی که فرکانس بیشینه‌شان بالاتر از کم‌سرعت‌ترین خوشه است (+۵٪)؛ ۱- = نامعلوم.
                قاعدهٔ r19 (≥۸۵٪ بیشینه) روی SoCهای سه‌خوشه‌ای کلاستر میانی را «little» می‌شمرد (⇒ ۱–۲ هسته) و سقف مسیر/نخ بومی را بی‌دلیل ۱ می‌کرد.
                هستهٔ ناخوانا نادیده گرفته می‌شود (نه شکست کل تابع). تک‌خوشه ⇒ همهٔ هسته‌ها. */
