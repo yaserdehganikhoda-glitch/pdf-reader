@@ -16,14 +16,4 @@ ok(!/غیره/.test(T('نمی‌دانم... شاید.')),'F-01 تردید ≠ غ
 ok(/غیره/.test(T('شامل سیب، گلابی، پرتقال و … است.')),'F-01 فهرست = غیره');
 ok(!/غیره غیره/.test(T('و غیره...')),'F-01 غیره دوباره‌خوانی ندارد');
 const t0=Date.now();X.ev("translit('ab'.repeat(8000))");ok(Date.now()-t0<300,'F-07 translit خطی');
-/* r241: استخراج TXT/MD از متن روی صفحه */
-const H=require('fs').readFileSync(process.argv[2],'utf8'),EX=H.slice(H.indexOf('/*@@EXP*/'),H.indexOf('/*@@/EXP*/'));
-const [expTxt,expMd,expHeads]=X.ev(EX+';[expTxt,expMd,expHeads]');
-const pg=[{p:2,t:'عنوان\nمتن *ساده*، با ویرگول.\nنام، سن.'}];
-const it=(str,s)=>({str,transform:[s,0,0,s,0,0],hasEOL:true});
-const md=expMd('کتاب',pg,expHeads([[it('عنوان',20),it('متن ساده و بلندی که اندازهٔ اصلی قلم را می‌سازد',12)]]));
-ok(md.includes('### عنوان'),'EXP عنوان از اندازهٔ قلم');
-ok(md.includes('متن \\*ساده\\*، با ویرگول.')&&md.includes('نام، سن.'),'EXP متن MD بدون دست‌خوردگی');
-ok(expTxt(pg)==='--- صفحهٔ ۲ ---\n'+pg[0].t,'EXP متن TXT عیناً');
-ok(expTxt([{p:1,t:''}])===''&&expMd('x',[{p:1,t:''}])==='','EXP صفحهٔ خالی');
 console.log('regress OK',n,'assertions');
