@@ -3837,7 +3837,7 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
   var splitSuffix = (function(){
     var Z = '\u200c', CONN = /[بپتثجچحخسشصضطظعغفقکگلمنهیئ]$/,
         PL = /^(\p{L}{2,}?)(ها|های|هایی)(?:مان|تان|شان|م|ت|ش)?$/u, PR = /^(\p{L}{3,})(مان|تان|شان|ش)$/u,
-        KEEP = new Set('تنها تنهای تنهایی انتها انتهای انتهایی منتها منتهای منتهایی گرانبها گرانبهای کمبها بیبها ایهام شبهات متشابهات'.split(' ')),
+        KEEP = new Set('تنها تنهای تنهایی انتها انتهای انتهایی منتها منتهای منتهایی گرانبها گرانبهای کمبها بیبها ایهام شبهات متشابهات منها فیها علیها عنها الیها إلیها معها انها إنها أنها لانها فانها کانها کنهها ربها دونها عندها کلها ومنها وفیها وعلیها وبها ولها فلها فبها فمنها ففیها'.split(' ')),
         DENY_W = new Set('ایمان آسمان زمان مهمان پیمان گمان کمان فرمان درمان سامان پریشان درخشان نشان دبستان بوستان گلستان ارمغان'.split(' ')),
         DENY_SH = /(?:ایش|اهش|امش|وشش|سش|ینش|نش|ردش|ودش)$/;
     return function(w){
@@ -3898,7 +3898,20 @@ window.ocrLaneReset = function(){ sset('ocrLaneCap', ''); sset('ocrLaneBest', ''
     [/(ن?می)یذیر/g, '$1\u200cپذیر'],
     [/یذیر/g, 'پذیر'],
     [/(?<![\u0621-\u06D3])(رویداد|پیامد)ه\u200cای(?![\u0621-\u06D3])/g, '$1های'],
-    [/(?<![\u0621-\u06D3])ا\u200cول/g, 'اول']
+    [/(?<![\u0621-\u06D3])ا\u200cول/g, 'اول'],
+    /* r237: نقطه/سرکش‌های نازک اسکن («پ چ گ») — فقط شکل‌هایی که واژه نیستند */
+    [/(?<![\u0621-\u06D3])هیج(?![\u0621-\u06D3])/g, 'هیچ'],
+    [/(?<![\u0621-\u06D3])جشم(?![\u0621-\u06D3])/g, 'چشم'],
+    [/(?<![\u0621-\u06D3])بوشش(?![\u0621-\u06D3])/g, 'پوشش'],
+    [/(?<![\u0621-\u06D3])(و?)اکر(?![\u0621-\u06D3])/g, '$1اگر'],
+    [/(?<![\u0621-\u06D3])دیکر(?=(?:ی|ان|ست)?(?![\u0621-\u06D3]))/g, 'دیگر'],
+    [/(?<![\u0621-\u06D3])(ب|می\u200c?)?کفت(?=(?:ند(?:که)?|م|ی|ن|ه)(?![\u0621-\u06D3]))/g, '$1گفت'],
+    [/(?<![\u0621-\u06D3])(ن?می\u200c?)کفت(?![\u0621-\u06D3])/g, '$1گفت'],
+    [/(?<![\u0621-\u06D3])بکفت(?![\u0621-\u06D3])/g, 'بگفت'],
+    [/(?<![\u0621-\u06D3])یس(?= (?:آن|از|او|چرا|چه|این|تو|من|ما|آنگه|آنکه|اگر|چون|هر|گفت|منزلت)(?![\u0621-\u06D3]))/g, 'پس'],
+    /* لیگاتور «الله» که «اله» خوانده می‌شود؛ فقط در بافت قطعی */
+    [/(?<![\u0621-\u06D3])(الی|طریق|رسول|بسم|سبیل) اله(?![\u0621-\u06D3])(?! واحد)/g, '$1 الله'],
+    [/(?<![\u0621-\u06D3])(تجد|فهو) ?اله(?![\u0621-\u06D3])/g, '$1 الله']
   ];
   function ocrKnownFix(t, st){
     for (var i = 0, m; i < OCR_KNOWN.length; i++) {
@@ -4497,13 +4510,27 @@ var ocrSpell = (function(){
     var sw = { '(': ')', ')': '(', '[': ']', ']': '[' };
     return pages.map(function(t){ return String(t).replace(/[()\[\]]/g, function(c){ return sw[c]; }); });
   }
+  /* r237: «لایهٔ متن» فقط واترمارک/نشانی سایت (اسکن‌های دانلودی) ← صفحه بدون متن است و باید OCR شود */
+  function textCore(t, rp){
+    var L = String(t).split('\n'), o = '', i, l;
+    for (i = 0; i < L.length; i++) { l = L[i].trim(); if (l && !(rp && rp.has(l.replace(/[\d۰-۹٠-٩]+/g, '#')))) o += ' ' + l; }
+    return o.replace(/(?:https?:\/\/)?(?:www\.)?[a-z0-9][a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ir|org|net|info|edu|co)(?![a-z0-9])(?:\/\S*)?|@[a-z0-9_]{4,}/gi, '').replace(/[^\p{L}]+/gu, '');
+  }
+  function overlayLines(pg){                                       /* خط‌هایی که عیناً در ≥۶۰٪ صفحه‌ها تکرار شده‌اند (واترمارک متنی غیرنشانی) */
+    var c = new Map(), r = new Set();
+    if (pg.length < 8) return r;
+    pg.forEach(function(t){ var seen = new Set(); String(t).split('\n').forEach(function(l){ l = l.trim().replace(/[\d۰-۹٠-٩]+/g, '#'); if (l && !seen.has(l)) { seen.add(l); c.set(l, (c.get(l) || 0) + 1); } }); });
+    c.forEach(function(v, k){ if (v >= pg.length * 0.6) r.add(k); });
+    return r;
+  }
   function pgPrep(n, edOf){                                         /* F-06 (r97): مرحلهٔ مشترک Worker و processSync — متن خام صفحه‌ها، تشخیص صفحهٔ خراب، need و حذف سرصفحه/پاصفحه */
     var emp = [], badp = [], inR = function(p){ return (!O.from || p >= O.from) && (!O.to || p <= O.to); };
     var pg = rawItems.map(function(it, i){ return ocrPages[i + 1] != null ? ocrPages[i + 1] : joinItems(O.pos ? lineSort(it) : it); });
     if (O.enc !== 'none') pg = pg.map(function(t, i){ return ocrPages[i + 1] != null ? t : O.enc === 'auto' ? pickDir(pickEnc(t)) : reenc(t, O.enc); });
     var mir = fixMirrored(pg.map(function(t, i){ return ocrPages[i + 1] != null ? '' : t; }));
     pg = pg.map(function(t, i){ return ocrPages[i + 1] != null ? t : mir[i]; });
-    pg.forEach(function(t, i){ if (ocrPages[i + 1] != null) return; if (t.replace(/\s/g, '').length < 3) emp.push(i + 1); else if (bad(t)) badp.push(i + 1); });
+    var ovl = overlayLines(pg);
+    pg.forEach(function(t, i){ if (ocrPages[i + 1] != null) return; if (t.replace(/\s/g, '').length < 3 || (rawImg[i + 1] && textCore(t, ovl).length < 3)) emp.push(i + 1); else if (bad(t)) badp.push(i + 1); });
     if (badp.length > n * 0.3) { badp = []; emp = []; pg.forEach(function(t, i){ if (ocrPages[i + 1] == null) badp.push(i + 1); }); }
     var imgp = emp.filter(function(p){ return rawImg[p]; }), pure = emp.filter(function(p){ return !rawImg[p]; });
     need = (O.ocr === 'off' ? [] : O.ocr === 'always' ? pg.map(function(t, i){ return i + 1; }) : badp.concat(imgp, pure.length > n * 0.5 ? pure : [])).filter(inR);
@@ -4572,7 +4599,7 @@ var ocrSpell = (function(){
       var ok = a.every(Boolean); if (!ok) padLoc = null; else probeBad = []; return ok;
     }));
   }
-  var OCRQ = { '1': 1500, '2': 2000, '3': 2600 }, PDET = { '1': 1152, '2': 1472, '3': 1920 };
+  var OCRQ = { '1': 1500, '2': 2000, '3': 2600 }, PDET = { '1': 1152, '2': 1472, '3': 1664 };
   var PSUM = { det: 'c8d9b07063420ce5365c74e42532de48238feeeedcdb7a330b195708bc38a93f', rec: '4e2f4ae42104e1b272463966c56ddafa3c6ad98ce9d8c7ed765ce66666ea13e1', dict: '7f92f7dbb9b75a4787a83bfb4f6d14a8ab515525130c9d40a9036f61cf6999e9' };
   var ocrEp = '', ocrNatSt = '', padOpt = null, OPTF = ['ocr/ort/ort.webgpu.min.js', 'ocr/ort/ort-wasm-simd.jsep.wasm', 'ocr/ort/ort-wasm-simd-threaded.wasm', 'ocr/ort/ort-wasm-simd-threaded.jsep.wasm'];
   
@@ -5570,7 +5597,7 @@ function jbWrapW(ls, old){
       if (/\u200c$/.test(l) && /^\p{L}/u.test(nx)) { out += l; return; }
       if (TBL.test(l) || TBL.test(nx)) { out += l + '\n'; return; }   /* جدول/خط‌چین: چسباندن نشود */
       if (pf.b[i]) { out += l + (pf.m[i] ? '\u001e' : '') + '\n'; return; }   /* مصرع شعر */
-      if (mode !== 'line' && mode !== 'join' && ((JB_NUM.test(l) && /^[\d۰-۹٠-٩]/.test(nx) && !JB_ITEM.test(nx) && !JB_END.test(l)) || jbOpen(l, nx) || (!JB_END.test(l) && (JB_CONN_END.test(l) || JB_SFX.test(nx) || JB_CONT.test(nx))))) { out += l + (JB_SFX.test(nx) && /[\u0621-\u06D3]$/.test(l) ? '\u200c' : ' '); return; }   /* r153: ادامهٔ قطعی */
+      if (mode !== 'line' && mode !== 'join' && ((JB_NUM.test(l) && /^[\d۰-۹٠-٩]/.test(nx) && !JB_ITEM.test(nx) && !JB_END.test(l)) || jbOpen(l, nx) || (!JB_END.test(l) && (JB_CONN_END.test(l) || (JB_SFX.test(nx) && !(/^ای(?![\u0621-\u06D3\u200c])/.test(nx) && !/ه$/.test(l))) || JB_CONT.test(nx))))) { out += l + (JB_SFX.test(nx) && /[\u0621-\u06D3]$/.test(l) && !(/^ای(?![\u0621-\u06D3\u200c])/.test(nx) && !/ه$/.test(l)) ? '\u200c' : ' '); return; }   /* r153: ادامهٔ قطعی */
       if (mode !== 'join' && i > 0 && JB_ITEM.test(l) && JB_ITEM.test(ls[i - 1]) && !JB_ITEM.test(nx) && !(ref >= 40 && l.length >= ref * 0.85)) { out += l + '\n'; return; }   /* آیتم آخر فهرست به سطر بعدی نچسبد (T-19) */
       brk = mode === 'line' || (mode !== 'join' && (JB_HD.test(l) || JB_HD.test(nx) || !joinable(l, nx, ref >= 40 && l.length < ref * 0.45 && !fr[i], ref >= 40 && l.length >= ref * 0.85)));
       out += l + (brk ? '\n' : ' ');
@@ -6974,7 +7001,16 @@ function jbWrapW(ls, old){
       for (y = y0; y < y1; y += st) { o = y * w; for (x = x0; x < x1; x += st) if (g[o + x] < mid) k++; }
       return Math.min(k, n - k) / n > 0.015;
     }
+    function inkBoost(g){                                             /* r237: اسکن تمیز سیاه‌وسفید پس از کوچک‌سازی، نقطه‌ها و خط‌های نازک خاکستری می‌شوند؛ گامای ۱٫۶ فقط وقتی زمینه سفید و خاکستری کم است */
+      var n = g.length, i, t = 0, wht = 0, mid = 0, lut = new Uint8Array(256);
+      for (i = 0; i < n; i += 7) { t++; if (g[i] >= 235) wht++; else if (g[i] > 60 && g[i] < 200) mid++; }
+      if (!t || wht / t < 0.8 || mid / t > 0.09) return false;
+      for (i = 0; i < 256; i++) lut[i] = Math.round(255 * Math.pow(i / 255, 1.6));
+      for (i = 0; i < n; i++) g[i] = lut[g[i]];
+      return true;
+    }
     async function ocrPage(g, w, h, pr, lite){
+      inkBoost(g);
       var bx = await detectTiled(g, w, h);
       pr({ st: 'prep', p: 1 });
       return ocrBoxes(g, w, h, bx, pr, lite, 0);
@@ -8604,7 +8640,7 @@ function jbWrapW(ls, old){
       pdfDoc = doc; document.body.classList.add('has-doc'); hideHome(); try { if (typeof hMsg === 'function') hMsg(''); } catch (e) {}   /* r181: پیام خطای قدیمیِ کتابخانه پاک شود */
       var pdf = pdfDoc; rawItems = []; rawImg = [];
       var fh = await fileHash(file), fmid = await fileMid(file), PJV = String((window.pdfjsLib && pdfjsLib.version) || ''), TXK = 'tx2:' + fh, np0 = pdf.numPages, txc = null, txB = { p: [], g: [] }, txI = 0, txBy = 0, txDone = false, imgRun = 0, tm, c0, ch, j0;
-      try { tm = await kvGet(TXK); if (tm && tm.v === 2 && tm.n === np0 && tm.pj === PJV && tm.mid === fmid) { txc = []; for (c0 = 0; c0 < tm.c; c0++) { ch = await kvGet(TXK + '#' + c0); if (!ch) { txc = null; break; } txc.push(ch); } } } catch (e) { txc = null; }
+      try { tm = await kvGet(TXK); if (tm && tm.v === 3 && tm.n === np0 && tm.pj === PJV && tm.mid === fmid) { txc = []; for (c0 = 0; c0 < tm.c; c0++) { ch = await kvGet(TXK + '#' + c0); if (!ch) { txc = null; break; } txc.push(ch); } } } catch (e) { txc = null; }
       var W0 = txwGet(); if (W0) W0.post('doc');
       if (txc) {   /* کش متن استخراجی: بدون خواندن دوبارهٔ صفحه‌ها */
         txc.forEach(function(ch){ for (j0 = 0; j0 < ch.p.length; j0++) { rawItems.push(ch.p[j0]); if (ch.g[j0]) rawImg[rawItems.length] = true; if (W0 && W0.alive()) W0.post('items', { p: rawItems.length, its: ch.p[j0], img: !!ch.g[j0] }); } });
@@ -8617,10 +8653,10 @@ function jbWrapW(ls, old){
         var its = (await page.getTextContent()).items;
         if (lt !== loadTok) { try { page.cleanup(); } catch (e) {} txDropPartial(TXK, txI); return; }
         var sl = slimItems(its); rawItems.push(sl);
-        if (!its.some(function(x){ return x.str && x.str.trim(); })) { if (imgRun >= 8) rawImg[p] = true; else { rawImg[p] = await hasImg(page); imgRun = rawImg[p] ? imgRun + 1 : 0; } } else imgRun = 0;   /* r181: پس از ۸ صفحهٔ خالیِ تصویری پشت‌سرهم، بقیه بدون op-list تصویری فرض می‌شوند */
+        if (textCore(its.map(function(x){ return x.str || ''; }).join('\n')).length < 40) { if (imgRun >= 8)   /* r237: متن کوتاه/فقط واترمارک هم باید وجود تصویر را بسنجد */ rawImg[p] = true; else { rawImg[p] = await hasImg(page); imgRun = rawImg[p] ? imgRun + 1 : 0; } } else imgRun = 0;   /* r181: پس از ۸ صفحهٔ خالیِ تصویری پشت‌سرهم، بقیه بدون op-list تصویری فرض می‌شوند */
         if (W0 && W0.alive()) W0.post('items', { p: p, its: sl, img: !!rawImg[p] });
         txB.p.push(sl); txB.g.push(rawImg[p] ? 1 : 0); txBy += sl.length * 150;
-        if (txB.p.length === 16 || p === np0) { kvSet(TXK + '#' + txI++, txB).catch(function(){}); txB = { p: [], g: [] }; if (p === np0) { txDone = true; kvSet(TXK, { v: 2, n: np0, c: txI, pj: PJV, mid: fmid }).then(function(){ txTrack(fh, txI, txBy); }).catch(function(){}); } }
+        if (txB.p.length === 16 || p === np0) { kvSet(TXK + '#' + txI++, txB).catch(function(){}); txB = { p: [], g: [] }; if (p === np0) { txDone = true; kvSet(TXK, { v: 3, n: np0, c: txI, pj: PJV, mid: fmid }).then(function(){ txTrack(fh, txI, txBy); }).catch(function(){}); } }
         page.cleanup();
         if (p % 8 === 0) await new Promise(function(r){ setTimeout(r, 0); });
       }
@@ -9947,7 +9983,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r236 · 2026-12-23 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1', npBuild = '';
+  var APP_BUILD = 'html-r237 · 2026-12-24 · scan-wm-v1 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
