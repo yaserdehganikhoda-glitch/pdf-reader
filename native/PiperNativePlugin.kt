@@ -542,14 +542,12 @@ class PiperNativePlugin : Plugin() {
         call.resolve(JSObject().put("uri", u.toString()).put("name", name))
     }
 
-    // نوع فایل متنی از پسوند؛ با text/plain اندروید به «x.md» یک «.txt» اضافه می‌کرد
-    private fun textMime(name: String): String = if (name.endsWith(".md", true)) "text/markdown" else "text/plain"
-
     @PluginMethod
     fun saveText(call: PluginCall) {
         val name = (call.getString("name") ?: "text.txt").map { c -> if (c in "/\\:*?\"<>|") '_' else c }.joinToString("")
         val text = call.getString("text") ?: ""
         val uri = call.getString("uri") ?: ""
+        val mime = if (name.endsWith(".md", true)) "text/markdown" else "text/plain"   // وگرنه اندروید «.txt» به نام md می‌افزاید
         if (uri.isNotEmpty()) {
             io.execute {
                 try {
@@ -558,7 +556,7 @@ class PiperNativePlugin : Plugin() {
                     if (!ok) { call.reject("دسترسی به پوشه از بین رفته؛ مسیر را دوباره انتخاب کنید"); return@execute }
                     val dir = DocumentFile.fromTreeUri(context, u)
                     if (dir == null || !dir.canWrite()) { call.reject("پوشه قابل نوشتن نیست؛ مسیر را دوباره انتخاب کنید"); return@execute }
-                    val f = dir.findFile(name) ?: dir.createFile(textMime(name), name.removeSuffix(".txt"))
+                    val f = dir.findFile(name) ?: dir.createFile(mime, name.removeSuffix(".txt"))
                     if (f == null) { call.reject("ساخت فایل ناموفق بود"); return@execute }
                     context.contentResolver.openOutputStream(f.uri, "wt")!!.use { it.write(text.toByteArray(Charsets.UTF_8)) }
                     call.resolve(JSObject().put("name", f.name ?: name))
@@ -568,7 +566,7 @@ class PiperNativePlugin : Plugin() {
         }
         pendText = text
         val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(textMime(name)).putExtra(Intent.EXTRA_TITLE, name)
+            .setType(mime).putExtra(Intent.EXTRA_TITLE, name)
         startActivityForResult(call, i, "textSaveResult")
     }
 
