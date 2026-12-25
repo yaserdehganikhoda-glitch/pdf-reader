@@ -1608,7 +1608,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
         <div id="homeList"></div>
         <p class="hint" id="homeMsg" aria-live="polite"></p>
         <button class="btn wide" id="homeRestore" type="button" hidden></button>
-        <button class="btn wide" id="homeAdd" type="button" hidden>افزودن فایل PDF…</button>
+        <button class="btn wide" id="homeAdd" type="button" hidden>افزودن فایل PDF، TXT یا MD…</button>
       </div>
     <div class="htabs" role="tablist" aria-label="فهرست فایل‌ها">
       <button type="button" role="tab" aria-selected="true" data-ht="all"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg><span>همه فایل‌ها</span></button>
@@ -1674,7 +1674,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 
     <!-- کتابخانه -->
     <div class="panel on" data-panel="lib" role="tabpanel">
-      <button class="btn primary wide" id="menuOpen" type="button">انتخاب فایل PDF از دستگاه</button>
+      <button class="btn primary wide" id="menuOpen" type="button">انتخاب فایل PDF، TXT یا MD از دستگاه</button>
 
       <section class="grp" id="libBox">
         <h3>PDFهای ذخیره‌شده <span id="libCount"></span></h3>
@@ -2265,7 +2265,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 <div class="exdlg" id="exDlg" hidden><div class="exc" role="alertdialog" aria-modal="true" aria-labelledby="exT" aria-describedby="exD"><div class="exi" aria-hidden="true">PDF</div><h3 id="exT">خروج از خوانندهٔ PDF؟</h3><p id="exD">تنظیمات و پیش‌نویس‌های ذخیره‌شدهٔ شما روی همین دستگاه می‌مانند و هنگام خروج، همهٔ تنظیمات به‌صورت خودکار ذخیره می‌شوند. هر زمان می‌توانید برنامه را دوباره باز کنید.</p><button type="button" class="exs" id="exStay">ماندن در برنامه</button><button type="button" class="exo" id="exOk">خروج از برنامه</button></div></div>
 <div id="fixTip" hidden></div>
 <div id="seekTip" hidden></div>
-<input type="file" id="file" accept="application/pdf,.pdf" hidden>
+<input type="file" id="file" accept="application/pdf,.pdf,.txt,.md,.markdown,text/plain,text/markdown,text/x-markdown,application/octet-stream" hidden>
 <button id="manBtn" type="button" hidden disabled aria-hidden="true" tabindex="-1"></button>
 <button id="rcBtn" type="button" hidden disabled aria-hidden="true" tabindex="-1"></button>
 <div class="manov" id="rcOv" hidden role="dialog" aria-modal="true" aria-label="ضبط و ذخیرهٔ خوانش">
@@ -4554,6 +4554,7 @@ var ocrSpell = (function(){
   }
   var procRun = 0;
   function process(keep, live, lite){                               /* lite: بازپردازش میانِ OCR؛ تحلیل ریسک گفتار (سنگین‌ترین مرحله) تا پایان OCR عقب می‌افتد (T-02) */
+    if (pdfDoc && pdfDoc.isText) return txtBuild(keep);
     var W = txwGet();
     if (!W) { txwLog('fallback processSync (' + (txw ? 'worker died' : 'unavailable') + ')'); return processSync(keep, lite); }
     var my = ++procRun, kp = keep && sents[idx] ? sents[idx].page : 0;
@@ -8184,7 +8185,7 @@ function jbWrapW(ls, old){
   }
   function msSt(t){ $('#msSt').textContent = t || ''; var a = $('#abSt'); if (a) a.textContent = t || ''; }
   function msSafe(s){ return String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '_').replace(/\s+/g, ' ').trim(); }
-  function msBase(){ var e = curEnt(); return msSafe(((e && e.name) || 'document').replace(/\.pdf$/i, '')) || 'document'; }
+  function msBase(){ var e = curEnt(); return msSafe(((e && e.name) || 'document').replace(/\.(pdf|txt|md|markdown)$/i, '')) || 'document'; }
   function msDefName(){ var v = $('#msScope').value; return msBase() + (v === 'page' ? '-صفحه' + man.pn : v === 'fixed' ? '-اصلاح‌شده' : '-متن-کامل'); }
   function msNameSync(){ var e = $('#msName'); if (e && !e.dataset.u) e.value = msDefName(); }
   function msOpen(){
@@ -8383,9 +8384,9 @@ function jbWrapW(ls, old){
     try {
       if (p && p.fmt === fmt) { expPend = null; expSay(await msWrite({ k: 'out' }, p.blob, p.name)); return; }
       expPend = null;
-      if (!pdfDoc || !rawItems.length) { expSay('ابتدا یک PDF باز کنید.'); return; }
+      if (!pdfDoc || (!pdfDoc.isText && !rawItems.length)) { expSay('ابتدا یک فایل باز کنید.'); return; }
       if (builtDoc !== pdfDoc || builtN < pdfDoc.numPages) { expSay('متن کتاب هنوز کامل آماده نشده است؛ پس از پایان «استخراج متن» دوباره بزنید.'); return; }   /* r244: وگرنه خروجی ناقص یا مال کتاب قبلی می‌شد */
-      range = $('#expPg').value.trim(); list = odParse(range, rawItems.length);
+      range = $('#expPg').value.trim(); list = odParse(range, pdfDoc.isText ? pdfDoc.numPages : rawItems.length);
       if (!list || !list.length) { expSay('شمارهٔ صفحه‌ها درست نیست؛ مثال: ۵ یا ۱۲-۲۰'); return; }
       expSay('در حال آماده‌سازی…');
       await msLoad();
@@ -8848,9 +8849,85 @@ function jbWrapW(ls, old){
     } catch (e) { return true; }
   }
   var loadTok = 0, loadTask = null;
+  /* ===== r245: باز کردن فایل متنی TXT / MD =====
+     متن فایل بی‌کم‌وکاست به نمای متن می‌رود (هر سطر = یک پاراگراف) و از پاک‌سازی ویژهٔ PDF رد نمی‌شود. */
+  /*@@TXT*/
+  var TXT_EXT = /\.(txt|md|markdown)$/i;
+  function txtIs(name, u){   /* u: ۴ کیلوبایت نخست فایل؛ فایلِ تغییرنام‌یافتهٔ بی‌پسوند هم شناخته می‌شود */
+    var i, s = '';
+    if (TXT_EXT.test(name)) return true;
+    if (/\.pdf$/i.test(name) || !u.length) return false;
+    for (i = 0; i < u.length; i++) if (u[i] === 0) return false;
+    for (i = 0; i < u.length && i < 1024; i++) s += String.fromCharCode(u[i]);
+    return s.indexOf('%PDF') < 0;
+  }
+  function txtDecode(buf){
+    var u = new Uint8Array(buf), enc = u[0] === 0xFF && u[1] === 0xFE ? 'utf-16le' : u[0] === 0xFE && u[1] === 0xFF ? 'utf-16be' : 'utf-8', s = new TextDecoder(enc).decode(u);
+    if (enc === 'utf-8' && (s.split('\uFFFD').length - 1) > s.length / 200) s = new TextDecoder('windows-1256').decode(u);   /* فایل فارسی قدیمی ویندوز */
+    return s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  }
+  function txtNum(s){ return +String(s).replace(/[۰-۹]/g, function(d){ return d.charCodeAt(0) - 0x06F0; }).replace(/[٠-٩]/g, function(d){ return d.charCodeAt(0) - 0x0660; }); }
+  function mdLines(lines){   /* نشانه‌های Markdown برداشته می‌شود؛ متن دست نمی‌خورد */
+    var out = [], fence = false;
+    lines.forEach(function(l){
+      var esc = [];
+      if (/^\s*(```|~~~)/.test(l)) { fence = !fence; return; }
+      if (fence) { out.push(l); return; }
+      l = l.replace(/\\([\\`*_{}\[\]()#+\-.!<>|=~])/g, function(m, c){ esc.push(c); return '\uE000' + (esc.length - 1) + '\uE001'; });
+      l = l.replace(/<!--.*?-->/g, '').replace(/<br\s*\/?>/gi, ' ').replace(/<\/?[a-zA-Z][^<>]*>/g, '');
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(l) || (/^[\s|:-]+$/.test(l) && /\|/.test(l) && /---/.test(l))) return;   /* خط جداکننده و سطر زیر سرستون جدول */
+      l = l.replace(/^\s{0,3}#{1,6}\s+/, '').replace(/^\s{0,3}(>\s?)+/, '').replace(/^\s*[-*+]\s+(\[[ xX]\]\s+)?/, '');
+      if (/^\s*\|.*\|\s*$/.test(l)) l = l.trim().slice(1, -1).split('|').map(function(c){ return c.trim(); }).filter(Boolean).join('، ');
+      l = l.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/(\*\*|__|~~)(?=\S)(.*?\S)\1/g, '$2').replace(/(^|[^\p{L}\p{N}])([*_])(?=\S)(.*?\S)\2(?![\p{L}\p{N}])/gu, '$1$3').replace(/`([^`]*)`/g, '$1');
+      out.push(l.replace(/\uE000(\d+)\uE001/g, function(m, i){ return esc[+i]; }));
+    });
+    return out;
+  }
+  function txtParas(lines, md){
+    var out = [];
+    (md ? mdLines(lines) : lines).forEach(function(l){
+      var k;
+      l = l.trim();
+      while (l.length > 3000) {   /* فایلِ بی‌سطر: در پایان جمله شکسته می‌شود */
+        k = l.slice(0, 2000).search(/[.!?؟][^.!?؟]*$/); if (k < 500) k = l.lastIndexOf(' ', 2000); if (k < 500) k = 2000;
+        out.push(l.slice(0, k + 1).trim()); l = l.slice(k + 1).trim();
+      }
+      if (l) out.push(l);
+    });
+    return out;
+  }
+  /* خروجی: آرایهٔ صفحه‌ها (هر صفحه آرایهٔ پاراگراف). نشان «صفحهٔ N» خروجیِ خود برنامه، شمارهٔ صفحه‌ها را برمی‌گرداند */
+  function txtPages(src, md){
+    var RX = /^\s*(?:---|##)\s*صفح(?:هٔ|ۀ|ه\u200c?ی|ه)\s*([0-9۰-۹٠-٩]+)\s*(?:---)?\s*$/, parts = [{ n: 0, L: [] }], pages = [], pre, cur = [], size = 0, ok;
+    String(src).split('\n').forEach(function(l){ var m = RX.exec(l); if (m) parts.push({ n: txtNum(m[1]), L: [] }); else parts[parts.length - 1].L.push(l); });
+    if (parts.length > 1) {
+      pre = txtParas(parts.shift().L, md);
+      ok = parts.every(function(q, i){ return q.n > (i ? parts[i - 1].n : 0) && q.n <= 20000; });
+      parts.forEach(function(q, i){ pages[(ok ? q.n : i + 1) - 1] = (i ? [] : pre).concat(txtParas(q.L, md)); });
+      return Array.from(pages, function(q){ return q || []; });
+    }
+    parts[0].L.join('\n').split('\f').forEach(function(block){   /* بدون نشان: هر حدود ۱۸۰۰ نویسه یک صفحه */
+      txtParas(block.split('\n'), md).forEach(function(t){ cur.push(t); size += t.length; if (size >= 1800) { pages.push(cur); cur = []; size = 0; } });
+      if (cur.length) { pages.push(cur); cur = []; size = 0; }
+    });
+    return pages;
+  }
+  /*@@/TXT*/
+  function txtDoc(pages){   /* جایگزین سند pdf.js: صفحهٔ تصویری ندارد */
+    return { isText: true, numPages: Math.max(1, pages.length), pages: pages, getPage: function(){ return Promise.reject(new Error('فایل متنی تصویر صفحه ندارد')); }, destroy: function(){} };
+  }
+  function txtBuild(keep){
+    var kp = keep && sents[idx] ? sents[idx].page : 0, i;
+    ++procRun; O = optsFix(opts()); stopAll(); clearCache(); need = [];
+    build(null, pdfDoc.pages.map(function(ps){ return ps.map(splitSentences).filter(function(a){ return a.length; }); }), 0);
+    warmPiper(); analyze(); ocrInfo(); pvApply();
+    if (kp) { for (i = 0; i < sents.length; i++) if (sents[i].page >= kp) { idx = i; break; } mark(true); }
+    return Promise.resolve();
+  }
   async function loadFile(file){
     var lt = ++loadTok; posFlush(); var tL0 = performance.now(), pName = docName, pDict = dictP, dead = false;   /* r181: وضعیت پیشین برای بازگشت امن هنگام شکست */
-    if (!window.pdfjsLib) { status('کتابخانهٔ PDF داخل برنامه پیدا نشد (پوشهٔ lib را با fetch-offline.sh بسازید).'); return false; }
+    if (!window.pdfjsLib && !TXT_EXT.test(file.name)) { status('کتابخانهٔ PDF داخل برنامه پیدا نشد (پوشهٔ lib را با fetch-offline.sh بسازید).'); return false; }
     if (ocrBusy) { status('در حال توقف OCR…'); ocrStop = true; while (ocrBusy) await new Promise(function(r){ setTimeout(r, 60); }); }
     curKey = ''; ocrAll = false; ocrNoteOff = false;
     stopAll();
@@ -8863,8 +8940,13 @@ function jbWrapW(ls, old){
       if (pdfDoc) { try { pdfDoc.destroy(); } catch (e) {} }
       if (loadTask) { try { loadTask.destroy(); } catch (e) {} }
       pdfDoc = null;
+      var doc = null;
+      if (txtIs(file.name, new Uint8Array(buf, 0, Math.min(4096, buf.byteLength)))) doc = txtDoc(txtPages(txtDecode(buf), /\.(md|markdown)$/i.test(file.name)));
+      else {
       loadTask = pdfjsLib.getDocument({ isEvalSupported: false, data: buf, cMapUrl: new URL('lib/cmaps/', location.href).href, cMapPacked: true, standardFontDataUrl: new URL('lib/standard_fonts/', location.href).href });
-      var doc = await loadTask.promise; buf = null;
+      doc = await loadTask.promise;
+      }
+      buf = null;
       if (lt !== loadTok) { try { doc.destroy(); } catch (e) {} return; }
       pdfDoc = doc; document.body.classList.add('has-doc'); hideHome(); try { if (typeof hMsg === 'function') hMsg(''); } catch (e) {}   /* r181: پیام خطای قدیمیِ کتابخانه پاک شود */
       var pdf = pdfDoc; rawItems = []; rawImg = [];
@@ -8875,7 +8957,7 @@ function jbWrapW(ls, old){
         txc.forEach(function(ch){ for (j0 = 0; j0 < ch.p.length; j0++) { rawItems.push(ch.p[j0]); if (ch.g[j0]) rawImg[rawItems.length] = true; if (W0 && W0.alive()) W0.post('items', { p: rawItems.length, its: ch.p[j0], img: !!ch.g[j0] }); } });
         status('متن از حافظهٔ نهان بارگذاری شد.'); txTrack(fh, tm.c);
       }
-      for (var p = 1; !txc && p <= np0; p++) {
+      for (var p = 1; !txc && !pdf.isText && p <= np0; p++) {
         status('استخراج متن: صفحهٔ ' + nf.format(p) + ' از ' + nf.format(pdf.numPages));
         var page = await pdf.getPage(p);
         if (lt !== loadTok) { try { page.cleanup(); } catch (e) {} txDropPartial(TXK, txI); return; }
@@ -8898,6 +8980,7 @@ function jbWrapW(ls, old){
       if (lt !== loadTok) return;
       await process();
       if (lt !== loadTok) return;
+      pvApply();
       curKey = 'pos:' + file.name + ':' + file.size;
       var sv = parseInt(sget(curKey, '0'), 10);
       if (sv > 0 && sv < sents.length) {
@@ -8911,7 +8994,7 @@ function jbWrapW(ls, old){
       }
       libSave(file, pdf.numPages, sents.length); recAdd(file);
       mnName = file.name; try { if (navigator.mediaSession) navigator.mediaSession.metadata = new MediaMetadata({ title: file.name }); } catch (e) {}
-      if (!sents.length) status(ocrHint().replace(/^ — /, '')); else status(file.name + ' — ' + nf.format(pdf.numPages) + ' صفحه، ' + nf.format(sents.length) + ' جمله' + (idx ? ' — ادامه از جملهٔ ' + nf.format(idx + 1) : '') + ocrHint());
+      if (!sents.length) status(pdf.isText ? 'در این فایل متنی پیدا نشد.' : ocrHint().replace(/^ — /, '')); else status(file.name + ' — ' + nf.format(pdf.numPages) + ' صفحه، ' + nf.format(sents.length) + ' جمله' + (idx ? ' — ادامه از جملهٔ ' + nf.format(idx + 1) : '') + ocrHint());
       try { window.__elog.add('load', 'open ' + Math.round(performance.now() - tL0) + 'ms pages=' + np0 + ' cache=' + (txc ? 1 : 0) + ' sents=' + sents.length + ' heapMB=' + (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : 0)); } catch (x) {}   /* r181: زمان بازشدن اول/دوم */
       if (O.ocr !== 'off' && ocrTodo().length) runOcr();
       return true;
@@ -8998,7 +9081,7 @@ function jbWrapW(ls, old){
     if (!sents.length) {
       var d2 = document.createElement('div');
       d2.className = 'empty';
-      d2.textContent = 'متنی در این PDF پیدا نشد. احتمالاً فایل اسکن‌شده (تصویری) است و به OCR نیاز دارد. با دکمهٔ OCR یا از منو ‹ متن می‌توانید آن را اجرا کنید.';
+      d2.textContent = pdfDoc && pdfDoc.isText ? 'این فایل متنی خالی است.' : 'متنی در این PDF پیدا نشد. احتمالاً فایل اسکن‌شده (تصویری) است و به OCR نیاز دارد. با دکمهٔ OCR یا از منو ‹ متن می‌توانید آن را اجرا کنید.';
       box.appendChild(d2);
       status('');
     }
@@ -10213,7 +10296,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r244 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
+  var APP_BUILD = 'html-r245 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -11719,9 +11802,10 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
   var PVZ = [0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4, 5], PVMAX = 5, PVMIN = 0.5, pvW = 0, pvH = 0, pvRz = 0,
       pvZf = (function(){ var v = parseFloat(sget('pvzf', '')); if (!(v >= PVMIN && v <= PVMAX)) v = [1, 1.25, 1.5, 2, 2.5, 3][Math.max(0, Math.min(5, parseInt(sget('pvz', '0'), 10) || 0))]; return v; })();
   var pvFit = sget('pvzfit', 'w') === 'p' ? 'p' : 'w', pvPt = (function(){ var v = sget('pvzpt', ''); return v === 'dark' || v === 'sepia' ? v : ''; })(), pvTL = sget('pvztl', '1') !== '0', pvRot = 0, pvVr = 0, pvAsp = {}, pvTLt = 0;
-  function pvOn(){ return pvMode === 'page'; }
+  function pvOn(){ return pvMode === 'page' && !(pdfDoc && pdfDoc.isText); }
   function pvApply(){
     var b = $('#rdMode');
+    if (b) b.hidden = !!(pdfDoc && pdfDoc.isText);
     document.body.classList.toggle('view-page', pvOn());
     document.body.classList.toggle('no-sents', !sents.length);
     if (b) { b.classList.toggle('on', pvOn()); b.setAttribute('aria-pressed', pvOn() ? 'true' : 'false'); b.setAttribute('aria-label', pvOn() ? 'نمایش متن' : 'نمایش صفحهٔ PDF'); }
@@ -15047,7 +15131,7 @@ tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Obje
   fillRng($('#maxL'));
 
   /* عنوان فایل */
-  function setDocTitle(n){ var t = $('#docTitle'), r = (n || '').replace(/\.pdf$/i, ''); t.textContent = r; t.title = n || ''; $('#rdTitle').textContent = r; }
+  function setDocTitle(n){ var t = $('#docTitle'), r = (n || '').replace(/\.(pdf|txt|md|markdown)$/i, ''); t.textContent = r; t.title = n || ''; $('#rdTitle').textContent = r; }
 
   /* یادداشت OCR روی کادر متن */
   function uiOcrNote(k){
@@ -15294,6 +15378,7 @@ tx += '\nمراحل (ms): ' + res.map(function(r){ var s = r.st || {}, ks = Obje
             function(er){ clearTimeout(kill); try { doc ? doc.destroy() : task.destroy(); } catch (e) {} throw er; });
   }
   function thGet(e){
+    if (TXT_EXT.test(e.orig || e.name)) return Promise.resolve(null);   /* فایل متنی جلد ندارد */
     return kvGet('th:' + e.id).then(function(c){
       if (c === 'x') return null;
       if (typeof c === 'string' && c.indexOf('t:') === 0 && Date.now() - +c.slice(2) < 864e5) return null;   /* r181: خطای گذرا فقط یک روز ثبت می‌شود */
