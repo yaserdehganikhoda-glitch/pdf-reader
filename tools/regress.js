@@ -26,4 +26,13 @@ ok(md.includes('### عنوان'),'EXP عنوان از اندازهٔ قلم');
 ok(md.includes('متن \\*ساده\\*، با ویرگول.')&&md.includes('نام، سن.'),'EXP متن MD بدون دست‌خوردگی');
 ok(expTxt(pg)==='--- صفحهٔ ۲ ---\n'+pg[0].t.split('\n').join('\n\n'),'EXP متن TXT عیناً');
 ok(expTxt([{p:1,t:''}])===''&&expMd('x',[{p:1,t:''}])==='','EXP صفحهٔ خالی');
+/* r245: باز کردن TXT/MD */
+const TX=H.slice(H.indexOf('/*@@TXT*/'),H.indexOf('/*@@/TXT*/'));
+const [txtPages,txtIs]=X.ev(TX+';[txtPages,txtIs]');
+const tp=txtPages('--- صفحهٔ ۲ ---\nعنوان\n\nسطر یک.\n\n--- صفحهٔ ۴ ---\nسطر دو',false);
+ok(JSON.stringify(tp)===JSON.stringify([[],['عنوان','سطر یک.'],[],['سطر دو']]),'TXT شمارهٔ صفحه و سطرها');
+const mp=txtPages('# کتاب\n\n## صفحهٔ ۱\n\n### **عنوان**\n\n- مورد  \nمتن \\*ساده\\* و [پیوند](http://x.y)\n| a | b |\n| --- | --- |',true);
+ok(JSON.stringify(mp)===JSON.stringify([['کتاب','عنوان','مورد','متن *ساده* و پیوند','a، b']]),'MD حذف نشانه‌ها');
+ok(txtPages('الف\nب',false).length===1&&txtPages('',false).length===0,'TXT بدون نشان');
+ok(txtIs('a.MD',[])&&!txtIs('a.pdf',[65])&&!txtIs('x',[37,80,68,70])&&!txtIs('x',[80,0])&&txtIs('یادداشت',[65,66]),'TXT تشخیص فایل');
 console.log('regress OK',n,'assertions');
