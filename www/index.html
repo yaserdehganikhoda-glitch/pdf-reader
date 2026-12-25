@@ -8394,11 +8394,11 @@ function jbWrapW(ls, old){
       t = await msTarget(name);
       pages = expShown(list);
       txt = fmt === 'md' ? expMd(msBase(), pages, expHeads(await expItems(list))) : expTxt(pages);
-      if (!txt.trim()) { expSay('متنی برای ذخیره نیست. اگر فایل اسکن‌شده است، ابتدا OCR را اجرا کنید.'); return; }
+      if (!txt.trim()) { expSay(pdfDoc.isText ? 'متنی برای ذخیره نیست.' : 'متنی برای ذخیره نیست. اگر فایل اسکن‌شده است، ابتدا OCR را اجرا کنید.'); return; }
       msg = await msWrite(t, new Blob([(fmt === 'txt' ? '\ufeff' : '') + txt], { type: (fmt === 'md' ? 'text/markdown' : 'text/plain') + ';charset=utf-8' }), name, txt);
       if (ms.pend) { expPend = { fmt: fmt, blob: ms.pend.blob, name: ms.pend.name }; ms.pend = null; $('#msSave').textContent = 'ذخیره در مسیر انتخابی'; msg = 'فایل آماده است؛ همان دکمه را یک بار دیگر بزنید.'; }
       miss = pages.filter(function(q){ return q.m; }).map(function(q){ return nf.format(q.p); });
-      if (miss.length) msg += ' · بدون متن روی صفحه (OCR نشده یا بیرون از بازهٔ خواندن): صفحهٔ ' + miss.slice(0, 8).join('، ') + (miss.length > 8 ? ' و ' + nf.format(miss.length - 8) + ' صفحهٔ دیگر' : '');
+      if (miss.length && !(pdfDoc && pdfDoc.isText)) msg += ' · بدون متن روی صفحه (OCR نشده یا بیرون از بازهٔ خواندن): صفحهٔ ' + miss.slice(0, 8).join('، ') + (miss.length > 8 ? ' و ' + nf.format(miss.length - 8) + ' صفحهٔ دیگر' : '');
       if (ocrBusy) msg += ' · OCR هنوز در حال اجراست؛ خروجی ممکن است ناقص باشد.';
       expSay(msg);
     } catch (e) { expSay(e && e.name === 'AbortError' ? 'ذخیره لغو شد.' : 'ذخیره انجام نشد: ' + em(e)); }
@@ -8862,8 +8862,12 @@ function jbWrapW(ls, old){
     return s.indexOf('%PDF') < 0;
   }
   function txtDecode(buf){
-    var u = new Uint8Array(buf), enc = u[0] === 0xFF && u[1] === 0xFE ? 'utf-16le' : u[0] === 0xFE && u[1] === 0xFF ? 'utf-16be' : 'utf-8', s = new TextDecoder(enc).decode(u);
-    if (enc === 'utf-8' && (s.split('\uFFFD').length - 1) > s.length / 200) s = new TextDecoder('windows-1256').decode(u);   /* فایل فارسی قدیمی ویندوز */
+    var u = new Uint8Array(buf), enc = u[0] === 0xFF && u[1] === 0xFE ? 'utf-16le' : u[0] === 0xFE && u[1] === 0xFF ? 'utf-16be' : 'utf-8', s;
+    try { s = new TextDecoder(enc, { fatal: true }).decode(u); }
+    catch (e) {   /* UTF-8 نامعتبر: اگر خطا زیاد است، فایل فارسی قدیمی ویندوز است. نویسهٔ U+FFFD سالمِ داخل متن خطا شمرده نمی‌شود */
+      s = new TextDecoder(enc).decode(u);
+      if (enc === 'utf-8' && (s.split('\uFFFD').length - 1) > s.length / 200) s = new TextDecoder('windows-1256').decode(u);
+    }
     return s.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   }
   function txtNum(s){ return +String(s).replace(/[۰-۹]/g, function(d){ return d.charCodeAt(0) - 0x06F0; }).replace(/[٠-٩]/g, function(d){ return d.charCodeAt(0) - 0x0660; }); }
@@ -8915,7 +8919,8 @@ function jbWrapW(ls, old){
   }
   /*@@/TXT*/
   function txtDoc(pages){   /* جایگزین سند pdf.js: صفحهٔ تصویری ندارد */
-    return { isText: true, numPages: Math.max(1, pages.length), pages: pages, getPage: function(){ return Promise.reject(new Error('فایل متنی تصویر صفحه ندارد')); }, destroy: function(){} };
+    if (!pages.length) pages = [[]];
+    return { isText: true, numPages: pages.length, pages: pages, getPage: function(){ return Promise.reject(new Error('فایل متنی تصویر صفحه ندارد')); }, destroy: function(){} };
   }
   function txtBuild(keep){
     var kp = keep && sents[idx] ? sents[idx].page : 0, i;
@@ -9059,7 +9064,7 @@ function jbWrapW(ls, old){
       var paras = [], pp = pre ? txt : txt.split(/\n+/).map(function(par){ var ss = splitSentences(par); if (O.script) ss = ss.filter(keepScript); if (O.numdrop !== false) ss = ss.filter(keepNum); return ss; });
       pp.forEach(function(ss){
         var ids = [];
-        ss.forEach(function(o, k){ ids.push(sents.length); if (O.glue !== false && typeof o.t === 'string' && o.t.indexOf('می ') >= 0) { try { o.t = miFix(o.t); } catch (e) {} }   /* r175: «می رسند» ← «می‌رسند» حتی در صفحه‌هایی که glueFix را رد کرده‌اند */
+        ss.forEach(function(o, k){ ids.push(sents.length); if (O.glue !== false && !(pdfDoc && pdfDoc.isText) && typeof o.t === 'string' && o.t.indexOf('می ') >= 0) { try { o.t = miFix(o.t); } catch (e) {} }   /* r175: «می رسند» ← «می‌رسند» حتی در صفحه‌هایی که glueFix را رد کرده‌اند */
           sents.push({ text: o.t, cont: o.c, po: !!o.po, page: pi + 1, el: null, pe: k === ss.length - 1 }); });
         if (ids.length) paras.push(ids);
       });
@@ -10296,7 +10301,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r245 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
+  var APP_BUILD = 'html-r246 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -11806,6 +11811,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
   function pvApply(){
     var b = $('#rdMode');
     if (b) b.hidden = !!(pdfDoc && pdfDoc.isText);
+    if ($('#rdMan')) $('#rdMan').hidden = !!(pdfDoc && pdfDoc.isText);
     document.body.classList.toggle('view-page', pvOn());
     document.body.classList.toggle('no-sents', !sents.length);
     if (b) { b.classList.toggle('on', pvOn()); b.setAttribute('aria-pressed', pvOn() ? 'true' : 'false'); b.setAttribute('aria-label', pvOn() ? 'نمایش متن' : 'نمایش صفحهٔ PDF'); }
