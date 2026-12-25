@@ -35,4 +35,8 @@ const mp=txtPages('# کتاب\n\n## صفحهٔ ۱\n\n### **عنوان**\n\n- م�
 ok(JSON.stringify(mp)===JSON.stringify([['کتاب','عنوان','مورد','متن *ساده* و پیوند','a، b']]),'MD حذف نشانه‌ها');
 ok(txtPages('الف\nب',false).length===1&&txtPages('',false).length===0,'TXT بدون نشان');
 ok(txtIs('a.MD',[])&&!txtIs('a.pdf',[65])&&!txtIs('x',[37,80,68,70])&&!txtIs('x',[80,0])&&txtIs('یادداشت',[65,66]),'TXT تشخیص فایل');
+/* r246: کدگذاری فایل متنی */
+const txtDecode=new Function(TX+';return txtDecode')(), enc=s=>new TextEncoder().encode(s).buffer;
+ok(txtDecode(enc('متن \uFFFD\uFFFD\uFFFD سالم'))==='متن \uFFFD\uFFFD\uFFFD سالم','TXT نویسهٔ خراب، کل فایل را درهم نمی‌کند');
+ok(txtDecode(new Uint8Array([0xD3,0xE1,0xC7,0xE3]).buffer)==='سلام','TXT ویندوز-۱۲۵۶');
 console.log('regress OK',n,'assertions');
