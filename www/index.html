@@ -8138,8 +8138,24 @@ function jbWrapW(ls, old){
     a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(u); }, 60000);
   }
+  /* r243: متن هم تکه‌تکه نوشته می‌شود. saveText کل متن را همراه پنجرهٔ «ذخیره به‌عنوان» در وضعیت برنامه نگه می‌داشت و متن بزرگ (حدود ۱۰۰ صفحه به بالا) برنامه را می‌بست */
+  async function msNatChunks(uri, name, txt){
+    var blob = new Blob([txt]), CH = 262144, o, off;
+    o = await NP.saveBinaryOpen({ name: name, uri: uri });
+    try {
+      for (off = 0; off < blob.size; off += CH) await NP.saveBinaryWrite({ sid: o.sid, data: await blobB64(blob.slice(off, off + CH)) });
+      await NP.saveBinaryClose({ sid: o.sid });
+    } catch (e) { try { await NP.saveBinaryClose({ sid: o.sid, abort: true }); } catch (x) {} throw e; }
+    return 'ذخیره شد' + (uri && ms.nat ? ' در پوشهٔ «' + ms.nat.name + '»' : '') + ': ' + (o.name || name) + '.';
+  }
   async function msNatWrite(t, name, txt, nc){
     var r, FS, e2;
+    if (NP && NP.saveBinaryOpen && NP.saveBinaryWrite && NP.saveBinaryClose) try {
+      return await msNatChunks(t.uri || '', name, txt);
+    } catch (e) {
+      if (msCancel(e)) { e2 = new Error('cancel'); e2.name = 'AbortError'; throw e2; }
+      if (!msUnimpl(e)) throw e;
+    }
     if (NP && NP.saveText) try {
       r = await NP.saveText({ name: name, text: txt, uri: t.uri || '' });
       return 'ذخیره شد' + (r && (r.path || r.name) ? ': ' + (r.path || r.name) : (ms.nat ? ' در پوشهٔ «' + ms.nat.name + '»' : '')) + '.';
@@ -8258,6 +8274,21 @@ function jbWrapW(ls, old){
       return { p: p, t: L.join('\n'), m: !L.length };
     });
   }
+  /* r244: آیتم‌های لایهٔ متن برای تشخیص عنوان، دسته‌دسته تا در کتاب بزرگ صفحه قفل نشود */
+  async function expItems(list){
+    var lt = loadTok, out = [], k, n, it, t0 = performance.now();
+    for (k = 0; k < list.length; k++) {
+      n = list[k]; it = rawItems[n - 1] || [];
+      out.push(ocrPages[n] != null ? [] : O.pos ? lineSort(it) : it);
+      if (performance.now() - t0 > 60) {
+        expSay('در حال آماده‌سازی: ' + nf.format(k + 1) + ' از ' + nf.format(list.length));
+        await new Promise(function(r){ setTimeout(r, 0); });
+        if (lt !== loadTok) throw new Error('فایل عوض شد');
+        t0 = performance.now();
+      }
+    }
+    return out;
+  }
   async function expRun(fmt){
     var list, name, t, pages, txt, miss, msg, p = expPend, range;
     if (expBusy || ms.busy) return;
@@ -8266,6 +8297,7 @@ function jbWrapW(ls, old){
       if (p && p.fmt === fmt) { expPend = null; expSay(await msWrite({ k: 'out' }, p.blob, p.name)); return; }
       expPend = null;
       if (!pdfDoc || !rawItems.length) { expSay('ابتدا یک PDF باز کنید.'); return; }
+      if (builtDoc !== pdfDoc || builtN < pdfDoc.numPages) { expSay('متن کتاب هنوز کامل آماده نشده است؛ پس از پایان «استخراج متن» دوباره بزنید.'); return; }   /* r244: وگرنه خروجی ناقص یا مال کتاب قبلی می‌شد */
       range = $('#expPg').value.trim(); list = odParse(range, rawItems.length);
       if (!list || !list.length) { expSay('شمارهٔ صفحه‌ها درست نیست؛ مثال: ۵ یا ۱۲-۲۰'); return; }
       expSay('در حال آماده‌سازی…');
@@ -8273,7 +8305,7 @@ function jbWrapW(ls, old){
       name = msBase() + (range ? '-' + msSafe(range) : '') + '.' + fmt;
       t = await msTarget(name);
       pages = expShown(list);
-      txt = fmt === 'md' ? expMd(msBase(), pages, expHeads(list.map(function(n){ var it = rawItems[n - 1] || []; return ocrPages[n] != null ? [] : O.pos ? lineSort(it) : it; }))) : expTxt(pages);
+      txt = fmt === 'md' ? expMd(msBase(), pages, expHeads(await expItems(list))) : expTxt(pages);
       if (!txt.trim()) { expSay('متنی برای ذخیره نیست. اگر فایل اسکن‌شده است، ابتدا OCR را اجرا کنید.'); return; }
       msg = await msWrite(t, new Blob([(fmt === 'txt' ? '\ufeff' : '') + txt], { type: (fmt === 'md' ? 'text/markdown' : 'text/plain') + ';charset=utf-8' }), name, txt);
       if (ms.pend) { expPend = { fmt: fmt, blob: ms.pend.blob, name: ms.pend.name }; ms.pend = null; $('#msSave').textContent = 'ذخیره در مسیر انتخابی'; msg = 'فایل آماده است؛ همان دکمه را یک بار دیگر بزنید.'; }
@@ -8834,13 +8866,14 @@ function jbWrapW(ls, old){
     try { showHome(); } catch (e) {}
   }
 
+  var builtDoc = null, builtN = 0;   /* r244: متنِ ساخته‌شده مال کدام سند است و چند صفحه دارد (برای استخراج) */
   var pageParas = {}, pgEls = {}, pgObs = null, pgObsU = null, unrT = 0, unrList = {}, curKey = '';
   function unrQ(q){
     unrList[q] = 1; clearTimeout(unrT);
     unrT = setTimeout(function(){ var l = unrList; unrList = {}; Object.keys(l).forEach(function(k){ unrenderPage(+k); }); }, 500);
   }
   function build(pages, pre, drp){
-    dropped = drp || 0; sents = []; idx = 0; curEl = null; pageParas = {}; pgEls = {}; plan = {}; pvReset();
+    dropped = drp || 0; sents = []; idx = 0; curEl = null; pageParas = {}; pgEls = {}; plan = {}; pvReset(); builtDoc = pdfDoc; builtN = (pre || pages).length;
     if (pgObs) pgObs.disconnect();
     if (pgObsU) pgObsU.disconnect();
     unrList = {}; clearTimeout(unrT);
@@ -10093,7 +10126,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r242 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2', npBuild = '';
+  var APP_BUILD = 'html-r244 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
