@@ -1391,7 +1391,7 @@ class PiperNativePlugin : Plugin() {
                     }
                 } else { items.add(Pair(text, sp)); itemGaps.add(gap) }
                 // r17: حذف‌نویز عصبی (DPDFNet 48kHz) پیش از فیلتر کلاسیک: سطح ۲ ← ۸۵٪، سطح ۳ ← کامل؛ سطح ۰/۱ بی‌اثر. اگر مدل/کتابخانه نبود ndMix=0 و فقط فیلتر کلاسیک اجرا می‌شود.
-                val ndWant = if (ndSel == "off") 0f else if (lvlClean >= 3) 1.0f else if (lvlClean == 2) 0.85f else 0f
+                val ndWant = if (ndSel == "off" || tooSlow) 0f else if (lvlClean >= 3) 1.0f else if (lvlClean == 2) 0.85f else 0f
                 val ndMix = if (ndWant > 0f && NeuralDenoise.ready(context, ndSel)) ndWant else 0f
                 val ndName = NeuralDenoise.norm(ndSel)
                 val ndTag = if (ndMix > 0f) "|nd2_" + (ndMix * 100f).toInt() + (if (ndName == "baseline") "" else "_$ndName") else ""
@@ -1416,6 +1416,7 @@ class PiperNativePlugin : Plugin() {
                         hit++
                         pieces.add(done)
                     } else {
+                        val w0 = System.nanoTime()
                         val cached = cacheGet(key, sr)
                         val s = if (cached != null) { hit++; cached } else {
                             val t0 = System.nanoTime()
@@ -1435,6 +1436,7 @@ class PiperNativePlugin : Plugin() {
                         val pr = SpeechClean.process(sn, sr, lvlClean, lvlClarity, grad)   // روی نسخهٔ خام کش؛ خودِ کش دست‌نخورده می‌ماند
                         scMs += (System.nanoTime() - sc0) / 1_000_000L
                         if (procOn && pr !== s) cachePut(if (ndMix > 0f && !ndApplied) k2("") else key2, sr, pr)   // ND اعمال نشده ⇒ کلید «فقط کلاسیک»
+                        if (cached == null && s.size > sr / 2) noteSpeed((System.nanoTime() - w0) / 1e6 / (s.size * 1000.0 / sr))
                         pieces.add(pr)
                     }
                     pieceGaps.add((itemGaps[ix] * sr).toInt())
@@ -1793,8 +1795,89 @@ class PiperNativePlugin : Plugin() {
     private fun takeNext(): PlItem? = synchronized(plLock) { val n = plNext; plNext = null; n }
 
     /** پایان صف: اگر هم‌زمان آیتمی نرسیده باشد پخش «غیرفعال» می‌شود (true = پایان واقعی) */
+    /* native-loop: اگر JS تکهٔ بعد را به‌موقع صف نکند، بومی خودش از این فهرست می‌سازد */
+    @Volatile private var plan: List<org.json.JSONObject> = emptyList()
+    @Volatile private var planBase = "{}"
+    @Volatile private var feeding = false
+    private val atOf = java.util.concurrent.ConcurrentHashMap<Int, Int>()
+    private val fed = ArrayDeque<Int>()
+    private val feedH = android.os.Handler(android.os.Looper.getMainLooper())
+
+    @PluginMethod
+    fun playerPlan(call: PluginCall) {
+        val base = call.getObject("base") ?: return call.reject("base")
+        val arr = call.getArray("items") ?: return call.reject("items")
+        planBase = base.toString()
+        plan = (0 until arr.length()).map { arr.getJSONObject(it) }
+        curAt = -1; feedH.post { warm() }
+        call.resolve()
+    }
+
+    /* sync-v1: ساخت پیش‌دستانه تا ۲۰ تکه در کش (هنگام مکث هم) و حذف‌نویز عصبی خاموش وقتی ساخت عقب بماند */
+    @Volatile private var curAt = -1
+    @Volatile private var warming = false
+    @Volatile private var tooSlow = false
+    private var spEma = 0.0
+    private var spN = 0
+
+    private fun noteSpeed(r: Double) {
+        spEma = if (spN == 0) r else spEma * 0.8 + r * 0.2
+        if (++spN >= 3 && spEma > 0.9 && !tooSlow) { tooSlow = true; MediaBridge.svcLog(context, "slow-synth", null, "nd=off") }
+    }
+
+    private fun planReq(p: org.json.JSONObject): JSObject {
+        val req = JSObject(planBase)
+        req.remove("parts"); req.put("text", p.optString("text")); p.optJSONArray("parts")?.let { req.put("parts", it) }
+        if (p.has("speed")) req.put("speed", p.optDouble("speed"))
+        return req
+    }
+
+    private fun warm() {
+        if (warming) return
+        val p = plan.filter { it.optInt("at") > curAt }.take(20).firstOrNull { !it.has("w") } ?: return
+        warming = true
+        val c = object : PluginCall(null, "PiperNative", "warm", "synthesize", planReq(p)) {
+            override fun resolve(data: JSObject) {
+                p.put("w", 1); pcmStore.remove(data.optInt("handle")); warming = false
+                feedH.post { warm() }
+            }
+            override fun reject(msg: String?, code: String?, ex: Exception?, data: JSObject?) {
+                if (msg?.contains("CANCELLED") != true) p.put("w", 1)
+                warming = false; feedH.postDelayed({ warm() }, 1500)
+            }
+        }
+        try { synthesize(c) } catch (e: Throwable) { warming = false }
+    }
+
+    private fun feed(gen: Int, cur: Int) {
+        val at = atOf[cur] ?: return
+        curAt = at; warm()
+        synchronized(plLock) { if (gen != plGen || plNext != null || feeding) return }
+        val p = plan.firstOrNull { it.optInt("at") > at } ?: return
+        val req = planReq(p)
+        feeding = true
+        val c = object : PluginCall(null, "PiperNative", "plan", "synthesize", req) {
+            override fun resolve(data: JSObject) {
+                val h = data.optInt("handle"); val n = p.optInt("at")
+                val pcm = pcmStore[h]
+                var ok = false
+                if (pcm != null) synchronized(plLock) {
+                    if (gen == plGen && plActive && plNext == null) { atOf[h] = n; plNext = PlItem(h, pcm, p.optInt("gapMs")); ok = true }
+                }
+                feeding = false
+                if (!ok) return
+                notifyListeners("playerFed", JSObject().put("h", h).put("at", n))
+                fed.add(h); while (fed.size > 3) pcmStore.remove(fed.removeFirst())
+            }
+            override fun reject(msg: String?, code: String?, ex: Exception?, data: JSObject?) {
+                feeding = false; MediaBridge.svcLog(context, "plan-synth", ex, msg ?: "")
+            }
+        }
+        try { synthesize(c) } catch (e: Throwable) { feeding = false }
+    }
+
     private fun closeIfIdle(gen: Int): Boolean = synchronized(plLock) {
-        if (plNext == null && gen == plGen) { plActive = false; true } else false
+        if (plNext == null && !feeding && gen == plGen) { plActive = false; true } else false
     }
 
     /** تماس تلفنی یا زنگ‌خوردن (فقط حالت‌های تلفن همراه؛ حالت‌های VoIP عمداً بررسی نمی‌شود تا برنامهٔ دیگری که حالت را رها کرده پخش را قفل نکند) */
@@ -1958,6 +2041,7 @@ class PiperNativePlugin : Plugin() {
                 var out: ShortArray = preOut ?: Stretch.run(src, srcBase, rate, sr)
                 if (rate != 1f) { if (preOut != null) stPre++ else { stInline++; val dtS = android.os.SystemClock.elapsedRealtime() - tS; if (dtS > stMsMax) stMsMax = dtS } }
                 if (needPlay) { try { t.play() } catch (e: Throwable) {}; needPlay = false; hpAt = android.os.SystemClock.elapsedRealtime() }
+                feedH.postDelayed({ feed(gen, item.h) }, 2000)
                 var pos = 0
                 hpAt = android.os.SystemClock.elapsedRealtime()   // r24: زمان محاسبهٔ WSOLA جزو «بی‌حرکتی» نیست
                 var lastMode = 0L
@@ -2040,7 +2124,7 @@ class PiperNativePlugin : Plugin() {
                     // r166: بافر خالی شد ولی آیتم بعدی هنوز ساخته نشده: ترک را مکث می‌کنیم و جلسه را باز نگه می‌داریم (playerQueue همچنان queued=true می‌گیرد)
                     try { t.pause() } catch (e: Throwable) {}
                     val graceEnd = android.os.SystemClock.elapsedRealtime() + IDLE_GRACE_MS
-                    while (nx == null && android.os.SystemClock.elapsedRealtime() < graceEnd) {
+                    while (nx == null && (feeding || android.os.SystemClock.elapsedRealtime() < graceEnd)) {
                         if (gen != plGen) return
                         Thread.sleep(10)
                         nx = takeNext()
@@ -2093,6 +2177,7 @@ class PiperNativePlugin : Plugin() {
     fun playerPlay(call: PluginCall) {
         val h = call.getInt("handle") ?: return call.reject("handle")
         val pcm = pcmStore[h] ?: return call.reject("NO_HANDLE")
+        call.getInt("at")?.let { atOf[h] = it }
         val rate = (call.getFloat("rate") ?: 1f).coerceIn(0.4f, 2.5f)
         var gen = 0
         var old: AudioTrack? = null
@@ -2112,6 +2197,7 @@ class PiperNativePlugin : Plugin() {
     fun playerQueue(call: PluginCall) {
         val h = call.getInt("handle") ?: return call.reject("handle")
         val pcm = pcmStore[h] ?: return call.reject("NO_HANDLE")
+        call.getInt("at")?.let { atOf[h] = it }
         val gap = (call.getInt("gapMs") ?: 0).coerceIn(0, 8000)
         val qrIn = call.getFloat("rate")
         val qr = if (qrIn != null) effRate(qrIn.coerceIn(0.4f, 2.5f)) else -1f
