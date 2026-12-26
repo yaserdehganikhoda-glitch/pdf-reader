@@ -2922,6 +2922,7 @@ if (!playing) return;
 var k = e && e.kind, dt = e && e.dt >= 0 ? e.dt : 0, own = inAppMedia() || bgmWant();
 try { (window.__focusLog = window.__focusLog || []).push({ k: k, dt: Math.round(dt), own: own, media: inAppMedia(), bgm: !!bgmWant(), t: Date.now() }); if (window.__focusLog.length > 20) window.__focusLog.shift(); } catch (x) {}
 if (own) return;   /* تداخل هم‌فرایندی (موسیقی پس‌زمینه/آماده‌سازی صدا در WebView) ⇒ نادیده؛ فقط برنامهٔ دیگر پخش را متوقف می‌کند */
+dgLog('stop', 'فوکوس صدا گرفته شد (' + k + ')');
 pause(); mnAF = k === 'loss_t' ? 1 : 0;
 status(mnAF ? 'پخش موقتاً به‌دلیل صدای برنامهٔ دیگر متوقف شد؛ پس از پایان آن ادامه می‌یابد.' : 'پخش به‌دلیل پخش صدای برنامهٔ دیگر متوقف شد.');
 });
@@ -2930,6 +2931,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
     /* تماس تلفنی یا جداشدن هدفون: بومی پخش را قطع کرده؛ وضعیت برنامه هم متوقف می‌شود */
     on('playerInterrupted', function(e){
       if (!playing) return;
+      dgLog('stop', 'قطع از سیستم: ' + ((e && e.reason) || '؟'));
       pause();
       status(e && e.reason === 'call' ? 'پخش به‌خاطر تماس تلفنی متوقف شد.' : e && e.reason === 'focus_t' ? 'پخش موقتاً به‌دلیل صدای برنامهٔ دیگر متوقف شد؛ پس از پایان آن ادامه می‌یابد.' : e && e.reason === 'focus' ? 'پخش به‌دلیل پخش صدای برنامهٔ دیگر متوقف شد.' : 'پخش با جداشدن هدفون یا بلندگو متوقف شد.');
     });
@@ -2986,6 +2988,23 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       }).catch(function(){});
     } catch (e) {}
   }
+  function exitCheck(){   /* stop-v1: دلیل رسمی اندروید برای بسته‌شدن‌های قبلی برنامه (Android 11+) */
+    try {
+      if (!NP || !NP.exitInfo) return;
+      var since = +sget('exitAt', '0') || 0;
+      var N = { 1: 'خودِ برنامه خارج شد', 2: 'سیگنال سیستم', 3: 'کمبود حافظه', 4: 'کرش', 5: 'کرش بومی', 6: 'ANR (هنگ)', 7: 'خطای راه‌اندازی', 8: 'تغییر مجوز', 9: 'مصرف بیش‌ازحد منابع', 10: 'به درخواست کاربر/مدیر برنامه‌ها', 11: 'توقف کاربر', 12: 'وابستگی مرد', 13: 'دلیل دیگر سیستم', 14: 'فریزر', 15: 'تغییر وضعیت بسته', 16: 'به‌روزرسانی برنامه' };
+      Promise.resolve(NP.exitInfo({ since: since })).then(function(r){
+        var top = since;
+        String((r && r.text) || '').split('\n').filter(Boolean).reverse().forEach(function(x){
+          var p = x.split('|'), t = +p[0];
+          if (!t) return;
+          top = Math.max(top, t);
+          if (window.__elog) window.__elog.add('exit-os', new Date(t).toISOString().slice(0, 19).replace('T', ' ') + ' · ' + (N[p[1]] || p[1]) + ' · reason=' + p[1] + ' status=' + p[2] + ' importance=' + p[3] + ' · ' + (p[4] || ''));
+        });
+        if (top > since) sset('exitAt', String(top));
+      }).catch(function(){});
+    } catch (e) {}
+  }
   /* r174: ثبت یکپارچهٔ خطاهای گفتار/صدا (شمارندهٔ نشست + حذف تکرار پشت‌سرهم) برای «گزارش خطا» */
   var DG = { c: {}, last: {} };
   function dgLog(kind, msg){
@@ -2999,7 +3018,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
   }
   var DG_GRP = [
     ['موتور و صداها', ['engine', 'engine-fail', 'compat', 'voice-dl', 'model', 'noise', 'noise-live', 'thr']],
-    ['گفتار و پخش', ['tts-synth', 'tts-skip', 'tts-fail', 'tts-play', 'tts-polish', 'tts-stretch', 'tts-under', 'watchdog', 'audio-health', 'native-crash', 'bgm', 'pause', 'swk', 'worker', 'read']],
+    ['گفتار و پخش', ['tts-synth', 'tts-skip', 'tts-fail', 'tts-play', 'tts-polish', 'tts-stretch', 'tts-under', 'watchdog', 'stop', 'exit-os', 'audio-health', 'native-crash', 'bgm', 'pause', 'swk', 'worker', 'read']],
     ['متن و تصحیح گفتار', ['txguard', 'text-guard', 'text-fix', 'numdrop', 'txw', 'prefix-join', 'dict', 'font', 'ocr-quality', 'hl-sync', 'ocr', 'ocr-save']],
     ['سامانه', ['error', 'promise', 'storage', 'idb', 'mem', 'exit', 'gov', 'build']]
   ];
@@ -3236,7 +3255,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
   function ensurePiper(){
     if (npOK) return Promise.resolve(true);
     if (NP) {
-      if (!npTry) npTry = NP.ping().then(function(r){ npOK = true; npBuild = (r && r.build) || ''; buildBadge(); try { window.ndAvail = r && typeof r.ndm === 'string' ? r.ndm.split(',').filter(Boolean) : null; if (window.ndUi) window.ndUi(); } catch (e) {} try { npPlay = !!(r && r.player); if (npPlay) npListen(); } catch (e) { npPlay = false; } window.PiperTTS = NATIVE_PIPER; npCrashCheck(); try { ['mimic3-fa-haaniye_low', 'coqui-fa-negar', 'coqui-fa-shiva', 'coqui-fa-mahtab'].forEach(function(x){ NP.remove({ id: x }).catch(function(){}); }); } catch (e) {} return true; }, function(e){ npErr = String((e && (e.message || e.errorMessage || e.code)) || e || 'unknown'); dgLog('engine-fail', 'ping افزونهٔ بومی: ' + npErr); NP = null; perf(); return false; });
+      if (!npTry) npTry = NP.ping().then(function(r){ npOK = true; npBuild = (r && r.build) || ''; buildBadge(); try { window.ndAvail = r && typeof r.ndm === 'string' ? r.ndm.split(',').filter(Boolean) : null; if (window.ndUi) window.ndUi(); } catch (e) {} try { npPlay = !!(r && r.player); if (npPlay) npListen(); } catch (e) { npPlay = false; } window.PiperTTS = NATIVE_PIPER; npCrashCheck(); exitCheck(); try { ['mimic3-fa-haaniye_low', 'coqui-fa-negar', 'coqui-fa-shiva', 'coqui-fa-mahtab'].forEach(function(x){ NP.remove({ id: x }).catch(function(){}); }); } catch (e) {} return true; }, function(e){ npErr = String((e && (e.message || e.errorMessage || e.code)) || e || 'unknown'); dgLog('engine-fail', 'ping افزونهٔ بومی: ' + npErr); NP = null; perf(); return false; });
       return npTry.then(function(ok){ return ok ? true : ensurePiperWeb(); });
     }
     return ensurePiperWeb();
@@ -10341,7 +10360,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r249 · 2026-12-26 · gyro-v3 · gyro-v2 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
+  var APP_BUILD = 'html-r249 · 2026-12-26 · gyro-v3 · gyro-v2 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2 · lock-v1 · stop-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -11442,6 +11461,7 @@ var rawBlob = {}, sTab = {}, markMap = {};   /* markMap: مرز واقعی شر�
   function wdRecover(why){
     var now = Date.now(), ph = wdPhase;
     wdLog(why); HS.rec++;
+    if (document.hidden) sset('batAsked', '');   /* lock-v1: قطعی در پس‌زمینه ⇒ راهنمای باتری دوباره نشان داده شود */
     wdFails = wdFails.filter(function(t){ return now - t < 120000; }); wdFails.push(now);
     if (wdFails.length > 4) { var m = token; playing = false; wdSet('idle'); cancelAll(); ui(); status('پخش چند بار پشت‌سرهم قطع شد. دکمهٔ پخش را دوباره بزنید؛ اگر تکرار شد «پیشرفته ‹ گزارش خطا» را ببینید.'); return; }
     /* ساخت بومی خودش مهلت (۱۲۰ث) و پاک‌سازی دارد: کش و صف ساخت در حال کار پاک نمی‌شود تا کار تکراری و کندی نیاید */
@@ -11499,14 +11519,14 @@ var rawBlob = {}, sTab = {}, markMap = {};   /* markMap: مرز واقعی شر�
     var t0 = Date.now();
     var iv = setInterval(function(){
       if (my !== token || !playing) { clearInterval(iv); return; }
-      if (Date.now() - t0 > 90000) { clearInterval(iv); status('OCR صفحه‌های بعد بیش از حد طول کشید؛ خواندن پایان یافت.'); endReading(); return; }   /* r199 (P08-06): مهلت ۹۰ث */
+      if (Date.now() - t0 > 600000) { clearInterval(iv); pause(); status('OCR صفحه‌های بعد بیش از حد طول کشید؛ پخش متوقف شد.'); return; }   /* r199 (P08-06): مهلت ۹۰ث */
       if (ocrDirty) { clearInterval(iv); liveRefresh(my, lastP); }
       else if (!ocrBusy) { clearInterval(iv); endReading(); }
     }, 300);
     return true;
   }
   function liveRefresh(my, lastP){
-    var fired = false, tm = setTimeout(function(){ if (!fired && my === token && playing) { fired = true; endReading(); } }, 15000);
+    var fired = false, tm = setTimeout(function(){ if (!fired && my === token && playing) { fired = true; pause(); status('آماده‌سازی صفحه‌های بعد طول کشید؛ پخش متوقف شد.'); } }, 90000);
     process(true, function(){
       if (fired) return; fired = true; clearTimeout(tm);
       if (my !== token || !playing) return;
@@ -11576,7 +11596,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     if (p) p.then(dropRaw).catch(function(){});
   }
   function isNoHandle(e){ return /NO_HANDLE/.test(String((e && e.message) || e)); }
-  var npLastR = 0, dbg = { skip: 0, under: 0, log: [] }, failN = {};
+  var npLastR = 0, dbg = { skip: 0, under: 0, log: [] }, failN = {}, skipRun = 0;
   function effSpeed(c){   /* سرعت واقعی = میانگین وزنی speed ساخته‌شده (با آرامش/ضرب‌آهنگ هوشمند/احساس/تمپوی گوینده و سقف ۱٫۵) × باقی‌ماندهٔ پخش */
     var P = c && c.parts, v = null, tm, a = 0, w = 0, i, L;
     if (!P || !P.length) return 0;
@@ -11629,6 +11649,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     c.marks = markMap[url] || null; c.gv = (sget('gvOn', '1') === '1' && gvMap[url]) || 1; c.gv = 1;
     if (c.gv !== 1 && chained && npCurC && npCurC !== c) { var pg = npCurC.gv || 1; c.gv = Math.round((pg + Math.max(-0.1, Math.min(0.1, c.gv - pg))) * 100) / 100; }   /* r136: بین تکه‌های پیوسته، تغییر ضریب ≤۰٫۱؛ سقف ۰٫۰۶ در شبیه‌سازی دقت سرعت مؤثر را ~۱۰–۱۵٪ بدتر می‌کرد (با جست‌وجو/شروع مجدد اعمال نمی‌شود) */
     curC = c; npCur = npH(url); npCurC = c; npMy = my; wdSet('play', 0, true); effShow(c);
+    mnLS = Date.now(); skipRun = 0;
     if (chained) npSetRate(c); else npLastR = npResid(c);
     if (!chained) NP.playerPlay({ handle: npCur, rate: npResid(c) }).catch(function(e){
       if (isNoHandle(e) && !c._rec) {
@@ -11651,6 +11672,10 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     if (h === npCur) return;
     var n = nxt;
     if (!n || n.h !== h || n.my !== token || !playing) return;
+    if (mnLS && npCurC && npCurC.text.length > 20) {   /* lock-v1: نوار پیشرفت با سرعت واقعی گوینده تنظیم می‌شود */
+      var mk = (Date.now() - mnLS) * (+$('#rate').value || 1) / (npCurC.text.length + 1);
+      if (mk > 30 && mk < 160) { MN_K = MN_K * 0.8 + mk * 0.2; mnCumS = null; }
+    }
     cn++; lastLen = n.c.text.length; idx = n.c.start; mark(true);
     playNp(n.c, n.url, n.my, true);
   }
@@ -11662,13 +11687,13 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     if (h !== npCur || !npCurC || npMy !== token || !playing) return;
     var n = nxt, c0 = npCurC, my0 = npMy;
     if (n && n.q && n.my === my0 && n.c.start === c0.end + 1) {   /* تکهٔ بعد در صف بومی است: شروعش را صبر کن (از پخش دوباره جلوگیری می‌کند)؛ اگر نیامد، ادامه بده */
-      n.wf = 1; n.go = function(){ if (!n.wf) return; n.wf = 0; if (npCur === h && npMy === token && playing) { dbg.under++; underLog(c0, n, 'شروع تکهٔ صف‌شده نیامد'); idx = c0.end; gap(my0); } };
+      n.wf = 1; n.go = function(){ if (!n.wf) return; n.wf = 0; if (npCur === h && npMy === token && playing) { dbg.under++; underLog(c0, n, 'شروع تکهٔ صف‌شده نیامد'); idx = c0.end; advance(my0); } };
       setTimeout(n.go, pauseMs(c0.end) + 1500);
       return;
     }
     dbg.under++; underLog(npCurC, n, 'صف بومی خالی شد');
     idx = npCurC.end;
-    gap(npMy);
+    advance(npMy);   /* lock-v1: بومی پیش از playerEnd دست‌کم ۲٫۵ث ساکت بوده؛ تایمرِ مکث در پس‌زمینه فقط کند می‌شد */
   }
   function playEl(el, c, url, my, baked){
     if (isNp(url)) { playNp(c, url, my, false); return; }
@@ -11739,22 +11764,38 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
       if (my !== token || !playing) return;
       var m = String((e && e.message) || e);
       if (!/NATIVE_CANCELLED/.test(m) && !/^cancelled$/.test(m)) dgLog('tts-synth', 'جمله ' + c.start + ' (' + c.text.length + ' نویسه): ' + m);
-      if (/دانلود نشده|نصب نشده|آماده نشده|espeak|مدل پیدا نشد|NATIVE_CANCELLED|موتور/.test(m)) { fail(my, 'خطا در صدای Piper: ' + m); return; }
+      /* stop-v1: فقط خطای واقعاً غیرقابل‌ادامه (صدا/مدل/موتور نیست) پخش را قطع می‌کند؛ خطای یک جمله ⇒ تلاش دوباره، سپس رد */
+      if (/دانلود نشده|نصب نشده|آماده نشده|مدل پیدا نشد|دادهٔ espeak|phonemeCodepoints|موجود نیست/.test(m)) { fail(my, 'خطا در صدای Piper: ' + m); return; }
       var k = c.start, nf2 = failN[k] = (failN[k] || 0) + (/^cancelled$/.test(m) ? 0.34 : 1);   /* r199: «cancelled» (لغوِ نسلِ کهنه) خطای واقعی نیست؛ فقط سه‌ب‌یک وزن */
       dropChunkCache(c);
       if (nf2 < 2) { setTimeout(function(){ if (my === token && playing) speakNow(); }, 250); return; }
+      if (++skipRun >= 3) { fail(my, 'سه جملهٔ پیاپی ساخته نشد؛ پخش همین‌جا متوقف شد: ' + m.slice(0, 120)); return; }
       dbg.skip++; dgLog('tts-skip', 'جمله ' + k + ' رد شد: ' + m.slice(0, 100)); if (dbg.log.length < 20) dbg.log.push(k + ': ' + m.slice(0, 80));   /* بار دوم هم شکست: همین جمله رد می‌شود و خواندن ادامه می‌یابد */
       idx = c.end; status('یک جمله ساخته نشد و رد شد؛ خواندن ادامه دارد.'); advance(my);
     });
+  }
+  function batAsk(){   /* lock-v1: یک‌بار؛ اگر سیستم برنامه را محدود کرده، راهنمای رفع محدودیت باتری */
+    if (!NP || !npOK || !NP.batteryState || document.hidden || sget('batAsked', '') === '1' || document.getElementById('batBar')) return;
+    Promise.resolve(NP.batteryState()).then(function(r){
+      if (!r || r.ok || document.getElementById('batBar')) return;
+      var d = document.createElement('div'); d.id = 'batBar'; d.dir = 'rtl';
+      d.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9999;background:#14213d;color:#fff;border-radius:14px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.4);font-size:14px;line-height:1.8';
+      d.innerHTML = '<div>برای اینکه پخش با صفحهٔ قفل قطع نشود، در تنظیمات برنامه «باتری» را روی «بدون محدودیت» بگذارید.</div><div style="display:flex;gap:8px;margin-top:8px"><button type="button" style="flex:1;padding:10px;border:0;border-radius:10px;background:#fff;color:#14213d;font:inherit">باز کردن تنظیمات</button><button type="button" style="flex:1;padding:10px;border:1px solid #fff;border-radius:10px;background:transparent;color:#fff;font:inherit">بعداً</button></div>';
+      var b = d.querySelectorAll('button');
+      b[0].onclick = function(){ sset('batAsked', '1'); d.remove(); Promise.resolve(NP.appSettings()).catch(function(){}); };
+      b[1].onclick = function(){ sset('batAsked', '1'); d.remove(); };
+      document.body.appendChild(d);
+    }).catch(function(){});
   }
   function start(i){
     if (!sents.length) return;
     if (!canSpeak()) { status('موتور گفتار بومی فعال نیست؛ برنامه را روی اندروید با افزونهٔ Piper اجرا کنید (پیشرفته ‹ گزارش خطا).'); return; }
     if (typeof i === 'number') idx = Math.max(0, Math.min(sents.length - 1, i));
     playing = true;
+    batAsk();
     token++;
     var my = token;
-    cn = 0; lastLen = 0; failN = {};
+    cn = 0; lastLen = 0; failN = {}; skipRun = 0;
     wdSet('prep'); wdLen = 200;
     if (typeof i === 'number') npCancel();   /* پرش به جای دیگر: ساخت‌های کهنهٔ صف را رها کن تا شروع جدید معطل نماند */
     cancelAll();
@@ -11763,6 +11804,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     setTimeout(function(){ if (my === token && playing) speakNow(); }, 80);
   }
   function pause(){
+    if (playing) { try { dgLog('stop', 'جمله ' + idx + (document.hidden ? ' · پس‌زمینه' : '') + ' · فراخوان: ' + String(new Error().stack || '').split('\n').slice(2, 5).map(function(x){ return x.trim().replace(/\(?https?:\/\/[^ )]*?\/([^\/ )]*)\)?$/, '$1'); }).join(' < ')); } catch (e) {} }
     playing = false; token++; clearTimeout(seekT);
     wdSet('idle');
     cancelAll();
@@ -12330,7 +12372,7 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
 
   /* ---------- r107: اعلان رسانه‌ای بومی (MediaStyle). فقط روی تغییر جمله/صفحه/وضعیت/سرعت و حداکثر ۱ بار در ثانیه؛ بدون تیک پیوسته ---------- */
   /* r113: خط زمان تخمینی (میلی‌ثانیه، ۶۸ms/نویسه در سرعت ۱) برای نوار پیشرفت/زمان اعلان؛ جلد صفحهٔ ۱ به‌عنوان تصویر پلیر */
-  var mnCum = null, mnCumS = null, mnCover = '', mnCoverDoc = null, mnCoverSent = null, MN_K = 68;
+  var mnCum = null, mnCumS = null, mnCover = '', mnCoverDoc = null, mnCoverSent = null, MN_K = 68, mnLS = 0;
   function mnCumBuild(){
     if (mnCumS === sents && mnCum && mnCum.length === sents.length + 1) return;
     var a = new Float64Array(sents.length + 1), i;
@@ -12383,8 +12425,9 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
   }
   function mnAct(e){
     var a = e && e.action;
+    mnL = 0; mnHold = 1;   /* lock-v1: دکمه‌های کارت قفل‌صفحه بدون تأخیر به‌روز شوند */
     if (a === 'play') { if (!playing) start(); }
-    else if (a === 'pause') { if (playing) pause(); }
+    else if (a === 'pause') { if (playing) { dgLog('stop', 'دکمهٔ قفل‌صفحه/هدست'); pause(); } }
     else if (a === 'next') { seekTo(idx + 1); mnSync(); }
     else if (a === 'prev') { seekTo(idx - 1); mnSync(); }
     else if (a === 'seek') { var p = +e.pos; if (p >= 0 && sents.length) { mnCumBuild(); var lo = 0, hi = sents.length - 1, m; while (lo < hi) { m = (lo + hi + 1) >> 1; if (mnCum[m] <= p) lo = m; else hi = m - 1; } seekTo(lo); mnSync(); } }
