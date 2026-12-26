@@ -2916,6 +2916,7 @@ var mnAF = 0, mnName = '', mnOn = false, mnBad = false, mnK = '', mnT = 0, mnL =
     on('playerStart', function(e){ npStarted(e.h); });
     on('playerPos', function(e){ if (e.h === npCur && npCurC && playing) { wdProg = Date.now(); wdPosN++; if (e.p >= 0) followFrac(npCurC, e.p); } });   /* r198: p نبود = ضربان بدون موقعیت (مکث) */
     on('playerEnd', function(e){ npEnded(e.h); });
+on('playerFed', function(e){ var c = plC[e.at]; if (!playing || !c || npMy !== token || (nxt && nxt.q)) return; nxt = { c: c, h: e.h, url: 'np:' + e.h, my: token, q: 1 }; });
 on('mediaAction', function(e){ mnAct(e); });
 on('playerFocus', function(e){
 if (!playing) return;
@@ -2974,7 +2975,7 @@ on('playerResume', function(){ if (mnAF && !playing && sents.length) { mnAF = 0;
       var parts = o.parts && o.parts.length ? o.parts.map(function(p){ return { t: p.t, s: Math.min(1.5, (p.s || 1) * tempo), g: p.g, n: p.n, w: p.w }; }) : undefined;
       var fb = o.fb | 0, rw = fb >= 2, cln = cleanLevel(o.voiceId), eqp = npPlay && window.EQM && EQM.on() ? EQM.payload() : undefined, sg = '', hq = function(h){ if (h) h._sg = sg; return h; };
       try { sg = [o.st && o.st[0], o.st && o.st[1], cln, clarityLevel(), fxp ? 1 : 0, fxp ? fxp.pk : 0, fxp ? fxp.hs : 0, fxp ? fxp.lp : 0, eqp ? JSON.stringify(eqp) : '', (window.EQM && EQM.hd && EQM.hd(o.voiceId)) ? 'hd' + EQM.hdAmt() : ''].join('|') + (ndMdl() === 'baseline' ? '' : '|' + ndMdl()); } catch (e) {}   /* r159: امضای تنظیماتی که a0 بومی (پس از مسترینگ/EQ/OUT_TRIM) را جابه‌جا می‌کنند؛ تاریخچهٔ بلندی فقط در همان امضا معتبر است */
-      return NP.synthesize({ id: o.voiceId, text: o.text, noiseScale: o.st && o.st[0], noiseScaleW: o.st && o.st[1], clean: rw ? 0 : cln, nd: rw ? 'off' : ndMdl(), clarity: rw ? 0 : clarityLevel(), keep: o.rec ? false : npPlay, master: rw ? false : !!fxp, probe: !!(window.DSP && DSP.on), eq: rw ? undefined : eqp, hd: rw ? false : !!(window.EQM && EQM.hd && EQM.hd(o.voiceId)), hdAmt: window.EQM && EQM.hdAmt ? EQM.hdAmt() : 65, fxPk: rw ? 0 : (fxp ? fxp.pk : 0), fxHs: rw ? 0 : (fxp ? fxp.hs : 0), fxLp: rw ? 20000 : (fxp ? fxp.lp : 20000), lvT: rw ? undefined : svLvT(o.voiceId, sg), pz: rw ? false : svOn('svPz'), speed: Math.min(1.5, (o.sp || 1) * tempo), parts: parts, gap: PART_GAP }).then(function(r){ try { if (r.dsp && window.dspPush) dspPush(r.dsp); } catch (e) {} if (r.handle) { var q = { nh: r.handle, sr: r.sampleRate || 22050, gen: (r.genMs || 0) / 1000, hit: r.hit || 0, np: r.parts || 0, marks: r.marks || null, hp: hq(r.hs) || null, pz: r.pz || null }; q.size = Math.round((r.durationMs || 0) / 1000 * q.sr * 2) + 44; return q; } var b = b64Blob(r.wav, 'audio/wav'); b.sr = r.sampleRate || 22050; b.gen = (r.genMs || 0) / 1000; b.hit = r.hit || 0; b.np = r.parts || 0; b.marks = r.marks || null; b.hp = hq(r.hs) || null; return b; });
+      window.__npT = tempo; return NP.synthesize(window.__npA = { id: o.voiceId, text: o.text, noiseScale: o.st && o.st[0], noiseScaleW: o.st && o.st[1], clean: rw ? 0 : cln, nd: rw ? 'off' : ndMdl(), clarity: rw ? 0 : clarityLevel(), keep: o.rec ? false : npPlay, master: rw ? false : !!fxp, probe: !!(window.DSP && DSP.on), eq: rw ? undefined : eqp, hd: rw ? false : !!(window.EQM && EQM.hd && EQM.hd(o.voiceId)), hdAmt: window.EQM && EQM.hdAmt ? EQM.hdAmt() : 65, fxPk: rw ? 0 : (fxp ? fxp.pk : 0), fxHs: rw ? 0 : (fxp ? fxp.hs : 0), fxLp: rw ? 20000 : (fxp ? fxp.lp : 20000), lvT: rw ? undefined : svLvT(o.voiceId, sg), pz: rw ? false : svOn('svPz'), speed: Math.min(1.5, (o.sp || 1) * tempo), parts: parts, gap: PART_GAP }).then(function(r){ try { if (r.dsp && window.dspPush) dspPush(r.dsp); } catch (e) {} if (r.handle) { var q = { nh: r.handle, sr: r.sampleRate || 22050, gen: (r.genMs || 0) / 1000, hit: r.hit || 0, np: r.parts || 0, marks: r.marks || null, hp: hq(r.hs) || null, pz: r.pz || null }; q.size = Math.round((r.durationMs || 0) / 1000 * q.sr * 2) + 44; return q; } var b = b64Blob(r.wav, 'audio/wav'); b.sr = r.sampleRate || 22050; b.gen = (r.genMs || 0) / 1000; b.hit = r.hit || 0; b.np = r.parts || 0; b.marks = r.marks || null; b.hp = hq(r.hs) || null; return b; });
     }
   };
 
@@ -11606,11 +11607,28 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     return w ? Math.round(a / w * Math.max(0.5, Math.min(2.5, (+$('#rate').value || 1) / (c.rb || 1) * (c.gv || 1))) * 100) / 100 : 0;   /* r200 (P08-07): همان clamp پخش‌کننده؛ عدد نمایشی = واقعیت */
   }
   function effShow(c){ var e = effSpeed(c); if (e !== effNow) { effNow = e; try { showVals(); } catch (x) {} } }
+  var plC = {}, plTo = -1, plTk = -1;
+  function planSend(c){   /* native-loop: تا ۱۵۰ تکهٔ بعد به بومی سپرده می‌شود */
+    var A = window.__npA, T = window.__npT || 1;
+    if (!A || !NP.playerPlan || (plTk === token && plTo - c.end > 60)) return;
+    var items = [], i = c.end + 1, len = c.text.length, prev = c.end;
+    plC = {};
+    while (items.length < 150 && i < sents.length) {
+      var n = planChunk(i, false, len);
+      if (/[\p{L}\p{N}]/u.test(n.text)) {
+        plC[n.start] = n;
+        items.push({ at: n.start, gapMs: pauseMs(prev), text: n.text, speed: Math.min(1.5, paceSpeed(n.text) * T), parts: n.parts && n.parts.length ? n.parts.map(function(p){ return { t: p.t, s: Math.min(1.5, (p.s || 1) * T), g: p.g, n: p.n, w: p.w }; }) : undefined });
+      }
+      prev = n.end; len = n.text.length; i = n.end + 1;
+    }
+    plTk = token; plTo = prev;
+    try { NP.playerPlan({ base: A, items: items }).catch(function(){}); } catch (e) {}
+  }
   function npResid(c){ return Math.max(0.5, Math.min(2.5, (+$('#rate').value || 1) / ((c && c.rb) || 1) * ((c && c.gv) || 1))); }
   function npSetRate(c){ var r = npResid(c || npCurC || curC); if (Math.abs(r - npLastR) < 0.004) return; npLastR = r; try { NP.playerRate({ rate: r }).catch(function(){}); } catch (e) {} }
   function npQueue(n, c, my, retry){
     n.q = 1;
-    NP.playerQueue({ handle: n.h, gapMs: pauseMs(c.end), rate: npResid(n.c) }).then(function(r){
+    NP.playerQueue({ handle: n.h, gapMs: pauseMs(c.end), rate: npResid(n.c), at: n.c.start }).then(function(r){
       /* r199 (P08-03): بومی همان لحظه بسته شده و صف را نپذیرفته؛ منتظر شروعی که هرگز نمی‌آید نمان */
       if (r && r.queued === false && nxt === n) { n.q = 0; if (n.go) n.go(); }
     }).catch(function(e){
@@ -11649,16 +11667,16 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     c.marks = markMap[url] || null; c.gv = (sget('gvOn', '1') === '1' && gvMap[url]) || 1; c.gv = 1;
     if (c.gv !== 1 && chained && npCurC && npCurC !== c) { var pg = npCurC.gv || 1; c.gv = Math.round((pg + Math.max(-0.1, Math.min(0.1, c.gv - pg))) * 100) / 100; }   /* r136: بین تکه‌های پیوسته، تغییر ضریب ≤۰٫۱؛ سقف ۰٫۰۶ در شبیه‌سازی دقت سرعت مؤثر را ~۱۰–۱۵٪ بدتر می‌کرد (با جست‌وجو/شروع مجدد اعمال نمی‌شود) */
     curC = c; npCur = npH(url); npCurC = c; npMy = my; wdSet('play', 0, true); effShow(c);
-    mnLS = Date.now(); skipRun = 0;
+    mnLS = Date.now(); skipRun = 0; planSend(c);
     if (chained) npSetRate(c); else npLastR = npResid(c);
-    if (!chained) NP.playerPlay({ handle: npCur, rate: npResid(c) }).catch(function(e){
+    if (!chained) NP.playerPlay({ handle: npCur, rate: npResid(c), at: c.start }).catch(function(e){
       if (isNoHandle(e) && !c._rec) {
         c._rec = 1; dropChunkCache(c);
         piperAudio(c).then(function(a){
           if (my !== token || !playing || curC !== c) return;
           if (!isNp(a.url)) { fail(my, 'پخش صدا ناموفق بود.'); return; }
           npCur = npH(a.url);
-          return NP.playerPlay({ handle: npCur, rate: npResid(c) });
+          return NP.playerPlay({ handle: npCur, rate: npResid(c), at: c.start });
         }).catch(function(e2){ fail(my, 'پخش صدا ناموفق بود: ' + ((e2 && e2.message) || e2)); });
         return;
       }
