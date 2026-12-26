@@ -115,6 +115,24 @@ class PiperNativePlugin : Plugin() {
         }
     }
 
+    /* stop-v1: دلیل ثبت‌شدهٔ اندروید برای بسته‌شدن‌های قبلی همین برنامه (API 30+) */
+    @PluginMethod
+    fun exitInfo(call: PluginCall) {
+        val out = StringBuilder()
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                val am = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+                val since = (call.getDouble("since") ?: 0.0).toLong()
+                for (x in am.getHistoricalProcessExitReasons(context.packageName, 0, 8)) {
+                    if (x.timestamp <= since) continue
+                    out.append(x.timestamp).append('|').append(x.reason).append('|').append(x.status).append('|').append(x.importance).append('|')
+                        .append((x.description ?: "").replace('|', '/').replace('\n', ' ').take(160)).append('\n')
+                }
+            }
+        } catch (e: Throwable) {}
+        call.resolve(JSObject().put("text", out.toString()))
+    }
+
     @PluginMethod
     fun getCrashLog(call: PluginCall) {
         val f = crashFile()
@@ -428,6 +446,8 @@ class PiperNativePlugin : Plugin() {
     }
     private fun mediaPush() {
         try {
+            val svc = PlayerService.inst
+            if (svc != null) { android.os.Handler(android.os.Looper.getMainLooper()).post { svc.refresh() }; return }
             val si = Intent(context, PlayerService::class.java).setAction(PlayerService.A_SYNC)
             PlayerService.startFgs(context, si)
         } catch (e: Throwable) { MediaBridge.svcLog(context, "mediaPush-fgs", e) /* شروع سرویس از پس‌زمینه ممنوع/بدون مجوز: پخش بدون اعلان ادامه دارد */ }
@@ -448,7 +468,24 @@ class PiperNativePlugin : Plugin() {
     fun mediaStop(call: PluginCall) {
         MediaBridge.active = false; MediaBridge.playing = false; MediaBridge.cb = null; MediaBridge.cover = null
         PlayerService.stopSafe(context)
+        try { (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(PlayerService.NID) } catch (e: Throwable) {}
         call.resolve()
+    }
+
+    /* lock-v1: محدودیت باتری گوشی می‌تواند پخش پس‌زمینه را قطع کند */
+    @PluginMethod
+    fun batteryState(call: PluginCall) {
+        val ok = try {
+            android.os.Build.VERSION.SDK_INT < 23 || (context.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager).isIgnoringBatteryOptimizations(context.packageName)
+        } catch (e: Throwable) { true }
+        call.resolve(JSObject().put("ok", ok))
+    }
+    @PluginMethod
+    fun appSettings(call: PluginCall) {
+        try {
+            context.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            call.resolve()
+        } catch (e: Throwable) { call.reject("settings") }
     }
 
     @PluginMethod
@@ -2887,6 +2924,7 @@ class PlayerService : android.app.Service() {
         fun pendDec() { while (true) { val c = PENDING.get(); if (PENDING.compareAndSet(c, if (c > 0) c - 1 else 0)) break } }
         @Volatile var pendAt = 0L
         @Volatile var stopReq = false
+        @Volatile var inst: PlayerService? = null   // lock-v1
         /* kt-r29 (P09-04/P9): پس از مکث سرویس تا این مدت پیش‌زمینه می‌ماند تا «پخش» از هدست/کارت قفل‌صفحه نیازی به شروع FGS از پس‌زمینه نداشته باشد؛ ۰ = رفتار قبلی (آزادسازی فوری) */
         const val PAUSE_HOLD_MS = 10 * 60 * 1000L
         fun startFgs(ctx: Context, si: Intent) {
@@ -2898,6 +2936,7 @@ class PlayerService : android.app.Service() {
         fun stopSafe(ctx: Context) {
             if (PENDING.get() > 0 && android.os.SystemClock.elapsedRealtime() - pendAt < 10000L) { stopReq = true; return }
             PENDING.set(0); stopReq = false
+            inst = null
             try { ctx.stopService(Intent(ctx, PlayerService::class.java)) } catch (e: Throwable) {}
         }
     }
@@ -2916,9 +2955,42 @@ class PlayerService : android.app.Service() {
         } catch (e: Throwable) { MediaBridge.svcLog(this, "pause-hold-detach-ex", e) }
         heldN = null
     }
+    private fun fg(n: android.app.Notification): Boolean = try {
+        if (android.os.Build.VERSION.SDK_INT >= 29) startForeground(NID, n, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(NID, n)
+        true
+    } catch (e: Throwable) { MediaBridge.svcLog(this, "fg", e); false }
+
+    /** lock-v1: «پخش» از قفل‌صفحه/هدست؛ پیش‌زمینه همین‌جا (در مهلت مجاز سیستم) پس گرفته می‌شود، نه پس از رفت‌وبرگشت به JS */
+    private fun promote() {
+        if (!MediaBridge.active) return
+        try {
+            h.removeCallbacks(detachRun)
+            val n = build()
+            if (fg(n)) { heldN = n; holdArmed = true; h.postDelayed(detachRun, PAUSE_HOLD_MS) }
+        } catch (e: Throwable) { MediaBridge.svcLog(this, "promote", e) }
+    }
+
+    /** lock-v1: به‌روزرسانی کارت روی سرویسِ در حال اجرا (بدون startForegroundService تازه) */
+    fun refresh() {
+        if (inst !== this || !MediaBridge.active) return
+        try {
+            val n = build()
+            val nm = (getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+            if (MediaBridge.playing) {
+                h.removeCallbacks(detachRun); holdArmed = false; heldN = null
+                if (!fg(n)) nm.notify(NID, n)
+            } else {
+                nm.notify(NID, n)
+                heldN = n
+                if (!holdArmed) { holdArmed = true; h.postDelayed(detachRun, PAUSE_HOLD_MS) }
+            }
+        } catch (e: Throwable) { MediaBridge.svcLog(this, "refresh", e) }
+    }
+
     private var clicks = 0
     private val fire = Runnable {
         val c = clicks; clicks = 0
+        if (c == 1 && !MediaBridge.playing) promote()
         MediaBridge.cb?.invoke(if (c >= 3) "prev" else if (c == 2) "next" else if (MediaBridge.playing) "pause" else "play", 0L)
     }
 
@@ -2929,7 +3001,7 @@ class PlayerService : android.app.Service() {
         val s = android.media.session.MediaSession(this, "PdfVoice")
         if (android.os.Build.VERSION.SDK_INT < 26) try { @Suppress("DEPRECATION") s.setFlags(3) } catch (e: Throwable) {}
         s.setCallback(object : android.media.session.MediaSession.Callback() {
-            override fun onPlay() { MediaBridge.cb?.invoke("play", 0L) }
+            override fun onPlay() { promote(); MediaBridge.cb?.invoke("play", 0L) }
             override fun onPause() { MediaBridge.cb?.invoke("pause", 0L) }
             override fun onSkipToNext() { MediaBridge.cb?.invoke("next", 0L) }
             override fun onSkipToPrevious() { MediaBridge.cb?.invoke("prev", 0L) }
@@ -3006,7 +3078,9 @@ class PlayerService : android.app.Service() {
     private fun end() {
         h.removeCallbacks(detachRun); holdArmed = false; heldN = null   /* kt-r29 */
         MediaBridge.active = false; MediaBridge.playing = false
+        inst = null
         try { if (android.os.Build.VERSION.SDK_INT >= 24) stopForeground(android.app.Service.STOP_FOREGROUND_REMOVE) else @Suppress("DEPRECATION") stopForeground(true) } catch (e: Throwable) {}
+        try { (getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(NID) } catch (e: Throwable) {}
         stopSelf()
     }
 
@@ -3023,6 +3097,7 @@ class PlayerService : android.app.Service() {
             try { nm.createNotificationChannel(android.app.NotificationChannel(CH, "پخش صوتی", android.app.NotificationManager.IMPORTANCE_LOW).also { it.setShowBadge(false) }) } catch (e: Throwable) {}
         }
         val cmd = intent?.action == A_CMD
+        inst = this
         var n0: android.app.Notification? = null
         val warm = !cmd && MediaBridge.active && ms != null   /* اعلان کامل از قبل هست: اعلان ساده را دوباره نگذار (چشمک‌زدن) */
         if (!cmd) {   /* هر startForegroundService باید همین‌جا و بی‌قید‌وشرط startForeground بگیرد */
@@ -3036,7 +3111,8 @@ class PlayerService : android.app.Service() {
         }
         if (cmd) {   /* دکمهٔ اعلان: فقط به JS منتقل می‌شود؛ وضعیت جدید را JS با mediaUpdate می‌فرستد */
             val cb = MediaBridge.cb
-            if (cb == null) { end() } else cb.invoke(intent?.getStringExtra("c") ?: "", 0L)
+            val c = intent?.getStringExtra("c") ?: ""
+            if (cb == null) { end() } else { if (c == "play") promote(); cb.invoke(c, 0L) }
             return START_NOT_STICKY
         }
         val n = if (warm && n0 != null) n0 else try { build() } catch (e: Throwable) { n0 }
@@ -3069,6 +3145,8 @@ class PlayerService : android.app.Service() {
 
     override fun onDestroy() {
         h.removeCallbacks(fire); h.removeCallbacks(detachRun)
+        if (inst === this) inst = null
+        if (!MediaBridge.active) try { (getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(NID) } catch (e: Throwable) {}
         try { ms?.isActive = false; ms?.release() } catch (e: Throwable) {}
         ms = null
         super.onDestroy()
