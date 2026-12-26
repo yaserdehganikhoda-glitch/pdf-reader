@@ -9531,7 +9531,9 @@ function jbWrapW(ls, old){
     if (!harOn()) return t.replace(/[\u0640\u064B-\u065F\u0670]/g, '');
     var n = (t.match(/[\u064B-\u065F\u0670]/g) || []).length, l = (t.match(/[\u0621-\u064A\u0671-\u06D3]/g) || []).length;
     if (!n) return t.replace(/\u0640/g, '');
-    t = t.replace(/[\u0640\u064B-\u064D\u0653-\u065F\u0670]/g, '').replace(/(?<![\u0621-\u06D3\u064E-\u0652\uE100-\uF8FF])[\u064E-\u0652]/g, '');
+    /* gyro-v1: ۱) «حرکت+تشدید» → «تشدید+حرکت»؛ وگرنه آوانگار واژهٔ «تشدید» را بلند می‌خواند. ۲) تنوینِ واژه‌هایی که بی‌تنوین غلط خوانده می‌شوند (جدا/عقلا/عرفا…) نگه داشته می‌شود */
+    t = t.replace(/([\u064B-\u0650\u0652])\u0651/g, '\u0651$1').replace(/(?<![\p{L}\u200c])(جد|حق|عقل|عرف|ظرف|وجد|نسبی)(?:\u064B\u0627|\u0627\u064B)(?!\p{L})/gu, '$1\uE0F0');
+    t = t.replace(/[\u0640\u064B-\u064D\u0653-\u065F\u0670]/g, '').replace(/\uE0F0/g, '\u0627\u064B').replace(/(?<![\u0621-\u06D3\u064E-\u0652\uE100-\uF8FF])[\u064E-\u0652]/g, '');
     if (n / Math.max(1, l) > 0.15) return t;
     return t.replace(/[\u064E\u064F\u0651\u0652]/g, '').replace(/\u0650(?![\s\u200c]|$)/g, '');
   }
@@ -9648,6 +9650,8 @@ function jbWrapW(ls, old){
     [/(?<=(?:خدا|خدای|خداوند|حق|باری|الله|پروردگار)[\s\u200c]?)تعالی(?![\p{L}])/gu, 'تعالا'],
     [/(?<=(?:اهل|زهد و|ورع و|علم و|لباس) )تقوی(?![\p{L}\u200c])|(?<![\p{L}])تقوی(?= (?:الهی|و پرهیز))/gu, 'تقوا']
   ];
+  /* gyro-v1: توضیح لاتینِ داخل پرانتز پس از واژهٔ فارسی («گوگل (Google)») خوانده نمی‌شود؛ سال داخل همان پرانتز می‌ماند. حرف تکی، واحدهای کوتاه، عدد رومی و «e.g.» دست‌نخورده */
+  var RE_GLOSS = /(?<=[\u0621-\u063A\u0641-\u064A\u064B-\u0652\u066E-\u06D3\u06D5][»"”’']?)[ \t\u00a0]*\(\s*(?!(?:e\.g|i\.e|vs|cf|see)\b)(?![IVXLC]+\s*\))(?=[^()]*(?:[A-Za-zÀ-ɏ]{4}|(?<![A-Za-z])[A-Z]{2,}(?![a-z])))[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'’\-&,;]*(?:[,،;؛:][ \t]*([\d۰-۹][\d۰-۹ \t\-–—]*))?[ \t]*\)/g;
   var RE_TNV = /(?<![\p{L}\u200c])(جدیدا|جزئا|ناچارا|مختصرا|عادتا|مستقلا|نظرا|استثنائا|رأسا)(?![\p{L}\u200c])/gu;   /* فقط این‌ها بی‌تنوین غلط خوانده می‌شوند */
   var ADV_N = /(?<![\p{L}\u200c])(مثلا|حتما|اصلا|واقعا|قبلا|بعدا|ظاهرا|تقریبا|غالبا|معمولا|احتمالا|قطعا|عمدا|لزوما|اساسا|صرفا|کاملا|عملا|نسبتا|اخیرا|اتفاقا|ضمنا|اولا|ثانیا|ثالثا|مجددا|دقیقا|مستقیما|مطلقا|رسما|عینا|طبعا|عموما|خصوصا|اصولا|تماما|لطفا|شخصا|مسلما|یقینا|طبیعتا|نهایتا|عمدتا|مخصوصا|فعلا|اکثرا|احیانا|دائما|قاعدتا|منطقا|ذاتا|اجمالا|تدریجا|جدیدا|سریعا|مرتبا|مکررا|کلا|جزئا|حقیقتا|ابدا|فورا|ناچارا|مختصرا|مفصلا|عادتا|حدودا|شدیدا|صریحا|متقابلا|مجموعا|مستقلا|سابقا|اجبارا|ضرورتا|نظرا)(?![\p{L}\u200c])/gu;
   var CITE_U = '[^()\\d;؛]{2,60}?[,،]\\s*(?:1[34]|19|20)\\d\\d[a-z]?(?:\\s*[,،:]\\s*(?:pp?\\.?\\s*|ص\\s*)?\\d{1,4}(?:\\s*[-–]\\s*\\d{1,4})?)?';
@@ -9813,6 +9817,7 @@ function jbWrapW(ls, old){
       t = dictIn(t);
       t = digitsAscii(t);
       if (citeOn()) {
+        t = fxr(t, RE_GLOSS, 'ref', function(_, yrs){ return yrs ? ' (' + yrs.trim() + ')' : ''; });
         t = fxr(fxr(t, RE_CITE, 'ref', ' '), RE_IBID, 'ref', ' ');
         t = fxr(t, /(?<![A-Za-z])doi\s*[:.]?\s*10\.\d{4,9}\/[^\s,;]*[^\s,;.]/gi, 'ref', ' ');          /* r157: شناسه‌های کتاب‌شناختی خوانده نمی‌شوند */
         t = fxr(t, /(?<![A-Za-z])(?:ISBN(?:-1[03])?|ISSN|PMID)\s*[:.]?\s*[\dXx][\dXx\- ]{5,20}[\dXx]/g, 'ref', ' ');
@@ -9871,7 +9876,7 @@ function jbWrapW(ls, old){
   function phAt(ws, i, phs){
     for (var k = 0; k < phs.length; k++) {
       var p = phs[k], ok = i + p.length <= ws.length, j;
-      for (j = 0; ok && j < p.length; j++) if (pkw(ws[i + j]) !== p[j]) ok = false;
+      for (j = 0; ok && j < p.length; j++) if (pkw(ws[i + j]).replace(/^(مثل|اول|ثانی|ثالث|رابع|عمدت|معمول|احتمال|قطع|مسلم|طبیعت|اتفاق|ضمن|ظاهر|یقین|اساس|اصول)\u0627$/, '$1\u0646') !== p[j]) ok = false;
       for (j = 0; ok && j < p.length - 1; j++) if (hasP(ws[i + j])) ok = false;
       if (ok) return p.length;
     }
@@ -10171,15 +10176,13 @@ function jbWrapW(ls, old){
   function nsNsGet(id){ var d = 0.55, v = parseFloat(sget('nsNs:' + id, '')); return v >= 0.3 && v < d ? Math.round(v * 100) / 100 : d; }   /* r176: noise_scale اختصاصی هر گوینده (پیش‌فرض ۰٫۵۵) و فقط با آزمون اندازه‌گیری‌شدهٔ ناظر نویز برای همان گوینده کمتر می‌شود */
   function styleParams(id){
     PART_GAP = [0.12, 0.16, 0.2, 0.3][calmLvl()];   /* مقدار پیش‌فرض؛ مکث هر جمله در chunkAt با pauseMs جداگانه تعیین می‌شود */
-    var st = STYLES[$('#vstyle').value] || STYLES.natural, v, n, nw, gyr;
+    var st = STYLES[$('#vstyle').value] || STYLES.natural, v, gyr;
     if (id === undefined) { v = currentVoice(); id = v && v.id; }
     if (nzManFor(id)) { var a = parseFloat(sget('nzNs', '0.55')), b = parseFloat(sget('nzNw', '0.01')); return [Math.round(Math.max(0.2, Math.min(1, isFinite(a) ? a : 0.55)) * 100) / 100, Math.round(Math.max(0, Math.min(1, isFinite(b) ? b : 0.01)) * 100) / 100]; }   /* r189: تنظیم دستی noise scale / noise w (برای همهٔ گوینده‌ها یکسان؛ بازهٔ بومی: ns ≥ ۰٫۲، nw ≥ ۰) */
     gyr = /gyro/i.test(id || ''); if (gyr) PART_GAP = 1.0;   /* gyro: ریتم یکدست و مکث جمله‌ها مطابق نمونهٔ مرجع */
-    return [nsNsGet(id), 0.01];   /* همهٔ صداها: noise_w ≈ ۰؛ طول واج‌ها قطعی و بدون نوسان تصادفی سرعت. r176: noise_scale پیش‌فرض ۰٫۵۵ و فقط با آزمون اندازه‌گیری‌شدهٔ ناظر نویز برای همان گوینده کمتر می‌شود */
-    n = natLvl(); nw = Math.min(st[1], 0.4);   /* r130: سقف noise_w ۰٫۴ — نوسان تصادفی طول واج‌ها (تندوکند شدن جمله‌ها) از سرچشمه کم می‌شود */
-    if (!n) return [st[0], nw];   /* سطح ۰ = دقیقاً رفتار پیشین */
-    /* r161: طبیعی‌سازی لحن — noise_scale بالاتر = زیر و بمی/رنگ صدای زنده‌تر، noise_w کمی بالاتر = ریتم کمتر مترونومی؛ با سقف پلکانی (کمتر از ۰٫۸ پیش‌فرض Piper) تا تندوکند شدن بازنگردد؛ کف: هرگز کمتر از مقدار پیشین */
-    return [Math.min(0.72, Math.max(st[0], Math.round((st[0] + NAT_ADD[n][0]) * 100) / 100)), Math.round(Math.max(nw, Math.min(st[1] + NAT_ADD[n][1], NAT_CAP[n])) * 100) / 100];
+    /* gyro-v1: «پایدار/متعادل/گویا» مقدار خودشان را می‌گیرند (سقف noise_w ۰٫۴)؛ «انسانی» (پیش‌فرض) و سبک‌های آرام مثل قبل */
+    if (gyr && /^(stable|balanced|lively)$/.test($('#vstyle').value)) return [st[0], Math.min(st[1], 0.4)];
+    return [nsNsGet(id), 0.01];   /* noise_w ≈ ۰؛ طول واج‌ها قطعی و بدون نوسان تصادفی سرعت. r176: noise_scale پیش‌فرض ۰٫۵۵ و فقط با آزمون اندازه‌گیری‌شدهٔ ناظر نویز برای همان گوینده کمتر می‌شود */
   }
   function lvl03(id){ var v = +$(id).value; return v >= 0 && v <= 3 ? v : 2; }
   function nzOn(){ return sget('nzOn', '1') !== '0'; }   /* ناظر نویز روشن؟ */
@@ -10301,7 +10304,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r246 · 2026-12-24 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
+  var APP_BUILD = 'html-r247 · 2026-12-26 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
@@ -11514,7 +11517,7 @@ function pauseMs(i, nr){   /* nr: بدون اثر سرعت پخش (برای مک
     if (humOn()) { var zc = svPzCtx(i, q, t); ms += zc[0]; if (zc[1]) ms = Math.max(ms, zc[1]); }   /* r146: مکث بافتی ناظر مکث */
     if (!q.pe && !(q.cont && !strong)) ms = Math.max(ms, /[?\u061f]["\u00bb\u201d')\]]*$/.test(t) ? 380 : strong ? 320 : soft ? 220 : 0);   /* r120: کف مکث پایان جمله */
     if (adRef()) { if (q.po) ms = (q.hb === 2 ? 1000 : 480) + Math.min(120, t.length * 1.5); else if (sents[i + 1] && sents[i + 1].po && sents[i + 1].hb === 1) ms = Math.max(ms, 650); }   /* ورود به شعر: مکثی بازتر پیش از نخستین مصرع */
-    if (gyRef() && !(q.cont && !strong) && !(!strong && !soft && !q.pe)) { ms = (strong || q.pe) ? 830 : 175; if (sents[i + 1] && sents[i + 1].page !== q.page) ms += 200; } else
+    if (gyRef() && !(q.cont && !strong) && !(!strong && !soft && !q.pe)) { ms = ((strong || q.pe) ? 830 : 175) * [1, 1.15, 1.3, 1.6][calmLvl()]; if (sents[i + 1] && sents[i + 1].page !== q.page) ms += 200; } else
     ms *= [1, 1.15, 1.3, 1.6][calmLvl()];   /* آرام: مکث‌ها بازتر (×۱٫۳)، بسیار آرام (×۱٫۶)، مثل نفس‌گیری آرام گوینده */
     return Math.round(nr ? ms : ms / Math.pow(r, 0.6));
   }
@@ -12355,7 +12358,7 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
      هنگام بی‌کاری (پخش خاموش) ۳ جملهٔ ثابت با هر چهار سطح ساخته و از PCM سنجیده می‌شود: کف نویز در کم‌صداترین فریم‌های غیرسکوت، خش بالای ۵kHz در همان فریم‌ها،
      و آسیب به گفتار (افت پرده‌های بالای گفتار و تغییر تراز نسبت به سطح ۰). هزینهٔ هر سطح = جریمهٔ نویز + جریمهٔ آسیب + ۰٫۱۲×سطح (کمترین دخالت)؛
      اگر سطح ۲ (پیش‌فرض) کمتر از ۰٫۲۵ از بهترین بدتر باشد همان می‌ماند تا انتخاب با نوسان تصادفی ساخت بالا و پایین نشود. با شروع پخش اندازه‌گیری متوقف و بعداً ادامه می‌یابد. */
-  var NS = {}, NSR = {}, nsBusy = false, nsTry = 0, nsTm = 0, NS_V = 'v5';
+  var NS = {}, NSR = {}, nsBusy = false, nsTry = 0, nsTm = 0, NS_V = 'v6';
   /* r136: کلید نسخه‌دار (نتایج قدیمی بی‌اثر و یک‌بار پاک می‌شوند)؛ ادامهٔ اندازه‌گیری نیمه‌تمام در NSR */
   try { for (var qi = localStorage.length - 1, qk; qi >= 0; qi--) { qk = localStorage.key(qi); if (qk && qk.indexOf('nsv:') === 0 && qk.indexOf('~' + NS_V + '~') < 0) localStorage.removeItem(qk); } } catch (e) {}
   /* r177: حذف نویز بومی برای gyro اصلاح شد (اعتماد تدریجی)؛ نتیجهٔ اندازه‌گیری و آزمون noise_scale قبلی باطل و از نو انجام می‌شود */
@@ -12383,7 +12386,7 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
     var v; if (!id) { v = currentVoice(); id = v && v.id; }
     if (!id) return 2;
     var o = nsGet(nsKey(id));
-    return o ? o.lv : 2;
+    return o ? o.lv : (/gyro/i.test(id) ? 1 : 2);
   }
   /* r136: متریک تک‌گذر بدون تخصیص حافظه (فیلتر بالاگذر ۵kHz درجا) + نسبت فریم‌های مرده (سکوت دیجیتال) داخل بازهٔ گفتار برای تشخیص گیت‌شدن بیش‌ازحد */
   function nsMetrics(x, sr){
@@ -12416,8 +12419,9 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
     }
     for (L = 1; L < 4; L++) if (c[L] < c[best]) best = L;
     q = c.slice().sort(function(p, r){ return p - r; });
-    if (c[2] - c[best] < 0.25) best = 2;
-    return { lv: best, rows: o, mg: q[1] - q[0] };
+    var blind = o.every(function(r){ return r.np; });   /* gyro-v1: جملهٔ سنجش سکوت مرجع ندارد ⇒ عدد «کف» در واقع نویز نیست */
+    if (c[2] - c[best] < (blind ? 0.25 : 0.2)) best = 2;   /* ۰٫۲ کمتر از جریمهٔ دو سطح (۰٫۲۴) است تا صدای پاک سطح ۰ بگیرد */
+    return { lv: best, rows: o, mg: q[1] - q[0], blind: blind };
   }
   function nsStatus(){
     var on = nsAuto(), st = $('#nsSt'), rw = $('#nsRow'), v, o;
@@ -12425,7 +12429,7 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
     st.hidden = rw.hidden = !on;
     if (!on) return;
     v = currentVoice(); o = v ? nsGet(nsKey(v.id)) : null;
-    st.textContent = nsBusy ? 'ناظر نویز: در حال اندازه‌گیری صدای این گوینده…' : o ? 'ناظر نویز: برای این گوینده سطح ' + nf.format(o.lv) + ' انتخاب شد (کف نویز حدود ' + nf.format(o.fl) + ' dB؛ اطمینان ' + (o.cf === 'h' ? 'بالا' : o.cf === 'm' ? 'متوسط' : o.cf === 'l' ? 'کم — مرزی' : 'نامشخص') + '، ' + nf.format(o.n || 0) + ' جمله).' + (o.rows && o.rows.length === 4 ? ' کف نویز هر سطح (dB): ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.fl); }).join('، ') + ' ؛ جریمهٔ کل: ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.c); }).join('، ') + '.' : '') : 'ناظر نویز: هنوز اندازه‌گیری نشده؛ تا آن زمان سطح متعادل است. هنگام بی‌کاری خودکار انجام می‌شود.';
+    st.textContent = nsBusy ? 'ناظر نویز: در حال اندازه‌گیری صدای این گوینده…' : o ? 'ناظر نویز: برای این گوینده سطح ' + nf.format(o.lv) + ' انتخاب شد (' + (o.np ? 'کف نویز قابل‌سنجش نبود' : 'کف نویز حدود ' + nf.format(o.fl) + ' dB') + '؛ اطمینان ' + (o.cf === 'h' ? 'بالا' : o.cf === 'm' ? 'متوسط' : o.cf === 'l' ? 'کم — مرزی' : 'نامشخص') + '، ' + nf.format(o.n || 0) + ' جمله).' + (o.rows && o.rows.length === 4 ? ' کف نویز هر سطح (dB): ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.fl); }).join('، ') + ' ؛ جریمهٔ کل: ' + o.rows.map(function(q, i){ return nf.format(i) + '=' + nf.format(q.c); }).join('، ') + '.' : '') : 'ناظر نویز: هنوز اندازه‌گیری نشده؛ تا آن زمان سطح پیش‌فرض این گوینده به‌کار می‌رود. هنگام بی‌کاری خودکار انجام می‌شود.';
   }
   function nsLater(){ if (nsTry++ < 8) { clearTimeout(nsTm); nsTm = setTimeout(function(){ nsRun(false); }, 15000); } }
   function nsKick(){ clearTimeout(nsTm); nsTry = 0; nsTm = setTimeout(function(){ nsRun(false); }, 2500); }
@@ -12464,6 +12468,7 @@ document.documentElement.classList.toggle('ocr-run', scan);   /* r83: هنگام
         pp = pk;
       }
       if (!pk) pk = nsPick(R);
+      if (pk.blind && pk.lv === 2 && /gyro/i.test(v.id)) pk.lv = 1;   /* gyro-v1: خروجی خام gyro پاک است (کف مکث ≈ −۶۵dB)؛ وقتی سنجش ممکن نیست، کمترین دخالت */
       o = { lv: pk.lv, fl: pk.rows[pk.lv].fl, np: pk.rows[pk.lv].np, rows: pk.rows, n: cp.i, mg: Math.round(pk.mg * 100) / 100, t: Date.now() };
       o.cf = pk.mg >= 0.6 ? 'h' : pk.mg >= 0.35 ? 'm' : 'l'; if (nsMid(v.id)) o.m = nsMid(v.id);
       if (o.fl >= -32 && !o.np) svLog('noise', 'گوینده «' + v.id + '»: حتی در بهترین سطح (' + o.lv + ') کف نویز ' + nf.format(o.fl) + ' dB است (≥ ‎−۳۲)؛ نویز این مدل با حذف نویز کامل پاک نمی‌شود، سبک گفتار آرام‌تر یا گوینده‌ٔ دیگر را امتحان کنید');
