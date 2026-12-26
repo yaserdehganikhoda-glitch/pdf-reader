@@ -1234,7 +1234,7 @@ class PiperNativePlugin : Plugin() {
     }
 
     /** ساخت یک جمله با تولید جریانی (callback): با لغو، همان لحظه‌ای که تکهٔ جاری برسد ساخت قطع می‌شود */
-    private fun genPart(eng: OfflineTts, text: String, sp: Float, ep: Int): FloatArray {
+    private fun genPart(eng: OfflineTts, text: String, sp: Float, ep: Int, silScale: Float): FloatArray {
         val acc = ArrayList<FloatArray>()
         val cb: (FloatArray) -> Int = { s ->
             acc.add(s.copyOf())
@@ -1245,7 +1245,7 @@ class PiperNativePlugin : Plugin() {
             val ph = Phonemizer.phonemize(text, ttsVoice).filter { it.isNotEmpty() }.toTypedArray()
             if (ph.isEmpty()) throw IllegalStateException("آوانگاری espeak برای این متن چیزی نداد")
             if (ep != epoch.get()) throw IllegalStateException("NATIVE_CANCELLED")
-            val gc = GenerationConfig(silenceScale = 0.2f, speed = sp, sid = 0)
+            val gc = GenerationConfig(silenceScale = silScale, speed = sp, sid = 0)
             setPhonemeCodepoints(gc, ph)
             eng.generateWithConfigAndCallback("", gc, cb)
         } else {
@@ -1369,10 +1369,10 @@ class PiperNativePlugin : Plugin() {
                     val pt = itp.first; val ps = itp.second
                     if (pt.isBlank() || pt.none { it.isLetterOrDigit() }) continue
                     val psq = String.format(java.util.Locale.US, "%.2f", ps)
-                    val key = hashKey("v2|$eTag|$id|$ns|$nw|" + psq + "|" + pt)
+                    val key = hashKey("v3|$eTag|$id|$ns|$nw|" + psq + "|" + pt)
                     // کش دولایه، هر دو جمله‌به‌جمله و مستقل از مرز تکه‌ها: ۱) خروجی پردازش‌شده (پرش از مدل و پاک‌سازی)  ۲) نسخهٔ خام (با تغییر سطح پاک‌سازی مدل دوباره اجرا نمی‌شود)
                     val procOn = lvlClean > 0 || lvlClarity > 0
-                    fun k2(tag: String) = hashKey("v6|$DSP_VER|$eTag|$id|$ns|$nw|" + psq + "|$lvlClean|$lvlClarity|$grad$tag|" + pt)
+                    fun k2(tag: String) = hashKey("v7|$DSP_VER|$eTag|$id|$ns|$nw|" + psq + "|$lvlClean|$lvlClarity|$grad$tag|" + pt)
                     val key2 = if (procOn) k2(ndTag) else key
                     val done = if (procOn && !probe) cacheGet(key2, sr) else null
                     if (done != null) {
@@ -1382,7 +1382,8 @@ class PiperNativePlugin : Plugin() {
                         val cached = cacheGet(key, sr)
                         val s = if (cached != null) { hit++; cached } else {
                             val t0 = System.nanoTime()
-                            val g0 = genPart(eng, pt, ps, ep)
+                            // gyro-v1: sherpa هر سکوت بلندتر از ۰٫۲ ثانیه را در silenceScale ضرب می‌کند؛ با ۰٫۲ مکث ویرگول و «؛» gyro از بین می‌رفت
+                            val g0 = genPart(eng, pt, ps, ep, if (id.contains("gyro", ignoreCase = true)) 1.0f else 0.2f)
                             val g = g0
                             genMs += (System.nanoTime() - t0) / 1_000_000L   // زمان خالص مدل (بدون صیقل و انتقال)
                             cachePut(key, sr, g)
