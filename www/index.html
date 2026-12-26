@@ -9393,7 +9393,7 @@ function jbWrapW(ls, old){
     'سیاست دولت علت سیستم اطلاعات پژوهش معلم نویسنده زندگی واقعیت نوع شکل صوت گوینده چشم درخت ادبیات نقاشی بهداشت مدیریت تولید هتل قطار چنین چنان نمونه هرگز بین طبق علاوه چطور چقدر هیچکس همگی ثروت نارنجی بلند تند پیامبر اهمیت اطلاع اکثریت توجه جهت موقعیت مسئولیت معرفی معیار وضعیت محمد زینب'.split(' ').forEach(add);
     LEX_SRC.split(/\s+/).forEach(function(v){
       var k = v.replace(/[aeo]/g, '');
-      if (!k || skip[k] || LEX[k]) return;
+      if (!k || k.charAt(0) === '\u0627' || skip[k] || LEX[k]) return;   /* gyro-v2: اعراب روی «ا» آغازین مصوت را کشیده می‌کرد */
       LEX[k] = v.replace(/a/g, '\u064E').replace(/e/g, '\u0650').replace(/o/g, '\u064F');
     });
   }
@@ -9496,7 +9496,8 @@ function jbWrapW(ls, old){
   function homPick(ent, W, B, i, suf){
     var best = null, b1 = 0, b2 = 0, def = null, k, s, rr, sc;
     for (k = 0; k < ent.length; k++) {
-      s = ent[k]; rr = homSide(s.R, W, B, i, 1);
+      s = ent[k]; if (s.r && suf) continue;   /* gyro-v2: فعل «ها» نمی‌گیرد («مردها») */
+      rr = homSide(s.R, W, B, i, 1);
       sc = homSide(s.L, W, B, i, -1) + rr;
       if (s.r && !rr) sc = 0;
       if (s.p && suf) sc += suf === 2 ? 2 : 1;
@@ -9516,12 +9517,13 @@ function jbWrapW(ls, old){
       c0 = core.replace(/\u0650$/, '');
       if (!W[i] || /[\u064B-\u065F\u0670]/.test(c0)) continue;   /* اعرابِ از پیش‌گذاشته‌شده دست نمی‌خورد */
       key = W[i]; ent = HOM[key]; suf = 0;
-      if (!ent && (sm = /^(.{2,}?)(ها|های|هایی)$/.exec(key)) && HOM[sm[1]]) { ent = HOM[sm[1]]; suf = sm[2] === 'ها' ? 2 : 1; }
+      if (!ent && (sm = /^(.{2,}?)(ها|های|هایی)$/.exec(key)) && HOM[sm[1]] && /(?:ها|های|هایی)$/.test(c0)) { ent = HOM[sm[1]]; suf = sm[2] === 'ها' ? 2 : 1; }
       if (ent) P[i] = { ent: ent, suf: suf, lead: m[1], trail: m[3], ez: c0.length !== core.length ? '\u0650' : '', sfx: suf ? (/(\u200c?(?:ها|های|هایی))$/.exec(c0) || ['', ''])[1] : '' };
     }
     for (i = 0; i < n; i++) {
       if (!P[i]) continue;
-      var p = P[i], sel = homPick(p.ent, W, B, i, p.suf);
+      var p = P[i], zm = W[i] === 'مرد' && ((W[i + 1] === 'و' && /^زن(ها|ان)?$/.test(W[i + 2] || '')) || (W[i - 1] === 'و' && /^زن(ها|ان)?$/.test(W[i - 2] || '')));   /* gyro-v2: «زن و مرد» */
+      var sel = zm ? p.ent.filter(function(x){ return x.def; })[0] : homPick(p.ent, W, B, i, p.suf);
       if (sel) ws[i] = p.lead + sel.v + p.sfx + p.ez + p.trail;
     }
     return ws.join(' ');
@@ -9533,8 +9535,18 @@ function jbWrapW(ls, old){
     if (!n) return t.replace(/\u0640/g, '');
     /* gyro-v1: ۱) «حرکت+تشدید» → «تشدید+حرکت»؛ وگرنه آوانگار واژهٔ «تشدید» را بلند می‌خواند. ۲) تنوینِ واژه‌هایی که بی‌تنوین غلط خوانده می‌شوند (جدا/عقلا/عرفا…) نگه داشته می‌شود */
     t = t.replace(/([\u064B-\u0650\u0652])\u0651/g, '\u0651$1').replace(/(?<![\p{L}\u200c])(جد|حق|عقل|عرف|ظرف|وجد|نسبی)(?:\u064B\u0627|\u0627\u064B)(?!\p{L})/gu, '$1\uE0F0');
+    var heavy = n / Math.max(1, l) > 0.15 && /[\u064E-\u0650]/.test(t);
+    if (heavy) t = t.replace(/\u064B\u0627/g, '\u0627\u064B').replace(/\u0627\u064B/g, '\u0627\uE0F1').replace(/\u064C/g, '\uE0F2').replace(/\u064D/g, '\uE0F3');   /* gyro-v3: تنوین متن اعراب‌دار می‌ماند */
     t = t.replace(/[\u0640\u064B-\u064D\u0653-\u065F\u0670]/g, '').replace(/\uE0F0/g, '\u0627\u064B').replace(/(?<![\u0621-\u06D3\u064E-\u0652\uE100-\uF8FF])[\u064E-\u0652]/g, '');
-    if (n / Math.max(1, l) > 0.15) return t;
+    if (heavy) {   /* gyro-v3: مصوت آغازین در متن اعراب‌دار، کوتاه و با همان حرکت */
+      var B = '(^|[^\\p{L}\\p{M}\\u200c])\u0627', fix1 = function(x, re, to){ return x.replace(new RegExp(B + re, 'gu'), to); };
+      t = t.replace(/\uE0F1/g, '\u064B').replace(/\uE0F2/g, '\u064C').replace(/\uE0F3/g, '\u064D');
+      t = t.replace(/\u064E(?=\u0627(?![\u064E-\u0652]))/g, '');   /* فتحه پیش از «ا»: «مَا» نباید «مَ‌آ» خوانده شود */
+      t = t.replace(/\u0627\u064E?\u0644[\u064E-\u0652]*\u0644[\u064E-\u0652]*\u0647/g, '\u0627\u0644\u0644\u0647');   /* الله */
+      t = fix1(t, '\u0650(?=\u06CC\\p{L})', '$1\u0627');   /* «اِین»←این؛ «اِی» (ندا) می‌ماند */ t = fix1(t, '\u0650', '$1\u0625\u0650'); t = fix1(t, '\u064E', '$1\u0623\u064E');
+      t = fix1(t, '\u064F(?=\u0648)', '$1\u0627'); t = fix1(t, '\u064F', '$1\u0639\u064F');
+      return t;
+    }
     return t.replace(/[\u064E\u064F\u0651\u0652]/g, '').replace(/\u0650(?![\s\u200c]|$)/g, '');
   }
   /* r222: جداسازی «اند» و «ای» از واژهٔ پیش در متن گفتار (متن نمایشی دست‌نخورده می‌ماند).
@@ -9652,7 +9664,22 @@ function jbWrapW(ls, old){
   ];
   /* gyro-v1: توضیح لاتینِ داخل پرانتز پس از واژهٔ فارسی («گوگل (Google)») خوانده نمی‌شود؛ سال داخل همان پرانتز می‌ماند. حرف تکی، واحدهای کوتاه، عدد رومی و «e.g.» دست‌نخورده */
   var RE_GLOSS = /(?<=[\u0621-\u063A\u0641-\u064A\u064B-\u0652\u066E-\u06D3\u06D5][»"”’']?)[ \t\u00a0]*\(\s*(?!(?:e\.g|i\.e|vs|cf|see)\b)(?![IVXLC]+\s*\))(?=[^()]*(?:[A-Za-zÀ-ɏ]{4}|(?<![A-Za-z])[A-Z]{2,}(?![a-z])))[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ .'’\-&,;]*(?:[,،;؛:][ \t]*([\d۰-۹][\d۰-۹ \t\-–—]*))?[ \t]*\)/g;
-  var RE_TNV = /(?<![\p{L}\u200c])(جدیدا|جزئا|ناچارا|مختصرا|عادتا|مستقلا|نظرا|استثنائا|رأسا)(?![\p{L}\u200c])/gu;   /* فقط این‌ها بی‌تنوین غلط خوانده می‌شوند */
+  /* gyro-v2: داخل پرانتز فقط وقتی حذف می‌شود که آوانویسیِ همان واژهٔ پیش باشد («گوگل (Google)»)؛ نام کلید، دستور یا پاسخ خوانده می‌شود */
+  var SKF = { 'ب':'b','پ':'p','ت':'t','ط':'t','ث':'s','س':'s','ص':'s','ز':'s','ذ':'s','ض':'s','ظ':'s','ج':'g','گ':'g','غ':'g','ق':'g','ژ':'g','چ':'k','ک':'k','خ':'x','د':'d','ر':'r','ش':'S','ف':'f','ل':'l','م':'m','ن':'n' };
+  function skFa(w){ return w.split('').map(function(c){ return SKF[c] || ''; }).join('').replace(/(.)\1+/g, '$1'); }
+  function skEn(w){ return w.toLowerCase().replace(/ph/g, 'f').replace(/sh|tio/g, 'S').replace(/ch|ck|qu/g, 'k').replace(/th/g, 't').replace(/kh/g, 'x').replace(/gh/g, 'g').replace(/c(?=[eiy])/g, 's').replace(/[cq]/g, 'k').replace(/x/g, 'ks').replace(/j/g, 'g').replace(/z/g, 's').replace(/[^bdfgklmnprstSx]/g, '').replace(/(.)\1+/g, '$1'); }
+  function nameGloss(before, en){
+    var e = skEn(en), fa = before.replace(/[»«"”“’']/g, '').trim().split(/\s+/), m = en.trim().split(/\s+/).length + 1, k, f;
+    if (e.length < 2) return false;
+    for (k = 1; k <= Math.min(m, fa.length); k++) {
+      f = skFa(fa.slice(-k).join(''));
+      if (f === e) return true;
+      if (e.length >= 4 && Math.abs(f.length - e.length) <= 1 && near1(f, e)) return true;
+    }
+    return false;
+  }
+  function near1(a, b){ var i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || a.slice(i) === b.slice(i + 1); }
+  var RE_TNV = /(?<![\p{L}\u200c])(جدیدا|جزئا|ناچارا|مختصرا|عادتا|مستقلا|نظرا|استثنائا|رأسا|جبرا|اختیارا|دایما|ابتدائا|ابتدایا|تاسعا|خامسا|عاشرا|مرتبتا|جزیا)(?![\p{L}\u200c])/gu;   /* فقط این‌ها بی‌تنوین غلط خوانده می‌شوند */
   var ADV_N = /(?<![\p{L}\u200c])(مثلا|حتما|اصلا|واقعا|قبلا|بعدا|ظاهرا|تقریبا|غالبا|معمولا|احتمالا|قطعا|عمدا|لزوما|اساسا|صرفا|کاملا|عملا|نسبتا|اخیرا|اتفاقا|ضمنا|اولا|ثانیا|ثالثا|مجددا|دقیقا|مستقیما|مطلقا|رسما|عینا|طبعا|عموما|خصوصا|اصولا|تماما|لطفا|شخصا|مسلما|یقینا|طبیعتا|نهایتا|عمدتا|مخصوصا|فعلا|اکثرا|احیانا|دائما|قاعدتا|منطقا|ذاتا|اجمالا|تدریجا|جدیدا|سریعا|مرتبا|مکررا|کلا|جزئا|حقیقتا|ابدا|فورا|ناچارا|مختصرا|مفصلا|عادتا|حدودا|شدیدا|صریحا|متقابلا|مجموعا|مستقلا|سابقا|اجبارا|ضرورتا|نظرا)(?![\p{L}\u200c])/gu;
   var CITE_U = '[^()\\d;؛]{2,60}?[,،]\\s*(?:1[34]|19|20)\\d\\d[a-z]?(?:\\s*[,،:]\\s*(?:pp?\\.?\\s*|ص\\s*)?\\d{1,4}(?:\\s*[-–]\\s*\\d{1,4})?)?';
   var RE_CITE = new RegExp('\\(\\s*' + CITE_U + '(?:\\s*[;؛]\\s*' + CITE_U + ')*\\s*\\)', 'gu');
@@ -9665,12 +9692,12 @@ function jbWrapW(ls, old){
   var EN = {};
   ('internet:اینترنت,online:آنلاین,offline:آفلاین,google:گوگل,youtube:یوتیوب,facebook:فیسبوک,instagram:اینستاگرام,telegram:تلگرام,whatsapp:واتساپ,twitter:توییتر,linkedin:لینکدین,microsoft:مایکروسافت,windows:ویندوز,android:اندروید,iphone:آیفون,apple:اپل,samsung:سامسونگ,amazon:آمازون,python:پایتون,java:جاوا,javascript:جاوا اسکریپت,linux:لینوکس,github:گیت هاب,git:گیت,code:کد,data:دیتا,database:دیتابیس,software:سافت ویر,hardware:هارد ویر,server:سرور,client:کلاینت,user:یوزر,email:ایمیل,website:وب سایت,web:وب,app:اپ,application:اپلیکیشن,mobile:موبایل,computer:کامپیوتر,laptop:لپ تاپ,file:فایل,folder:فولدر,link:لینک,click:کلیک,download:دانلود,upload:آپلود,update:آپدیت,login:لاگین,password:پسورد,account:اکانت,video:ویدئو,audio:آدیو,chat:چت,ok:اوکی,wifi:وای فای,bluetooth:بلوتوث,the:د,and:اند,of:آو,to:تو,in:این,is:ایز,for:فور,with:ویت,by:بای,or:اور,on:آن,be:بی,are:آر,was:واز,this:دیس,that:دت,from:فروم,not:نات,all:آل,new:نیو,one:وان,two:تو,you:یو,we:وی,he:هی,she:شی,they:دی,my:مای,your:یور,his:هیز,her:هر,what:وات,how:هاو,why:وای,who:هو,when:ون,where:ور,which:ویچ,type:تایپ,test:تست,text:تکست,system:سیستم,model:مدل,digital:دیجیتال,design:دیزاین,project:پروژه,team:تیم,business:بیزنس,science:ساینس,technology:تکنولوژی,health:هلث,life:لایف,world:ورلد,time:تایم,home:هوم,page:پیج,book:بوک,note:نوت,list:لیست,menu:منو,button:باتن,screen:اسکرین,image:ایمیج,photo:فوتو,music:میوزیک,game:گیم,play:پلی,stop:استاپ,start:استارت,pause:پاز,next:نکست,back:بک,share:شیر,like:لایک,follow:فالو,post:پست,story:استوری,live:لایو,no:نو,yes:یس,hello:هلو,hi:های,thanks:تنکس,please:پلیز,sorry:سوری').split(',').forEach(function(x){ var k = x.indexOf(':'); EN[x.slice(0, k)] = x.slice(k + 1); });
   ('newton:نیوتن,freud:فروید,nietzsche:نیچه,descartes:دکارت,photoshop:فوتوشاپ,harvard:هاروارد,drive:درایو,jung:یونگ,einstein:اینشتین,kant:کانت,hegel:هگل,plato:افلاطون,aristotle:ارسطو,darwin:داروین,marx:مارکس,'+
-   'chatgpt:چت جی پی تی,openai:اوپن ای آی,gmail:جیمیل,yahoo:یاهو,outlook:اوت لوک,excel:اکسل,powerpoint:پاورپوینت,zoom:زوم,skype:اسکایپ,tiktok:تیک تاک,netflix:نتفلیکس,uber:اوبر,tesla:تسلا,bitcoin:بیت کوین,blockchain:بلاک چین,wikipedia:ویکی پدیا,wiki:ویکی,ios:آی او اس,mac:مک,cloud:کلود,network:نتورک,machine:ماشین,learning:لرنینگ,deep:دیپ,neural:نورال,algorithm:الگوریتم,framework:فریم ورک,browser:براوزر,software:سافت ویر,smartphone:اسمارت فون,tablet:تبلت,script:اسکریپت,api:ای پی آی,cookie:کوکی,cache:کش,bug:باگ,debug:دیباگ,open:اوپن,source:سورس,free:فری,pro:پرو,plus:پلاس,max:مکس,mini:مینی,smart:اسمارت,super:سوپر,center:سنتر,market:مارکت,shop:شاپ,store:استور,brand:برند,level:لول,mode:مود,off:آف,low:لو,high:های,full:فول,lite:لایت,version:ورژن,edition:ادیشن,report:ریپورت,case:کیس,study:استادی,review:ریویو,feedback:فیدبک,marketing:مارکتینگ,management:منجمنت,manager:منیجر,leader:لیدر,startup:استارتاپ,online:آنلاین,node:نود,react:ری اکت,vue:ویو,tehran:تهران,isfahan:اصفهان,shiraz:شیراز,tabriz:تبریز,mashhad:مشهد,iran:ایران,persian:پارسی,ahvaz:اهواز,qom:قم,kerman:کرمان').split(',').forEach(function(x){ var k = x.indexOf(':'); if (!EN[x.slice(0, k)]) EN[x.slice(0, k)] = x.slice(k + 1); });
+   'chatgpt:چت جی پی تی,openai:اوپن ای آی,gmail:جیمیل,yahoo:یاهو,outlook:اوت لوک,excel:اکسل,powerpoint:پاورپوینت,zoom:زوم,skype:اسکایپ,tiktok:تیک تاک,netflix:نتفلیکس,uber:اوبر,tesla:تسلا,bitcoin:بیت کوین,blockchain:بلاک چین,wikipedia:ویکی پدیا,wiki:ویکی,ios:آی او اس,mac:مک,cloud:کلود,network:نتورک,machine:ماشین,learning:لرنینگ,deep:دیپ,neural:نورال,algorithm:الگوریتم,framework:فریم ورک,browser:براوزر,software:سافت ویر,smartphone:اسمارت فون,tablet:تبلت,script:اسکریپت,api:ای پی آی,cookie:کوکی,cache:کش,bug:باگ,debug:دیباگ,open:اوپن,source:سورس,free:فری,pro:پرو,plus:پلاس,max:مکس,mini:مینی,smart:اسمارت,super:سوپر,center:سنتر,market:مارکت,shop:شاپ,store:استور,brand:برند,level:لول,mode:مود,off:آف,low:لو,high:های,full:فول,lite:لایت,version:ورژن,edition:ادیشن,report:ریپورت,case:کیس,study:استادی,review:ریویو,feedback:فیدبک,marketing:مارکتینگ,management:منجمنت,manager:منیجر,leader:لیدر,startup:استارتاپ,online:آنلاین,node:نود,react:ری اکت,vue:ویو,tehran:تهران,isfahan:اصفهان,shiraz:شیراز,tabriz:تبریز,mashhad:مشهد,iran:ایران,persian:پارسی,ahvaz:اهواز,qom:قم,kerman:کرمان,voice:وُیس,office:آفیس,language:لنگویج,device:دیوایس,true:ترو,false:فالس').split(',').forEach(function(x){ var k = x.indexOf(':'); if (!EN[x.slice(0, k)]) EN[x.slice(0, k)] = x.slice(k + 1); });
   var TL = [['tion','شن'],['sion','ژن'],['ture','چر'],['tch','چ'],['igh','آی'],['ind','ایند'],['ild','ایلد'],['ing','ینگ'],['ee','ی'],['ea','ی'],['oo','و'],['ou','او'],['ow','او'],['oi','ویی'],['oy','ویی'],['ai','ی'],['ay','ی'],['ey','ی'],['ie','ی'],['oa','و'],['au','ا'],['aw','ا'],['ew','یو'],['ch','چ'],['sh','ش'],['th','ث'],['ph','ف'],['wh','و'],['ck','ک'],['qu','کو'],['kn','ن'],['wr','ر'],['gh','گ'],['ng','نگ'],['ss','س'],['ll','ل'],['tt','ت'],['pp','پ'],['ff','ف'],['dd','د'],['bb','ب'],['mm','م'],['nn','ن'],['rr','ر'],['zz','ز'],['cc','ک'],['gg','گ']];
   var CS = { b: 'ب', d: 'د', f: 'ف', h: 'ه', j: 'ج', k: 'ک', l: 'ل', m: 'م', n: 'ن', p: 'پ', q: 'ک', r: 'ر', t: 'ت', v: 'و', w: 'و', x: 'کس', z: 'ز' };
   function translit(w){
     var mg = { a: 'A', e: 'E', i: 'I', o: 'O', u: 'U' }, o = '', i = 0, j;
-    if (w.length > 3) w = w.replace(/([aeiou])([^aeiouy])e$/, function(_, v, c){ return mg[v] + c; }).replace(/([bcdfgkpstz])le$/, '$1l').replace(/([^aeiou])e$/, '$1');
+    if (w.length > 3) w = w.replace(/(off|serv|not|pract|just|pol)ice$/, '$1is').replace(/^([^aeiou]*[aeiou][a-z]*)age$/, '$1ij').replace(/ce$/, 'se').replace(/ge$/, 'je').replace(/(^|[^aeiou])([aeiou])([^aeiouy])e$/, function(_, p, v, c){ return p + mg[v] + c; }).replace(/([bcdfgkpstz])le$/, '$1l').replace(/([^aeiou])e$/, '$1');
     if (/^s[bcdfgjklmnpqrtvwxz]/.test(w)) o = 'ا';
     outer: while (i < w.length) {
       var rest = w.slice(i), c = w[i], nx = w[i + 1] || '', pv = w[i - 1] || '';
@@ -9817,13 +9844,17 @@ function jbWrapW(ls, old){
       t = dictIn(t);
       t = digitsAscii(t);
       if (citeOn()) {
-        t = fxr(t, RE_GLOSS, 'ref', function(_, yrs){ return yrs ? ' (' + yrs.trim() + ')' : ''; });
+        t = t.replace(RE_GLOSS, function(m, yrs, off, str){ var en = m.slice(m.indexOf('(') + 1).replace(/[,،;؛:]?[ \t]*[\d۰-۹][\s\S]*$/, '').replace(/\)\s*$/, ''); if (!nameGloss(str.slice(Math.max(0, off - 80), off), en)) return m; bump('ref'); return yrs ? ' (' + yrs.trim() + ')' : ''; });
         t = fxr(fxr(t, RE_CITE, 'ref', ' '), RE_IBID, 'ref', ' ');
         t = fxr(t, /(?<![A-Za-z])doi\s*[:.]?\s*10\.\d{4,9}\/[^\s,;]*[^\s,;.]/gi, 'ref', ' ');          /* r157: شناسه‌های کتاب‌شناختی خوانده نمی‌شوند */
         t = fxr(t, /(?<![A-Za-z])(?:ISBN(?:-1[03])?|ISSN|PMID)\s*[:.]?\s*[\dXx][\dXx\- ]{5,20}[\dXx]/g, 'ref', ' ');
         t = fxr(t, /(?<![A-Za-z])arXiv\s*:\s*\d{4}\.\d{4,5}(?:v\d+)?/gi, 'ref', ' ');
       }
       t = fxr(t, /(قرن|سده|سد\u06C0)(\s+)(\d{1,2})\s*(?![\u200c ]?ق[\u200c .]*م(?![\p{L}]))([مقش])(?![\p{L}\u200c])(?!\.\s*\p{L}(?![\p{L}]))/gu, 'ord', function(_, w, sp, n, e){ return w + sp + ordFa(+n) + ' ' + ({ 'م': 'میلادی', 'ق': 'قمری', 'ش': 'شمسی' })[e] + ' '; });
+      /* gyro-v2: «جدول ۳-۲» و «شکل ۴.۱» بازه یا اعشار نیستند */
+      t = t.replace(/(?<![\p{L}\u200c])((?:جدول|شکل|نمودار|تصویر|فرمول|معادله|رابطه|پیوست|بخش|فصل|بند|تمرین|مثال|قضیه|تعریف)[\u0650\u0654]?[ \t]*\(?[ \t]*)([\d۰-۹]{1,3}(?:[-–.][\d۰-۹]{1,3}){1,3})(?![\d۰-۹\/.%٪]|[ \t]*(?:[=+×÷%٪]|درصد|هزار|میلیون|میلیارد))/gu, function(_, k, num){
+        return k + num.split(/([-–.])/).map(function(x){ return x === '.' ? 'نقطه' : /^[-–]$/.test(x) ? '' : numFa(x.replace(/[۰-۹]/g, function(d){ return String(d.charCodeAt(0) & 15); })); }).filter(Boolean).join(' ');
+      });
       t = unitPlus(preFix(normPlus(numPre(phoneFix(t)))));
       ABBR.forEach(function(a){ t = t.replace(a[0], a[1]); });
       ABBR2.forEach(function(a){ t = fxr(t, a[0], 'acr', a[1]); });
@@ -9831,7 +9862,13 @@ function jbWrapW(ls, old){
       SPELL.forEach(function(r){ t = fxr(t, r[0], 'spell', r[1]); });
       if (fixHi()) {
         t = t.replace(RE_ISO, function(m){ if (isSeqL(m)) return m; bump('iso'); return m.replace(/\s/g, ''); });   /* r154: فهرست حروف «ب ج د» واژه نمی‌شود */
-        t = fxr(t, /([\u0621-\u0646\u0648-\u064A\u066E-\u06D3])\1{2,}/g, 'elong', function(_, c){ return c; });
+        t = t.replace(/([\u0621-\u0646\u0648-\u064A\u066E-\u06D3])\1{2,}/g, function(m, c, off, str){   /* gyro-v2: «کوشش + ش» کشیدگی نیست */
+        if (m.length === 3 && 'متش'.indexOf(c) >= 0) {
+          var a = /[\u0621-\u064A\u066E-\u06D3]*$/.exec(str.slice(0, off))[0], z = /^[\u0621-\u064A\u066E-\u06D3]*/.exec(str.slice(off + 3))[0];
+          if ((z === '' || z === 'ان') && ocrSpell.has(a + c + c)) return m;
+        }
+        bump('elong'); return c;
+      });
         t = t.replace(RE_REP, function(m, w, r){
           if ((r.trim().split(/\s+/).length === 1 && !STOPW.test(w)) || /^(?:نه|آره|بله|وای|آخ|آه|برو|بیا|بدو|نرو|هی|تند|یواش|تق)$/.test(w)) return m;
           bump('rep'); return w;
@@ -10304,7 +10341,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r247 · 2026-12-26 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
+  var APP_BUILD = 'html-r249 · 2026-12-26 · gyro-v3 · gyro-v2 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
