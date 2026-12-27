@@ -2524,6 +2524,7 @@ html[data-hlg="off"]:not([data-hls]) .pvh i:not(.ap){box-shadow:0 0 0 4px var(--
 
 <script src="lib/pdf.min.js"></script>
 <script>window.addEventListener("error",function(e){try{if(e&&/fa_lexicon/.test(e.filename||""))window.__faLexErr=String(e.message||"error")+" @"+(e.lineno||"?")+":"+(e.colno||"?");}catch(x){}});</script>
+<script src="fa_kasra.js" onerror="window.__faKsMissing=1"></script>
 <script src="fa_lexicon.js" onerror="window.__faLexMissing=1"></script>
 <script>window.pdfLocal = !!window.pdfjsLib;</script>
 <script>
@@ -9578,14 +9579,16 @@ function jbWrapW(ls, old){
   /* r252: espeak این واژه‌ها را همیشه با کسره می‌خواند؛ پیش از مکث، «و/که/را/فعل» کسره نمی‌گیرند (فقط گفتار) */
   var ESP_KS = { 'طریق': 'طَریق', 'تحت': 'تَحت', 'ضد': 'ضِد', 'طبق': 'طِبق', 'توسط': 'تَوَسْسُط', 'براساس': 'بر اساس', 'علیرغم': 'عَلارَغم', 'برسر': 'بر سر', 'بطور': 'به طور', 'ازنظر': 'از نظر', 'ازحیث': 'از حیث', 'دربین': 'در بین', 'درخلال': 'در خلال', 'ازدنبال': 'از دنبال' };
   function espKasra(t, cont){
-    return t.replace(/[\u0621-\u06D3\u064B-\u0652]+(?:\u200c[\u0621-\u06D3\u064B-\u0652]+)*/g, function(w, off, s){
-      var b = w.replace(/[\u064B-\u0652]/g, ''), r = ESP_KS.hasOwnProperty(b) ? ESP_KS[b] : '';
+    var out = t.replace(/[\u0621-\u06D3\u064B-\u0652]+(?:\u200c[\u0621-\u06D3\u064B-\u0652]+)*/g, function(w, off, s){
+      var b = w.replace(/[\u064B-\u0652]/g, '').replace(/\u200c$/, ''), r = ESP_KS.hasOwnProperty(b) ? ESP_KS[b] : '';
       if (/^(?:برای|روی|توی|بسم)$/.test(b)) return w.replace(/\u0650$/, '');   /* espeak خود کسره دارد ⇒ کسرهٔ متن دوبار خوانده می‌شد */
       if (!r) return w;
       var nx = s.slice(off + w.length), pv = s.slice(Math.max(0, off - 12), off).trim().split(' ').pop();
-      var no = (!nx.trim() && !cont) || /^\s*[.,;!?]/.test(nx) || /^\s+(?:ن?می\u200c|(?:و|که|را|است|هم|نیز|یا|اما|ولی|شد|بود)(?![\p{L}\p{M}\u200c]))/u.test(nx) || (b === 'طریق' && /^(?:این|آن|همین|همان|بدین|چه|یک|هر|کدام)$/.test(pv));
+      var ml = typeof FA_KASRA === 'object' && harOn() && sOn() && nx.trim();
+      var no = ml ? !/\u0650$/.test(w) : (!nx.trim() && !cont) || /^\s*[.,;!?]/.test(nx) || /^\s+(?:ن?می\u200c|(?:و|که|را|است|هم|نیز|یا|اما|ولی|شد|بود)(?![\p{L}\p{M}\u200c]))/u.test(nx) || (b === 'طریق' && /^(?:این|آن|همین|همان|بدین|چه|یک|هر|کدام)$/.test(pv));
       return no ? r : r + '\u0650';
     });
+    return typeof FA_KASRA === 'object' ? FA_KASRA.fix(out) : out;
   }
   function sfxSplit(t){
     var R;
@@ -9654,6 +9657,7 @@ function jbWrapW(ls, old){
     t = t.replace(/[^\p{L}\p{N}\p{M}\s.,;!?'\-\u200c\uE0FF]/gu, ' ').replace(/\s+/g, ' ').trim();   /* فیلتر نهایی با فهرست مجاز: نماد ناشناس به مدل نمی‌رسد */
     t = prosody(t);
     if (phLexOn() && harOn()) t = homApply(t);
+    if (harOn() && sOn() && typeof FA_KASRA === 'object') t = FA_KASRA.apply(t);   /* r253: کسرهٔ اضافه */
     t = sfxSplit(t);   /* r222: «کرده‌اند» ← «کرده اند»، «عده‌ای» ← «عده ای» (فقط گفتار) */
     if (harOn()) t = espKasra(t, cont);   /* r252 */
     return endMark(t, cont);
@@ -10375,7 +10379,7 @@ function chunkAt(i, lim){
     return { start: i, end: e, rb: rb, text: t.join(' '), mid: !!sents[e].cont, parts: P, pm: sp ? pm : null };   /* g: مکث پس از هر جمله (ثانیه) همان مکث انسانی میان تکه‌هاست */   /* parts: هر جمله جدا برای ساخت و حافظهٔ نهان بومی؛ pm[k] = نمایهٔ جملهٔ part k (فقط وقتی تأکید شکسته شده، وگرنه null) */
   }
   /* نشانهٔ نسخه (APP_BUILD): فقط در «پیشرفته» (perf) نشان داده می‌شود و کنارش نسخهٔ پلاگین Kotlin است؛ HTML داخل APK است، پس برای دیدن تغییر باید APK دوباره ساخته و نصب شود */
-  var APP_BUILD = 'html-r252 · 2026-12-27 · kasra-v1 · flow-v1 · gyro-v4 · gyro-v3 · gyro-v2 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2 · lock-v1 · stop-v1', npBuild = '';
+  var APP_BUILD = 'html-r253 · 2026-12-27 · kasra-ml · kasra-v1 · flow-v1 · gyro-v4 · gyro-v3 · gyro-v2 · gyro-v1 · scan-wm-v1 · conj-v1 · i8off-v1 · head-v2 · thab-v1 · pdfsec-v1 · ocr-speed-v2 · od-v5 · spell-v3 · sfx-v1 · errbox-v2 · hsfb-v1 · bnd-v1 · lg-v1 · kb-v2 · cer-v2 · eng-v1 · post-v1 · seg-v1 · spfix-v1 · ord-v1 · exp-v2 · ortho-v2 · lock-v1 · stop-v1', npBuild = '';
   var bNew = false;
   try { if (localStorage.getItem('errlogBuild') !== APP_BUILD) { bNew = true; localStorage.setItem('errlogBuild', APP_BUILD); window.__elog.add('build', 'شروع بیلد ' + APP_BUILD); } } catch (e) {}   /* جداکنندهٔ بیلد در گزارش خطا */
   /* r50: بررسی بارگذاری واژه‌نامه (fa_lexicon.js) — یک خط در «گزارش خطا»: پس از هر بیلد تازه، و همیشه اگر خالی باشد */
