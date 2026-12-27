@@ -43,6 +43,9 @@ jobs:
             fi
           done
           test -s www/fa_lexicon.js || echo "::warning::fa_lexicon.js نه در ریشهٔ مخزن است نه در www؛ واژه‌نامهٔ املایی داخل APK نخواهد بود"
+          # مدل کسرهٔ اضافه (FA_KASRA)؛ مرجع آن tools/ است
+          test -s tools/fa_kasra.js || { echo "::error::tools/fa_kasra.js در مخزن نیست"; exit 1; }
+          cp -f tools/fa_kasra.js www/fa_kasra.js
       - name: Verify (TXW، نحو، Golden، رگرسیون) روی فایل ارسالی به APK
         run: |
           test -s tools/verify.sh || { echo "::error::tools/verify.sh در مخزن نیست"; exit 1; }
@@ -177,6 +180,7 @@ jobs:
         run: |
           unzip -l PdfVoiceReader.apk | grep -E "assets/public/ocr/" || true
           unzip -l PdfVoiceReader.apk | grep -q "assets/public/fa_lexicon.js" || echo "::warning::fa_lexicon.js داخل APK نیست؛ واژه‌نامهٔ املایی غیرفعال می‌ماند"
+          unzip -l PdfVoiceReader.apk | grep -q "assets/public/fa_kasra.js" || { echo "::error::fa_kasra.js داخل APK نیست"; exit 1; }
           unzip -l PdfVoiceReader.apk | grep -q "assets/public/ocr/ort/ort-wasm-simd-threaded.wasm" || echo "::warning::ort-wasm-simd-threaded.wasm داخل APK نیست؛ OCR چندنخی کار نمی‌کند"
           if [ -s ocr-int8/arabic_PP-OCRv5_mobile_rec_int8.onnx ]; then
             unzip -l PdfVoiceReader.apk | grep -q "assets/public/ocr/paddle/arabic_PP-OCRv5_mobile_rec_int8.onnx" || echo "::warning::مدل int8 در مخزن هست ولی داخل APK نیست"
